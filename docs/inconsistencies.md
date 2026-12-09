@@ -33,7 +33,7 @@ Both projects have moved since. The iregex hub has committed its suite of cases 
 | No port is the reference | #6 | holds it already | H1, P13 |
 | The hub is laid out as the sibling's: `docs/`, `/port-work`, `/conformance` | #12 | is the template | H2, H3, H11, H12 |
 | All work through a pull request, code assessed by an agent that did not write it, merged by the manager; `main` protected; only a release on the owner's word; `/shipit` removed | #7 | #15 | H4, P1, P2 |
-| One `LICENSE` in every repository, the same in every project | #8 | #16 | H9 |
+| One `LICENSE` in every repository, the same in every project: `templates/LICENSE` here, which no repository carries yet | #8 | #16 | H9 |
 | The TypeScript's release workflow states the npm it needs | #9 | #5, merged | P4 |
 | The Java's POM names the hub's issues | #10 | has it | P5 |
 | CI runner, `.editorconfig`, `.gitignore`, wiki and Projects | #11 | #18 | H10, H13, P6, P8, P11, P14 |

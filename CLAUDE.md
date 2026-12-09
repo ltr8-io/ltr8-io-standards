@@ -31,6 +31,7 @@ The hub of the second project is `ltr8-unicode-identifier`, singular. A port's d
 | [`docs/port-setup.md`](docs/port-setup.md) | A port repository file by file, for Java, TypeScript and Python: build, CI, release, `CLAUDE.md` and README sections |
 | [`docs/inconsistencies.md`](docs/inconsistencies.md) | Where the two projects differ from each other, and what a new project has to choose between |
 | [`docs/new-project-checklist.md`](docs/new-project-checklist.md) | The steps to stand up a new project, derived from the two, with the decisions that are the owner's |
+| [`templates/LICENSE`](templates/LICENSE) | The one `LICENSE` every repository of every project carries |
 
 The notes describe the repositories at the commits `docs/inconsistencies.md` lists. A hub's own
 `CLAUDE.md` is the authority on that project; where a note here and a hub disagree, the hub is
@@ -52,8 +53,10 @@ it is an open issue at that project's hub (`docs/inconsistencies.md`, Raised as 
 - **Only a release waits for the owner's word**: its tag, and its publishing, which is the
   owner's own act. A commit to a branch waits for nothing.
 - **There is no `/shipit` skill**, in a hub or in a port.
-- **Every project uses the same Apache 2.0 `LICENSE`**, one file, the same bytes in every
-  repository.
+- **Every project uses the same Apache 2.0 `LICENSE`**: [`templates/LICENSE`](templates/LICENSE),
+  the same bytes in every repository, committed `100644`. It is apache.org's text without its
+  leading blank line, with the appendix's copyright line filled in as
+  `Copyright 2026 Litterat Pty Ltd`.
 - **A hub is laid out as the ltr8-unicode-identifier hub is**: `docs/` and the `/port-work` and
   `/conformance` skills.
 

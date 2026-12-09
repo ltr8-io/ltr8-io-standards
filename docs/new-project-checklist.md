@@ -34,7 +34,8 @@ derived from it.
 
 9. The directory `../ltr8-<project>`, with `git init` on `main`.
 10. The files (`hub-setup.md`, Files):
-    - `LICENSE`, the one file every project uses, `NOTICE`, `.editorconfig`, `.gitignore`.
+    - `LICENSE`, a copy of `templates/LICENSE` here, committed `100644`; `NOTICE`,
+      `.editorconfig`, `.gitignore`.
     - `README.md`, with the sections of `hub-setup.md`.
     - `CONTRIBUTING.md`, the template with the project's vocabulary.
     - `CLAUDE.md`: the opening, the table of ports, and the Issues, A change, Versions and
@@ -66,7 +67,8 @@ derived from it.
 16. The brief, and then the library and its tests by separate agents working from it.
 17. The directory `../ltr8-<project>-<language>`, from the language's template
     (`port-setup.md`): the build files, `ci.yml`, `release.yml` where the registry has trusted
-    publishing, the scripts, `LICENSE`, `NOTICE`, `CONTRIBUTING.md`. No `shipit` skill: the
+    publishing, the scripts, `LICENSE` from `templates/LICENSE` here, `NOTICE`,
+    `CONTRIBUTING.md`. No `shipit` skill: the
     checks before a pull request are a section of the port's `CLAUDE.md`.
 18. `README.md` with the siblings' sections, the closing three among them. `CLAUDE.md` with its
     sections, each invariant naming its test.

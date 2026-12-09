@@ -9,7 +9,7 @@ How `ltr8-iregex` and `ltr8-unicode-identifier` are set up, file by file and set
 | `CLAUDE.md` | yes | yes | How the project is managed. Sections below |
 | `README.md` | yes | yes | The account across the ports. Sections below |
 | `CONTRIBUTING.md` | yes | yes | The rule for third parties, in full |
-| `LICENSE` | yes | yes | Apache-2.0. Two variants exist: see `inconsistencies.md` |
+| `LICENSE` | yes | yes | Apache-2.0. Two variants exist, and neither is the one decided: `templates/LICENSE` here |
 | `NOTICE` | yes | yes | The project name, the copyright line, then third-party terms |
 | `.editorconfig` | yes | yes | UTF-8, LF, final newline, two spaces; four for the suite's language; Markdown keeps trailing whitespace |
 | `.gitignore` | yes | yes | `.DS_Store`, `.claude/settings.local.json`, the suite's output and caches |
