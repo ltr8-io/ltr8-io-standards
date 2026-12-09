@@ -66,9 +66,9 @@ derived from it.
 15. The design, before any code (`ltr8-unicode-identifier/docs/adding-a-port.md`): what the host
     answers, the names in the language's idiom, what the port will not have and why.
 16. The brief, and then the library and its tests by separate agents working from it.
-17. The directory `../ltr8-<project>-<language>`, with `git init` on `main`, from the language's template
-    (`port-setup.md`): the build files, `ci.yml`, `release.yml` where the registry has trusted
-    publishing, the scripts, `LICENSE` from `templates/LICENSE` here, `NOTICE`,
+17. The directory `../ltr8-<project>-<language>`, with `git init` on `main`, from the language's
+    template (`port-setup.md`): the build files, `ci.yml`, `release.yml` where the registry has
+    trusted publishing, the scripts, `LICENSE` from `templates/LICENSE` here, `NOTICE`,
     `CONTRIBUTING.md`. No `shipit` skill: the
     checks before a pull request are a section of the port's `CLAUDE.md`. A port with no source
     builds: the Java has no `module-info.java` until its first type, since a module cannot export
