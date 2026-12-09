@@ -1,0 +1,196 @@
+# The project model
+
+What ltr8-iregex and ltr8-unicode-identifier have in common. A rule stated here is stated, in
+nearly the same words, in both hubs' `CLAUDE.md`. Where the two differ, `inconsistencies.md` says
+how.
+
+## The shape
+
+A project is one library in several languages that must behave alike. It is made of:
+
+- **A hub**, a repository of its own that no port owns. It holds the project's issues, its
+  conformance suite, its versions and the account across the ports. It holds no implementation.
+- **A port a language**, each its own repository with its own build, tests, history, `CLAUDE.md`
+  and release steps. A port's repository takes no issues.
+- **Its pages on the website**, https://ltr8.io, which another agent builds from the hub and the
+  ports' READMEs.
+
+All repositories of a project are sibling directories on the development machine, and the hub's
+scripts find the ports at `../<hub>-<language>` unless an environment variable names another place.
+
+## Names
+
+`<project>` is the family name without `ltr8-`: `iregex`, `unicode-identifier`.
+
+| Thing | Pattern | iregex | unicode-identifier |
+|---|---|---|---|
+| Hub repository | `ltr8-io/ltr8-<project>` | `ltr8-io/ltr8-iregex` | `ltr8-io/ltr8-unicode-identifier` |
+| Port repository | `ltr8-io/ltr8-<project>-<language>` | `ltr8-iregex-java` | `ltr8-unicode-identifier-java` |
+| Language suffix | `java`, `typescript`, `python` | all three | `java`, `typescript` |
+| Maven coordinates | `io.ltr8:ltr8-<project>` | `io.ltr8:ltr8-iregex` | `io.ltr8:ltr8-unicode-identifier` |
+| Java module and package | `io.ltr8.<project>`, a hyphen becoming a dot | `io.ltr8.iregex` | `io.ltr8.unicode.identifier` |
+| Gradle `rootProject.name` | `ltr8-<project>` | `ltr8-iregex` | `ltr8-unicode-identifier` |
+| npm package | `@ltr8/<project>` | `@ltr8/iregex` | `@ltr8/unicode-identifier` |
+| PyPI project | `ltr8-<project>` | `ltr8-iregex` | none yet |
+| Python import | `ltr8.<project>`, `ltr8` a namespace package | `ltr8.iregex` | none yet |
+| Website | `ltr8.io/<project>`, `ltr8.io/<project>/<language>` | `/iregex/java` | `/unicode-identifier/java` |
+| Licence | Apache-2.0 | | |
+| Copyright line | `Copyright (c) 2026, Litterat Pty Ltd.` | | |
+
+## What every library is
+
+Both projects hold these, each in its own words:
+
+- **It depends on nothing** but its platform. No runtime dependency in any port.
+- **It answers as its host does.** Unicode data comes from the runtime (the JDK, the JavaScript
+  engine, the Python interpreter), so choosing a runtime chooses the Unicode version. A table is
+  carried only for what the host does not answer.
+- **It refuses rather than guesses**, and never delegates to a laxer platform facility (the
+  iregex ports never call the host's regular expressions to match).
+- **It knows nothing of TSON.** Each was written inside a TSON implementation and moved out with
+  its history; an imported commit carries an `Imported-from:` trailer.
+- **Oldest supported runtime**: Java 21, Node 24 (and current browsers), Python 3.11.
+
+## What the hub holds, and what a port holds
+
+| The hub | A port |
+|---|---|
+| The issues, for every port, with labels and milestones | None: issues are switched off |
+| `conformance/`: the suite that defines "the ports agree" | Its own tests |
+| The project version, and the table of what each port has released | Its release steps and its registry |
+| `README.md`: the account across the ports | `README.md`: the account a consumer reads |
+| `CONTRIBUTING.md`: the rule for third parties, in full | A `CONTRIBUTING.md` that points to the hub's |
+| `CLAUDE.md`: how the project is managed | `CLAUDE.md`: its build, conventions, invariants and release |
+| Shared data, where there is any (`ucd/`) | Tables generated from that data, at a pinned commit |
+
+A session in a hub loads the hub's `CLAUDE.md`, not a port's. A port's own `CLAUDE.md` governs
+work in the port, and the hub's does not restate it.
+
+## Issues
+
+- Issues live in the hub only. A report about any port, or the project, is filed at
+  `https://github.com/ltr8-io/ltr8-<project>/issues`.
+- A hub issue is labelled with the ports it affects, sits in the milestone of the project version
+  that will ship it, and links the pull request that fixes it in each port.
+- Labels: `port: <language>` for each port, `all ports`, `conformance`, `hub`, `new port`.
+  `all ports` stands in place of the per-port labels and includes a port added meanwhile.
+- A port's commits and pull requests name the hub issue as `Refs ltr8-io/ltr8-<project>#N`,
+  never with a closing keyword. `Closes` or `Fixes` would close it at the merge.
+- An issue that names ports closes when its fix is released in every port it names. An issue that
+  names no port (`hub`, `conformance`) closes when the change is on the hub's `main`. A `new port`
+  issue closes when the port has released the project version.
+- The outstanding work is the open issues. No repository keeps a backlog file.
+
+## Versions
+
+- There is one project version, `X.Y.Z`. The same number means the same behaviour in every port,
+  and a conformance run that passed between the commits released.
+- A release is cut across all ports together. A port with nothing to change still releases the
+  number, and a fix that touches one port alone still moves the project version.
+- The conformance suite at project version `X.Y.Z` is the hub at the tag `vX.Y.Z`.
+- A prerelease is a port's own and claims no alignment. Its spelling is its ecosystem's:
+  `1.0.1-SNAPSHOT` in Maven, `1.0.1-rc.0` on npm, `1.0.1rc1` and `1.0.1.dev0` on PyPI.
+- A new port joins at the current project version, once it passes the suite.
+- The hub's `README.md` table is the record of what each port has released.
+
+## A change, from issue to release
+
+1. The hub issue: the defect or the goal, with its reproduction, labelled, in its milestone.
+2. Where the defect is one of behaviour, the case that shows it, added to the conformance suite
+   and to each port's own tests.
+3. A pull request in each port affected, made by that port's own `CLAUDE.md` and build. Each names
+   the hub issue, and the hub issue links each.
+4. All ports green, and the conformance run passing. Each pull request merges on the owner's word
+   for that pull request, as a merge commit (`gh pr merge <n> --merge`).
+5. The release of the project version in every port, each by its own Releasing section, on the
+   owner's word for that version of that port.
+6. The hub's README names the version each port has released, and the hub is tagged `vX.Y.Z`.
+
+A change of prose alone in a port (its README, its `CLAUDE.md`, a comment) needs no hub issue,
+does not move the project version, and commits to `main` when the owner says to commit. A change
+to the hub's own documents commits to the hub's `main` on the owner's word.
+
+## The owner's stops
+
+These hold in every repository of both projects, as each `CLAUDE.md` is written. The owner has
+since decided otherwise (ltr8-io/ltr8-iregex#7, ltr8-io/ltr8-unicode-identifier#15):
+
+- All work goes through a pull request, and `main` is protected so that it takes nothing else.
+- A pull request of code is assessed by an agent that did not write it, and that sees the project
+  and the pull request alone. A pull request of documentation alone needs no assessment.
+- The manager merges every pull request, when its assessment is clean.
+- Only a release waits for the owner's word. A commit to a branch waits for nothing.
+
+That replaces, in the list below, the word before each commit, the merge on the owner's word, the
+stop at the open pull request and the direct commit of prose. What the list says of publishing,
+credentials and third parties stands.
+
+- A commit, a merge, a tag, a publish and a change of a repository's settings each wait for the
+  owner's word, each time. Approval of one is not approval of the next, and the word for one port
+  is not the word for another.
+- Two stops are built into every flow: before each commit, and at the open pull request. Green CI
+  is the moment to report and stop, never the signal to merge.
+- Publishing to a registry is the owner's own act: a held Central deployment published, an npm
+  stage approved, a PyPI deployment approved. What an agent does ends at a version the registry
+  holds and shows to nobody.
+- A published version is permanent, on every registry.
+- No credential is stored in a repository. No repository has an Actions secret.
+- Pull requests from third parties are not accepted, in the hub or in any port. GitHub's setting
+  that restricts pull-request creation to collaborators enforces it.
+
+## How a manager works
+
+- The manager reads, designs, and writes one brief for each piece of work, then gives the
+  implementation to a worker agent. The brief is all the worker knows: where to work, what to
+  read first (the port's `CLAUDE.md`, in full), the goal, what is ruled out, the scope, the
+  checks, the stop, and what to report.
+- One worker a port at a time. Several ports at once is one worker each.
+- What comes back is a claim. The manager reads the diff line by line and verifies the result by
+  running it before reporting to the owner.
+- A fix's test is shown to fail without the fix.
+- An independent check follows a port or a change of behaviour: a conformance run against another
+  port, and in iregex a mutation check of the tests.
+- What is true is verified by running it before it is written down: a version from the registry
+  or the build file, a link by following it, a figure from a run.
+
+## Conventions
+
+- **A comment says why, never what.** Present tense, current contract: no dates, no "used to",
+  no "no longer". An edit deletes the comments it makes untrue. The public surface is the one
+  place a comment says what.
+- Plain voice: short declarative sentences, no marketing, no emoji.
+- Prose wraps at 100 columns; tables and URLs may run longer. The Java ports wrap at 125.
+- No literal control character in any file, nor a BOM, NEL, LS or PS, nor a lone surrogate: an
+  escape where one must be shown. Data files that are another body's are the one exception.
+- Every repository carries the copyright line in its `NOTICE` and in its README's Licence section,
+  where the company's name links to https://litterat.io. Every README says the documentation is
+  published at https://ltr8.io.
+- Nothing names a person, a credential, or a machine's own paths beyond the sibling directories.
+- A behaviour is pinned by a test that asserts results exactly. Each invariant in a port's
+  `CLAUDE.md` names the test that holds it.
+- A commit's subject is a sentence saying what is now so: "The port points to the hub", "Every
+  port has released 1.0.0". Its body says what changed, why, and what was run to verify it, with
+  counts. It ends with the issue reference, then the co-author line.
+- Branches are named for the change in words: `point-to-the-hub`, `release-1.0.0`,
+  `after-1.0.0`. A pull request merges as a merge commit, which keeps the branch in history.
+
+## The website
+
+`../ltr8-io` is the ltr8.io site: Astro, static, on Cloudflare. Its `AGENTS.md` is its rules. What
+a project's setup must give it:
+
+- **A registry entry** in `src/data/registry.ts`: the project's slug, name, title, hub URL,
+  licence, its standards (id, title, URL), and an implementation a port with its language,
+  status (`released`, `prerelease`, `development`, `planned`), version, release day, package,
+  module, runtime and a first-look sample. A project is `published` or `upcoming`.
+- **An overview**, `src/content/projects/<project>/en/overview.md`, written by hand in the site.
+- **Each port's README**, copied in by `node scripts/sync-readme.mjs <project> <language> [ref]`,
+  which reads through git at `../ltr8-<project>-<language>`. The synced file is never edited: the
+  README is fixed and synced again. So a port's README is its published documentation.
+- **Slugs that do not collide.** Projects, languages and locales share the first URL segment, and
+  the build refuses a clash. A new project's slug must not be a language's or a locale's.
+
+The hub's README is the site's authority on what every port does and where the ports stand. The
+site says the ports are compared, never that one follows another. A hub manager does not edit the
+website: what the site should say is written in the hub, and the site's agent picks it up from the
+hub's `main`.

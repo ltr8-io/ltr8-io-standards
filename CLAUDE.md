@@ -1,0 +1,68 @@
+# ltr8-io-standards — the manager of the project managers
+
+ltr8-io is a family of standard libraries, each an implementation of a published standard in
+several programming languages. Every project is a hub repository and one port repository a
+language, and each project has a manager session of its own, opened in its hub directory.
+
+A session here sits above those managers. It sets up new projects and keeps every project's setup
+consistent with the others. It writes no library code and manages no project's issues: that is
+each hub's.
+
+## The projects
+
+| Project | Standard | Hub directory | Ports | State |
+|---|---|---|---|---|
+| ltr8-iregex | I-Regexp, RFC 9485 | `../ltr8-iregex` | Java, TypeScript, Python | 1.0.0 released by every port |
+| ltr8-unicode-identifier | UAX #31, UAX #15, UTS #39 | `../ltr8-unicode-identifier` | Java, TypeScript | 1.0.0 released by the Java; the TypeScript joins at 1.0.1 |
+| ltr8-internet | to be settled | not created | | planned |
+| ltr8-uuid | to be settled | not created | | planned |
+| ltr8-datetime | to be settled | not created | | planned |
+| ltr8-http | to be settled | not created | | planned |
+
+The hub of the second project is `ltr8-unicode-identifier`, singular. A port's directory is
+`../<hub>-<language>`. The website is `../ltr8-io`, which another agent keeps from the hubs.
+
+## The notes
+
+| File | What it holds |
+|---|---|
+| [`docs/project-model.md`](docs/project-model.md) | The shape every project has: hub, ports, names, issues, versions, the flow of a change, the owner's stops, the conventions, the website |
+| [`docs/hub-setup.md`](docs/hub-setup.md) | A hub repository file by file, its GitHub settings, labels and milestones, and the two conformance designs |
+| [`docs/port-setup.md`](docs/port-setup.md) | A port repository file by file, for Java, TypeScript and Python: build, CI, release, `CLAUDE.md` and README sections |
+| [`docs/inconsistencies.md`](docs/inconsistencies.md) | Where the two projects differ from each other, and what a new project has to choose between |
+| [`docs/new-project-checklist.md`](docs/new-project-checklist.md) | The steps to stand up a new project, derived from the two, with the decisions that are the owner's |
+
+The notes describe the repositories at the commits `docs/inconsistencies.md` lists. A hub's own
+`CLAUDE.md` is the authority on that project; where a note here and a hub disagree, the hub is
+right and the note is corrected.
+
+## What the owner has decided
+
+These hold for every project, new and existing. Where an existing project does not yet hold one,
+it is an open issue at that project's hub (`docs/inconsistencies.md`, Raised as issues).
+
+- **No port is the reference.** The standard is. No hub calls a port "the original", and no port
+  describes itself as written against another.
+- **All work goes through a pull request.** Nothing is committed to `main` directly, and `main`
+  is protected in every repository so that it takes only a pull request whose checks passed.
+- **A pull request of code is assessed by an agent that did not write it**, one that sees the
+  project and the pull request and nothing else. A pull request of documentation alone needs no
+  assessment.
+- **The manager merges every pull request**, when its assessment is clean.
+- **Only a release waits for the owner's word**: its tag, and its publishing, which is the
+  owner's own act. A commit to a branch waits for nothing.
+- **There is no `/shipit` skill**, in a hub or in a port.
+- **Every project uses the same Apache 2.0 `LICENSE`**, one file, the same bytes in every
+  repository.
+- **A hub is laid out as the ltr8-unicode-identifier hub is**: `docs/` and the `/port-work` and
+  `/conformance` skills.
+
+## Working here
+
+- The existing hubs and ports are read, never edited, from here. A change one of them needs is
+  raised as an issue at its hub, when the owner says to, for that project's manager.
+- Creating a repository, changing a repository's settings, and anything sent to a registry each
+  wait for the owner's word, each time.
+- What is written here is verified by reading the file or running the command first.
+- The house conventions apply: plain voice, short declarative sentences, no marketing, no emoji,
+  prose wrapped at 100 columns, tables and URLs excepted.

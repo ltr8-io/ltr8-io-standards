@@ -1,0 +1,267 @@
+# A port repository
+
+How the five ports are set up. Two Java ports and two TypeScript ports exist, and each pair is
+built from one template: the build files differ only where the library needs it. There is one
+Python port.
+
+## Files every port has
+
+| File | Notes |
+|---|---|
+| `CLAUDE.md` | The port's build, conventions, invariants and release. Sections below |
+| `README.md` | The account a consumer reads, and the page the website publishes |
+| `CONTRIBUTING.md` | Three short paragraphs pointing to the hub. Template below |
+| `LICENSE` | Apache-2.0 |
+| `NOTICE` | The package's name as its ecosystem spells it, the copyright line, then the terms of anything quoted or derived |
+| `.gitignore` | Build output, tool caches, `.DS_Store`, `.idea/`, `.claude/settings.local.json`, and `.references/` where data is fetched |
+| `.github/workflows/ci.yml` | One job, on the oldest runtime admitted and the newest released line |
+
+Some ports also have `.editorconfig` (TypeScript and Python), `.github/workflows/release.yml`
+(TypeScript and Python), `.claude/skills/shipit/SKILL.md` (both Java ports and the
+unicode-identifier TypeScript), `LICENSE-unicode.txt` (both unicode-identifier ports), and
+`scripts/fetch-references.sh` (both unicode-identifier ports).
+
+No port has an issue template: its issues are off.
+
+## `CLAUDE.md`
+
+| Section | What it holds |
+|---|---|
+| Title | The package's name and the standard: `# ltr8-iregex — RFC 9485 I-Regexp` |
+| Opening | What the library is, file by file, in three lines. That it depends on nothing, and what it must never delegate to |
+| The README line | "`README.md` is the account a consumer reads." Outstanding work is the hub's issues |
+| The port paragraph | That this is a port managed from its hub, `../ltr8-<project>`. A change starts from a hub issue, referenced and never closed. Issues are off here and third parties cannot open pull requests. The version is the project's, in lockstep |
+| Provenance | Which commits were imported from a TSON implementation, the `Imported-from:` trailer, and whose issue numbers an old message names. For a port written against another, the `git describe` of each reference |
+| Build | The commands. In TypeScript and Python: "This list is the CI job, in order." |
+| Shipping a change | The `/shipit` skill and the two stops. Present where the port has the skill |
+| Releasing | That a published version is permanent, then the numbered steps, ending at the owner's act |
+| Conventions | The language's rules, and the shared ones: a comment says why, a behaviour is pinned by an exact test, no literal control character |
+| Invariants | "Each is easy to break silently; the test that holds it is named." One bullet an invariant, each ending with its test |
+| Where this differs from the … | In a port written against another: each deliberate difference in a line |
+
+## `README.md`
+
+The iregex ports share one set of sections, in one order:
+
+1. The opening: what the library is, what the standard is, what it is not, and that it is a port
+   of the project whose hub is linked.
+2. Requirements, with the install line.
+3. A first look.
+4. The public types (Java) or The public surface (TypeScript, Python).
+5. Conformance to RFC 9485.
+6. Unicode general categories; The Unicode version moves with the host; Supplying the categories.
+7. Rules a newcomer meets.
+8. Building.
+9. Issues and contributions.
+10. Origin.
+11. Licence.
+
+The unicode-identifier ports have A first look, Requirements, A tour by task, Rules a newcomer
+meets, Unicode version, Building, Issues and contributions, Origin (Java), Licence. The
+TypeScript adds It answers as its host does, The public surface, and Where this differs from the
+Java.
+
+The three closing sections are the template:
+
+- **Issues and contributions**: that this is a port of the project and where its hub is; that the
+  same version number means the same behaviour in each port; the ltr8.io line; that a problem is
+  reported at the hub's issues; that pull requests are not accepted and why; a link to the hub's
+  `CONTRIBUTING.md`.
+- **Origin**: written for TSON, developed inside a TSON implementation, moved out with its
+  history because it knows nothing of TSON and is useful without it.
+- **Licence**: `Copyright (c) 2026, [Litterat Pty Ltd](https://litterat.io).`, then
+  `Apache License 2.0; see [LICENSE](LICENSE).`, then the terms of anything quoted or derived.
+
+## `CONTRIBUTING.md`
+
+The same in every port but for the names:
+
+```markdown
+# Contributing
+
+This repository is the <Language> port of the ltr8-<project> project, and contributions to it come
+through the project's hub, [ltr8-io/ltr8-<project>](https://github.com/ltr8-io/ltr8-<project>).
+
+A problem with this library is reported at the hub's
+[issues](https://github.com/ltr8-io/ltr8-<project>/issues); this repository takes no issues. Pull
+requests are not accepted here: the ports must stay in conformance, so a change is made by the
+project across every port at once, from an issue at the hub, which a pull request to one port
+cannot do.
+
+The policy in full is the hub's
+[CONTRIBUTING.md](https://github.com/ltr8-io/ltr8-<project>/blob/main/CONTRIBUTING.md).
+```
+
+## `NOTICE`
+
+The first line is the package's name: `ltr8-iregex` in the Java and the Python, `@ltr8/iregex` in
+the TypeScript. The second is `Copyright (c) 2026, Litterat Pty Ltd.` Then, where the source quotes
+or derives from a standard's text or data, that body's copyright and terms: the IETF Trust's for
+the ABNF productions of RFC 9485, Unicode's for tables derived from its data files. A package that
+carries Unicode-derived tables ships `LICENSE-unicode.txt` beside its licence.
+
+## GitHub settings
+
+| Setting | Every port |
+|---|---|
+| Visibility | public |
+| Licence | Apache-2.0 |
+| Default branch | `main` |
+| Issues | off |
+| Pull-request creation | collaborators only |
+| Discussions | off |
+| Merge commits, squash, rebase | all allowed; the convention is a merge commit |
+| Delete branch on merge | off |
+| Homepage, topics | unset |
+| Actions secrets | none |
+
+Descriptions follow one pattern: `<Standard> for <Language>: <what it does>`. For example
+"I-Regexp (RFC 9485) for Python: parse a pattern and match whole strings in linear time".
+
+`ltr8-iregex-java` alone protects `main`: the status checks `Java 21` and `Java 27` are required,
+and a pull request is required with no approving review. `ltr8-iregex-python` alone has an
+environment, `pypi`, with the owner as required reviewer and a deployment policy of the tags `v*`.
+
+## Java
+
+Identical in both Java ports but for names and the unicode-identifier's table generator.
+
+| | |
+|---|---|
+| Build | Gradle, Kotlin DSL, wrapper 9.9.3; plugins `java-library`, `maven-publish`, `signing` and no other |
+| Baseline | `options.release.set(21)` on every compile, so any JDK from 21 builds the same classes |
+| Lint | `-Xlint:all`, `-Xlint:-module`; Javadoc under `Xdoclint:all,-missing` |
+| Tests | JUnit Jupiter, through the BOM `org.junit:junit-bom:6.0.3`; the only dependency |
+| Module | `module-info.java`, exporting one package |
+| Jars | The library, sources and Javadoc; each carries `LICENSE` and `NOTICE` in `META-INF` |
+| Group, version | `io.ltr8`; `X.Y.Z-SNAPSHOT` on `main` between releases |
+| POM | Name, description, URL, the Apache licence, the developer block, `scm`. The unicode-identifier's also has `issueManagement` naming the hub's issues |
+| Line length | 125 characters, comments and code: `scripts/check-line-length.sh` reports the lines a working tree adds |
+| Scripts | `scripts/check-line-length.sh`, `scripts/upload-central-bundle.sh`, the same file in both ports |
+
+**CI** (`ci.yml`): on a push to `main` and on every pull request, `permissions: contents: read`,
+on `ubuntu-26.04`, a matrix of Java `21` and `27` with `fail-fast: false`, the jobs named
+`Java 21` and `Java 27`. Steps: `actions/checkout@v7`, `actions/setup-java@v6` (Temurin),
+`gradle/actions/setup-gradle@v6`, `./gradlew build`, `./gradlew publishToMavenLocal`. The
+unicode-identifier fetches the data files first and checks that the committed tables are the
+generator's.
+
+**Release**: by hand, from the tag, with no workflow.
+
+1. A change sets `version` to the release, and its merge commit is tagged `v<version>`.
+2. `./gradlew centralBundle` makes one signed zip laid out as a Maven repository. It refuses a
+   snapshot. The signer is the `gpg` on the path, or a key passed in
+   `ORG_GRADLE_PROJECT_signingKey`.
+3. `scripts/upload-central-bundle.sh <zip>` uploads it with `curl`, as `USER_MANAGED`, with a
+   Central Portal user token in `CENTRAL_TOKEN_USERNAME` and `CENTRAL_TOKEN_PASSWORD`. Maven
+   Central validates the bundle and holds it.
+4. The owner publishes the held deployment in the Central Portal.
+5. A change sets `version` to the next snapshot, and the README names the version released.
+
+## TypeScript
+
+The two TypeScript ports share `tsconfig.json`, `tsconfig.build.json`, `test/tsconfig.json`,
+`tsup.config.ts`, `vitest.config.ts`, `.prettierrc` and `.nvmrc` byte for byte.
+
+| | |
+|---|---|
+| Package | `"type": "module"`, `"sideEffects": false`, `engines.node: ">=24"`, `publishConfig.access: "public"` |
+| Exports | `.` with `import` and `require`, each with its types; `./package.json`; `main`, `module` and `types` beside them |
+| Files published | `dist`, `NOTICE`, and `LICENSE-unicode.txt` where there is one |
+| `bugs.url` | The hub's issues |
+| `homepage`, `repository` | The port's own repository |
+| Build | `tsup`: ESM and CommonJS with declarations, source maps, target `es2023`. `prepack` builds, so an archive never holds a stale `dist/` |
+| Compiler | `strict`, `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`, `verbatimModuleSyntax`, and `"types": []` so no Node or DOM global reaches `src/` |
+| Tests | `vitest`, `test/**/*.test.ts`, with a `surface.test.ts` listing the exports exactly |
+| Lint and format | `eslint` with `typescript-eslint` strict and stylistic, type-checked; `prettier`, 100 columns, single quotes |
+| Package checks | `publint` and `attw --pack . --profile node16` |
+| Smoke | `scripts/smoke.sh`: packs, installs into a throwaway project, checks it installed nothing else, loads it as ESM and CommonJS, and checks the licence files are in the archive |
+| Dev dependencies | Pinned exactly, but for `publint` and `@arethetypeswrong/cli` |
+| Version on `main` | In `package.json` and `package-lock.json` alike. iregex holds a prerelease, `1.0.1-rc.0`; unicode-identifier holds `1.0.1`, the version it joins at |
+
+**CI** (`ci.yml`): on a push to `main` and on every pull request, `contents: read`, on
+`ubuntu-latest`, a matrix of Node with `fail-fast: false`: `24` and `26` for iregex; `24.3.0`,
+`24` and `26` for unicode-identifier, since a Node major does not pin the Unicode version. Steps,
+in the order `CLAUDE.md`'s Build lists them: `npm ci`, typecheck, lint, format check, test, build,
+`check:package`, smoke.
+
+**Release** (`release.yml`): on a pushed tag `v*`, with `id-token: write`.
+
+1. A change sets the version (`npm version <version> --no-git-tag-version`), and its commit on
+   `main` is tagged `v<version>`.
+2. The workflow refuses a tag that is not `v` and the version in `package.json`, or whose commit
+   is not on `main`. It runs the steps of the CI job on Node 24, with no cache, and ends with
+   `npm stage publish --access public --provenance --tag <latest|next>`.
+3. The owner reviews what npm holds (`npm stage list`, `npm stage download`) and approves it
+   (`npm stage approve`), under their second factor.
+
+The workflow is the package's trusted publisher on npm, allowed to stage and nothing more
+(`npm trust github <package> --file release.yml --repo <repository> --allow-stage-publish`). A
+package that does not exist yet has no trusted publisher, so the owner stages its first version
+signed in. `npm stage` needs npm 11.15.0 or later.
+
+## Python
+
+One port, `ltr8-iregex-python`.
+
+| | |
+|---|---|
+| Build backend | `hatchling>=1.27`; the wheel packages `src/ltr8` |
+| Layout | `src/ltr8/<project>/`, `ltr8` a namespace package with no `__init__.py`. Every module but `__init__.py` is private, prefixed `_`. `py.typed` marks it typed |
+| Metadata | `requires-python = ">=3.11"`, `license = "Apache-2.0"`, `license-files = ["LICENSE", "NOTICE"]`, `dependencies = []`, classifiers for 3.11 to 3.15 |
+| URLs | `Homepage` and `Repository` the port's; `Issues` the hub's; `Author` the company's site |
+| Dev tools | The `dev` dependency group, each pinned exactly: `pytest`, `ruff`, `mypy`, `build`, `twine` |
+| Lint and format | `ruff check`, `ruff format --check`, 100 columns, target `py311` |
+| Types | `mypy --strict` over `src` and `tests` |
+| Tests | `pytest`, with `src` on the path, strict markers and config |
+| Smoke | `scripts/smoke.sh`: installs the built wheel into a fresh environment with no index, checks it installed nothing else, imports it from outside the checkout, and checks `py.typed`, the licence files and the licence expression |
+| Version on `main` | A development version, `1.0.1.dev0`, in `pyproject.toml` |
+
+**CI** (`ci.yml`): on a push to `main` and on every pull request, `contents: read`, on
+`ubuntu-latest`, a matrix of Python `3.11` and `3.15` with `fail-fast: false`. Steps, in the order
+`CLAUDE.md`'s Build lists them: upgrade pip and install the `dev` group, `ruff check`,
+`ruff format --check`, `mypy`, `pytest`, `python -m build`, `twine check --strict dist/*`, smoke.
+
+**Release** (`release.yml`): on a pushed tag `v*`, in two jobs.
+
+1. A change sets `version` in `pyproject.toml`, in PEP 440's spelling, and its commit on `main` is
+   tagged `v<version>`.
+2. The `build` job refuses a tag that is not `v` and the version, or whose commit is not on
+   `main`, runs the steps of the CI job on Python 3.11, and uploads `dist/` as an artifact.
+3. The `publish` job holds `id-token: write` and runs nothing but the download and
+   `pypa/gh-action-pypi-publish@release/v1`. It waits at the `pypi` environment for the owner's
+   approval.
+
+The trusted publisher is set on PyPI: owner `ltr8-io`, the repository, the workflow `release.yml`,
+the environment `pypi`. Before the first upload it is a pending publisher on the owner's account,
+which reserves no name.
+
+## The `/shipit` skill
+
+The owner has decided that this skill is removed from every repository
+(ltr8-io/ltr8-iregex#7, ltr8-io/ltr8-unicode-identifier#15). A new port has none. Its checks, the
+`Refs` rule and the matching of a CI run to the head commit need a place in the port's
+`CLAUDE.md`.
+
+`.claude/skills/shipit/SKILL.md`, in both Java ports and the unicode-identifier TypeScript. It is
+the flow for code work; a change of prose alone skips it. Its four parts are the same in each:
+
+1. **Before the commit**: the port's own checks. The build and tests on the oldest runtime and
+   the newest; a fix's test shown to fail without the fix; line length (Java); comments say why;
+   the README says what the library now does; `CLAUDE.md`'s invariants still name their tests;
+   generated files regenerate clean; a sweep of the hub's open issues.
+2. **Issue, branch, commit, pull request**: the hub issue, a branch off `main`, one commit ending
+   `Refs ltr8-io/ltr8-<project>#N` and the co-author line, `git push -u`, `gh pr create`.
+3. **CI, verified against HEAD**: the run is matched to the head commit's SHA, since
+   `gh pr checks --watch` can return the previous commit's run. Then stop.
+4. **On the word to merge**: `gh pr merge <n> --merge`. The hub issue stays open.
+
+## Fetching shared data
+
+Both unicode-identifier ports have `scripts/fetch-references.sh`, the same script but for its
+comments and the name of its pin. It clones the hub into the gitignored `.references/`, with a
+sparse checkout of the one directory wanted, at one commit given as a full SHA. The pin is stated
+in the script and nowhere else. A run that finds the commit checked out fetches nothing, and
+`--force` fetches from scratch. The build fetches nothing itself: CI runs the script first, the
+generated tables are committed, and CI fails where a committed table is not what the generator
+writes.
