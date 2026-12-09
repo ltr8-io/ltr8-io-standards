@@ -47,6 +47,12 @@ Both projects hold these, each in its own words:
   carried only for what the host does not answer.
 - **It refuses rather than guesses**, and never delegates to a laxer platform facility (the
   iregex ports never call the host's regular expressions to match).
+- **The value is the host's built-in type, where there is one**, preferably an immutable one, and
+  the port defines no new type beside it: the Java port of ltr8-uuid answers with
+  `java.util.UUID` and adds a class of static members, `Uuids`. Where the host has none, as
+  JavaScript has no UUID type, or its type cannot hold the standard's value exactly, as
+  `java.net.URI` implements RFC 2396 and not RFC 3986, the port defines its own. The ports agree
+  in their answers, not in their types.
 - **It knows nothing of TSON.** Each was written inside a TSON implementation and moved out with
   its history; an imported commit carries an `Imported-from:` trailer. That holds for sources,
   tests and API documentation. A port's README links back to TSON in its Origin section, which

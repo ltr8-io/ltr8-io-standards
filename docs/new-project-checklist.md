@@ -28,7 +28,10 @@ derived from it.
    the hub, byte for byte, and each port pins a commit (`hub-setup.md`, Shared data).
 7. **What the host answers.** Both libraries take from the runtime what the runtime knows:
    Unicode data. A date-and-time or a URI library has the same question about time zones, the
-   calendar, IDNA tables. It is each port's first design decision.
+   calendar, IDNA tables. It is each port's first design decision. The value's type is part of
+   it, and decided: a port uses its host's built-in type where there is one, preferably
+   immutable, and defines its own where there is none or the host's cannot hold the standard's
+   value exactly (`project-model.md`).
 8. **The first project version.** Both began at 1.0.0.
 
 ## The hub

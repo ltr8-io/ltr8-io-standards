@@ -44,6 +44,11 @@ it is an open issue at that project's hub (`docs/inconsistencies.md`, Raised as 
 
 - **No port is the reference.** The standard is. No hub calls a port "the original", and no port
   describes itself as written against another.
+- **A port uses its host language's built-in type for the value, where there is one**, preferably
+  an immutable one, over defining a new type. The port parses strictly itself, answers with the
+  host's type, and adds what the type lacks as functions over it. Where the host has no such
+  type, or its type cannot hold the standard's value exactly, the port defines its own. The ports
+  agree in their answers, not in their types.
 - **All work goes through a pull request.** Nothing is committed to `main` directly, and `main`
   is protected in every repository so that it takes only a pull request whose checks passed.
 - **A pull request of code is assessed by an agent that did not write it**, one that sees the
