@@ -120,6 +120,9 @@ since decided otherwise (ltr8-io/ltr8-iregex#7, ltr8-io/ltr8-unicode-identifier#
   and the pull request alone. A pull request of documentation alone needs no assessment.
 - The manager merges every pull request, when its assessment is clean.
 - Only a release waits for the owner's word. A commit to a branch waits for nothing.
+- Merged branches are cleaned up after the issue is closed: the manager deletes the branches
+  merged for it, on GitHub and in the local clones, in the hub and in each port. An issue that
+  names ports closes at the release, so a port's branch outlives its merge until then.
 
 That replaces, in the list below, the word before each commit, the merge on the owner's word, the
 stop at the open pull request and the direct commit of prose. What the list says of publishing,
@@ -172,7 +175,8 @@ credentials and third parties stands.
   port has released 1.0.0". Its body says what changed, why, and what was run to verify it, with
   counts. It ends with the issue reference, then the co-author line.
 - Branches are named for the change in words: `point-to-the-hub`, `release-1.0.0`,
-  `after-1.0.0`. A pull request merges as a merge commit, which keeps the branch in history.
+  `after-1.0.0`. A pull request merges as a merge commit, which keeps the branch in history, and
+  the branch itself is deleted once its issue is closed.
 
 ## The website
 

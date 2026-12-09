@@ -15,7 +15,7 @@ each hub's.
 | ltr8-iregex | I-Regexp, RFC 9485 | `../ltr8-iregex` | Java, TypeScript, Python | 1.0.0 released by every port |
 | ltr8-unicode-identifier | UAX #31, UAX #15, UTS #39 | `../ltr8-unicode-identifier` | Java, TypeScript | 1.0.0 released by the Java; the TypeScript joins at 1.0.1 |
 | ltr8-internet | to be settled | not created | | planned |
-| ltr8-uuid | UUIDs, RFC 9562 | `../ltr8-uuid` | Java, TypeScript | set up locally, each with a first commit; no implementation, no repository on GitHub |
+| ltr8-uuid | UUIDs, RFC 9562 | `../ltr8-uuid` | Java, TypeScript | set up locally, no repository on GitHub; the scope of 1.0.0 is ruled, the Java implementation is on a branch |
 | ltr8-datetime | to be settled | not created | | planned |
 | ltr8-http | to be settled | not created | | planned |
 
@@ -52,6 +52,8 @@ it is an open issue at that project's hub (`docs/inconsistencies.md`, Raised as 
 - **The manager merges every pull request**, when its assessment is clean.
 - **Only a release waits for the owner's word**: its tag, and its publishing, which is the
   owner's own act. A commit to a branch waits for nothing.
+- **Merged branches are cleaned up after the issue is closed.** The manager deletes the branches
+  merged for a closed issue, on GitHub and in the local clones, in the hub and in each port.
 - **There is no `/shipit` skill**, in a hub or in a port.
 - **Every project uses the same Apache 2.0 `LICENSE`**: [`templates/LICENSE`](templates/LICENSE),
   the same bytes in every repository, committed `100644`. It is apache.org's text without its

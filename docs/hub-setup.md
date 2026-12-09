@@ -97,7 +97,7 @@ Read from the API.
 | Discussions | off |
 | Wiki, Projects | on (the defaults, unused) |
 | Merge commits, squash, rebase | all allowed; the convention is a merge commit |
-| Delete branch on merge | off |
+| Delete branch on merge | off: a merged branch is deleted by the manager, once its issue is closed |
 | Homepage, topics | unset |
 | Branch protection, rulesets | none |
 | Actions secrets, environments | none |
