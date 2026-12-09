@@ -1,9 +1,10 @@
 # Standing up a new project
 
 The steps the two projects went through, in the order that worked, as a checklist for
-ltr8-internet, ltr8-uuid, ltr8-datetime, ltr8-http and any other. It is derived from the two, not
-yet run. Creating a repository, changing a repository's settings and anything sent to a registry
-wait for the owner's word.
+ltr8-internet, ltr8-datetime, ltr8-http and any other. It is derived from the two. ltr8-uuid is
+the first project stood up from it, as far as step 17: its hub and its two ports are the files to
+copy for the next, being the first written to what the owner has decided. Creating a repository,
+changing a repository's settings and anything sent to a registry wait for the owner's word.
 
 `<project>` is the family name without `ltr8-`. `project-model.md` has the name of everything
 derived from it.
@@ -65,11 +66,14 @@ derived from it.
 15. The design, before any code (`ltr8-unicode-identifier/docs/adding-a-port.md`): what the host
     answers, the names in the language's idiom, what the port will not have and why.
 16. The brief, and then the library and its tests by separate agents working from it.
-17. The directory `../ltr8-<project>-<language>`, from the language's template
+17. The directory `../ltr8-<project>-<language>`, with `git init` on `main`, from the language's template
     (`port-setup.md`): the build files, `ci.yml`, `release.yml` where the registry has trusted
     publishing, the scripts, `LICENSE` from `templates/LICENSE` here, `NOTICE`,
     `CONTRIBUTING.md`. No `shipit` skill: the
-    checks before a pull request are a section of the port's `CLAUDE.md`.
+    checks before a pull request are a section of the port's `CLAUDE.md`. A port with no source
+    builds: the Java has no `module-info.java` until its first type, since a module cannot export
+    an empty package, and the TypeScript exports nothing and tests that it does. Every workflow
+    runs on `ubuntu-26.04`, and the Java has an `.editorconfig`.
 18. `README.md` with the siblings' sections, the closing three among them. `CLAUDE.md` with its
     sections, each invariant naming its test.
 19. The repository `ltr8-io/ltr8-<project>-<language>`: public, Apache-2.0, issues off,

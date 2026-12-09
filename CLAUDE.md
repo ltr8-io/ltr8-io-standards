@@ -15,7 +15,7 @@ each hub's.
 | ltr8-iregex | I-Regexp, RFC 9485 | `../ltr8-iregex` | Java, TypeScript, Python | 1.0.0 released by every port |
 | ltr8-unicode-identifier | UAX #31, UAX #15, UTS #39 | `../ltr8-unicode-identifier` | Java, TypeScript | 1.0.0 released by the Java; the TypeScript joins at 1.0.1 |
 | ltr8-internet | to be settled | not created | | planned |
-| ltr8-uuid | to be settled | not created | | planned |
+| ltr8-uuid | UUIDs, RFC 9562 | `../ltr8-uuid` | Java, TypeScript | set up locally, each with a first commit; no implementation, no repository on GitHub |
 | ltr8-datetime | to be settled | not created | | planned |
 | ltr8-http | to be settled | not created | | planned |
 
