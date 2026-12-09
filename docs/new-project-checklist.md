@@ -55,7 +55,8 @@ derived from it.
       invoked and what it writes, and the exit statuses.
 11. The repository `ltr8-io/ltr8-<project>`: public, Apache-2.0, issues on, pull-request creation
     restricted to collaborators, wiki and projects off, a description on the hubs' pattern, and
-    `main` protected so that it takes only a pull request whose checks passed.
+    `main` protected so that it takes only a pull request whose checks passed. The first commit
+    is pushed before the protection is set. A hub with no CI job requires the pull request alone.
 12. The labels: delete GitHub's defaults, create the seven with their colours
     (`hub-setup.md`, Labels), a `port:` label a language.
 13. The milestone for the first project version.
@@ -80,7 +81,10 @@ derived from it.
     pull-request creation restricted to collaborators, wiki and projects off, `main` protected,
     the description `<Standard> for <Language>: <what it does>`. Package metadata names the hub's
     issues.
-20. CI green on the oldest runtime admitted and on the newest released line.
+20. CI green on the oldest runtime admitted and on the newest released line. The protection of
+    `main` is set after that first run, which gives the names of the checks it requires: `Java 21`
+    and `Java 27`, `Node 24` and `Node 26`. It requires a pull request with no approving review,
+    holds administrators to the same rule, and allows no force push and no deletion.
 21. The port's adapter in the hub's `conformance/`, and a run that passes against every other
     port, with each deliberate difference written down.
 

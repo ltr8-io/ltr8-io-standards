@@ -118,9 +118,11 @@ carries Unicode-derived tables ships `LICENSE-unicode.txt` beside its licence.
 Descriptions follow one pattern: `<Standard> for <Language>: <what it does>`. For example
 "I-Regexp (RFC 9485) for Python: parse a pattern and match whole strings in linear time".
 
-`ltr8-iregex-java` alone protects `main`: the status checks `Java 21` and `Java 27` are required,
-and a pull request is required with no approving review. `ltr8-iregex-python` alone has an
-environment, `pypi`, with the owner as required reviewer and a deployment policy of the tags `v*`.
+Of the two first projects, `ltr8-iregex-java` alone protects `main`: the status checks `Java 21`
+and `Java 27` are required, and a pull request is required with no approving review.
+`ltr8-iregex-python` alone has an environment, `pypi`, with the owner as required reviewer and a
+deployment policy of the tags `v*`. Both ports of ltr8-uuid protect `main`, with their CI jobs
+required and administrators held to the rule.
 
 ## Java
 

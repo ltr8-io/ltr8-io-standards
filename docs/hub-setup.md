@@ -99,7 +99,7 @@ Read from the API.
 | Merge commits, squash, rebase | all allowed; the convention is a merge commit |
 | Delete branch on merge | off: a merged branch is deleted by the manager, once its issue is closed |
 | Homepage, topics | unset |
-| Branch protection, rulesets | none |
+| Branch protection, rulesets | none in the two first hubs. `ltr8-uuid` protects `main`: a pull request required, administrators held to it |
 | Actions secrets, environments | none |
 
 Descriptions:
