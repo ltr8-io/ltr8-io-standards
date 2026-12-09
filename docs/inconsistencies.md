@@ -39,6 +39,10 @@ Both projects have moved since. The iregex hub has committed its suite of cases 
 | CI runner, `.editorconfig`, `.gitignore`, wiki and Projects | #11 | #18 | H10, H13, P6, P8, P11, P14 |
 | GitHub's default labels deleted | has none | #17 | H7 |
 
+The iregex hub has closed every issue of this table, #6 to #12, its manager reporting each change
+on `main` in the hub and the ports. The rows below still describe that project at the commits
+above, before those changes.
+
 Not raised: H5 and H6 (the conformance designs, which the iregex hub is reworking under its #1),
 H8, P7, P9, P10 and P12, which follow from history or from the library. P3, the Java's release by
 hand, is raised by the unicode-identifier manager as its #19.
