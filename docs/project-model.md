@@ -84,9 +84,11 @@ work in the port, and the hub's does not restate it.
   `all ports` stands in place of the per-port labels and includes a port added meanwhile.
 - A port's commits and pull requests name the hub issue as `Refs ltr8-io/ltr8-<project>#N`,
   never with a closing keyword. `Closes` or `Fixes` would close it at the merge.
-- An issue that names ports closes when its fix is released in every port it names. An issue that
-  names no port (`hub`, `conformance`) closes when the change is on the hub's `main`. A `new port`
-  issue closes when the port has released the project version.
+- An issue of documentation or configuration closes as soon as its change is done: on `main` in
+  every repository it names, whatever its labels. Only an issue of code waits for a release.
+- An issue of code that names ports closes when its fix is released in every port it names. An
+  issue that names no port (`hub`, `conformance`) closes when the change is on the hub's `main`.
+  A `new port` issue closes when the port has released the project version.
 - The outstanding work is the open issues. No repository keeps a backlog file.
 
 ## Versions
@@ -129,8 +131,8 @@ since decided otherwise (ltr8-io/ltr8-iregex#7, ltr8-io/ltr8-unicode-identifier#
 - The manager merges every pull request, when its assessment is clean.
 - Only a release waits for the owner's word. A commit to a branch waits for nothing.
 - Merged branches are cleaned up after the issue is closed: the manager deletes the branches
-  merged for it, on GitHub and in the local clones, in the hub and in each port. An issue that
-  names ports closes at the release, so a port's branch outlives its merge until then.
+  merged for it, on GitHub and in the local clones, in the hub and in each port. An issue of
+  code that names ports closes at the release, so a port's branch outlives its merge until then.
 
 That replaces, in the list below, the word before each commit, the merge on the owner's word, the
 stop at the open pull request and the direct commit of prose. What the list says of publishing,

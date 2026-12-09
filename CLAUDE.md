@@ -15,7 +15,7 @@ each hub's.
 | ltr8-iregex | I-Regexp, RFC 9485 | `../ltr8-iregex` | Java, TypeScript, Python | 1.0.0 released by every port |
 | ltr8-unicode-identifier | UAX #31, UAX #15, UTS #39 | `../ltr8-unicode-identifier` | Java, TypeScript | 1.0.0 released by the Java; the TypeScript joins at 1.0.1 |
 | ltr8-internet | to be settled | not created | | planned |
-| ltr8-uuid | UUIDs, RFC 9562 | `../ltr8-uuid` | Java, TypeScript | on GitHub, `main` protected in each; the scope of 1.0.0 is ruled; each port is being implemented inside its TSON implementation before it is extracted, and the hub's manager starts after that; nothing released |
+| ltr8-uuid | UUIDs, RFC 9562 | `../ltr8-uuid` | Java, TypeScript | on GitHub, `main` protected in each; the scope of 1.0.0 is ruled; the hub's manager has started, and the Java's first implementation is a pull request; nothing released |
 | ltr8-datetime | to be settled | not created | | planned |
 | ltr8-http | to be settled | not created | | planned |
 
@@ -57,6 +57,9 @@ it is an open issue at that project's hub (`docs/inconsistencies.md`, Raised as 
 - **The manager merges every pull request**, when its assessment is clean.
 - **Only a release waits for the owner's word**: its tag, and its publishing, which is the
   owner's own act. A commit to a branch waits for nothing.
+- **An issue of documentation or configuration is closed as soon as its change is done.** Only an
+  issue of code waits for a release. A README, another document or a configuration change is
+  closed when it is on `main` in every repository it names.
 - **Merged branches are cleaned up after the issue is closed.** The manager deletes the branches
   merged for a closed issue, on GitHub and in the local clones, in the hub and in each port.
 - **There is no `/shipit` skill**, in a hub or in a port.
