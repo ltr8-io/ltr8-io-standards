@@ -48,7 +48,9 @@ Both projects hold these, each in its own words:
 - **It refuses rather than guesses**, and never delegates to a laxer platform facility (the
   iregex ports never call the host's regular expressions to match).
 - **It knows nothing of TSON.** Each was written inside a TSON implementation and moved out with
-  its history; an imported commit carries an `Imported-from:` trailer.
+  its history; an imported commit carries an `Imported-from:` trailer. That holds for sources,
+  tests and API documentation. A port's README links back to TSON in its Origin section, which
+  the owner wants in every library.
 - **Oldest supported runtime**: Java 21, Node 24 (and current browsers), Python 3.11.
 
 ## What the hub holds, and what a port holds
