@@ -28,7 +28,7 @@ No port has an issue template: its issues are off.
 | Section | What it holds |
 |---|---|
 | Title | The package's name and the standard: `# ltr8-iregex — RFC 9485 I-Regexp` |
-| Opening | What the library is, file by file, in three lines. That it depends on nothing, and what it must never delegate to |
+| Opening | What the library is, file by file, in three lines. That it depends on nothing, or on which ltr8 libraries, and what it must never delegate to |
 | The README line | "`README.md` is the account a consumer reads." Outstanding work is the hub's issues |
 | The port paragraph | That this is a port managed from its hub, `../ltr8-<project>`. A change starts from a hub issue, referenced and never closed. Issues are off here and third parties cannot open pull requests. The version is the project's, in lockstep |
 | Provenance | Which commits were imported from a TSON implementation, the `Imported-from:` trailer, and whose issue numbers an old message names. For a port written against another, the `git describe` of each reference |
@@ -177,7 +177,7 @@ The two TypeScript ports share `tsconfig.json`, `tsconfig.build.json`, `test/tsc
 | Tests | `vitest`, `test/**/*.test.ts`, with a `surface.test.ts` listing the exports exactly |
 | Lint and format | `eslint` with `typescript-eslint` strict and stylistic, type-checked; `prettier`, 100 columns, single quotes |
 | Package checks | `publint` and `attw --pack . --profile node16` |
-| Smoke | `scripts/smoke.sh`: packs, installs into a throwaway project, checks it installed nothing else, loads it as ESM and CommonJS, and checks the licence files are in the archive |
+| Smoke | `scripts/smoke.sh`: packs, installs into a throwaway project, checks it installed nothing else, loads it as ESM and CommonJS, and checks the licence files are in the archive. A port that depends on another ltr8 library checks that it installed that and nothing else |
 | Dev dependencies | Pinned exactly, but for `publint` and `@arethetypeswrong/cli` |
 | Version on `main` | In `package.json` and `package-lock.json` alike. iregex holds a prerelease, `1.0.1-rc.0`; unicode-identifier holds `1.0.1`, the version it joins at |
 

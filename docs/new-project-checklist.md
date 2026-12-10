@@ -31,7 +31,9 @@ derived from it.
    calendar, IDNA tables. It is each port's first design decision. The value's type is part of
    it, and decided: a port uses its host's built-in type where there is one, preferably
    immutable, and defines its own where there is none or the host's cannot hold the standard's
-   value exactly (`project-model.md`).
+   value exactly (`project-model.md`). Decided too: a library depends at runtime on ltr8
+   libraries alone, and a parser refuses with a typed syntax exception that carries a reason
+   code and an index.
 8. **The first project version.** Both began at 1.0.0.
 
 ## The hub

@@ -49,6 +49,11 @@ it is an open issue at that project's hub (`docs/inconsistencies.md`, Raised as 
   host's type, and adds what the type lacks as functions over it. Where the host has no such
   type, or its type cannot hold the standard's value exactly, the port defines its own. The ports
   agree in their answers, not in their types.
+- **A library's runtime dependencies are of the ltr8 family alone.** It may depend on another
+  ltr8 library, and on nothing outside the family.
+- **A parser refuses with a typed syntax exception** that carries a stable reason code and an
+  index, as ltr8-uuid's does, and nothing returns null. A check that answers a boolean, with no
+  exception, may be needed beside it: ltr8-io/ltr8-uuid#3 is the case for one.
 - **All work goes through a pull request.** Nothing is committed to `main` directly, and `main`
   is protected in every repository so that it takes only a pull request whose checks passed.
 - **A pull request of code is assessed by an agent that did not write it**, one that sees the
@@ -69,6 +74,19 @@ it is an open issue at that project's hub (`docs/inconsistencies.md`, Raised as 
   `Copyright 2026 Litterat Pty Ltd`.
 - **A hub is laid out as the ltr8-unicode-identifier hub is**: `docs/` and the `/port-work` and
   `/conformance` skills.
+
+## The direction
+
+The owner has set a direction, whose design is not signed off: "We should think of ltr8-* as core
+libraries for any serialization engine, so we're pushing constraint building onto each and making
+parsing variations in each serialization engine. So yes, move the remaining grammar in, and keep
+parsers configurable." By it, ltr8-uuid was split wrongly where it left the version constraint in
+TSON's parser. A shape for a configurable parser is being proposed to the owner from the TSON
+Java implementation, and reaches a project through its hub, as a proposal for its surface.
+
+ltr8-internet is the first project made under the family dependency rule, the refusal
+convention and this direction. The existing hubs are not told of them until it shows how they
+work out.
 
 ## Working here
 

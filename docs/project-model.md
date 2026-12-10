@@ -41,12 +41,20 @@ scripts find the ports at `../<hub>-<language>` unless an environment variable n
 
 Both projects hold these, each in its own words:
 
-- **It depends on nothing** but its platform. No runtime dependency in any port.
+- **It depends on nothing outside the ltr8 family.** Both depend on nothing but their platform,
+  with no runtime dependency in any port. The owner's rule is wider: a library may depend at
+  runtime on another ltr8 library, as ltr8-internet needs ltr8-unicode-identifier for IDNA2008,
+  and on nothing else.
 - **It answers as its host does.** Unicode data comes from the runtime (the JDK, the JavaScript
   engine, the Python interpreter), so choosing a runtime chooses the Unicode version. A table is
   carried only for what the host does not answer.
 - **It refuses rather than guesses**, and never delegates to a laxer platform facility (the
   iregex ports never call the host's regular expressions to match).
+- **A parser refuses with a typed syntax exception**, which carries a stable reason code and an
+  index, and nothing returns null. It is ltr8-uuid's convention (its hub's `docs/answers.md`),
+  which the owner has adopted for every library. A check that answers a boolean, with no
+  exception and no message to discard, may be needed beside it: ltr8-io/ltr8-uuid#3 proposes one
+  for a caller that only asks whether text is valid.
 - **The value is the host's built-in type, where there is one**, preferably an immutable one, and
   the port defines no new type beside it: the Java port of ltr8-uuid answers with
   `java.util.UUID` and adds a class of static members, `Uuids`. Where the host has none, as
