@@ -1,9 +1,14 @@
 # Standing up a new project
 
-The steps the two projects went through, in the order that worked, as a checklist for
-ltr8-internet, ltr8-datetime, ltr8-http and any other. It is derived from the two. ltr8-uuid is
-the first project stood up from it, as far as step 17: its hub and its two ports are the files to
-copy for the next, being the first written to what the owner has decided. Creating a repository,
+The steps the two projects went through, in the order that worked, as a checklist for any other.
+It is derived from the two. ltr8-uuid is the first project stood up from it, as far as step 20.
+ltr8-bytes, ltr8-datetime, ltr8-http, ltr8-internet and ltr8-number are copied from it, the hub
+as it stood before its answers were settled and the two ports at their first commits, as far as
+step 18 without steps 11 to 16: local directories, with no repository on GitHub. They state the
+family dependency rule, the rule of the value's type and the refusal convention, in the hub and
+in each port, which ltr8-uuid's do not all state: one of the five is the set of files to copy
+for the next. In a new Java port, `scripts/check-line-length.sh` takes `--files` until the first
+commit, since its default compares with `HEAD`. Creating a repository,
 changing a repository's settings and anything sent to a registry wait for the owner's word.
 
 `<project>` is the family name without `ltr8-`. `project-model.md` has the name of everything
@@ -12,16 +17,19 @@ derived from it.
 ## The owner's decisions, before anything is made
 
 1. **The standards**, by number. A project is named for what it implements: its README's first
-   paragraph, its repository descriptions and its website entry all cite them. For the planned
-   four these are not yet settled.
+   paragraph, its repository descriptions and its website entry all cite them. For the five
+   prepared locally they are those of the TSON Java module each is seeded from, until the TSON
+   implementations confirm the library.
 2. **The slug.** It becomes the repository family, the Maven artifact, the Java package, the npm
    and PyPI names and the URL. It must not collide with a language or a locale on the website.
    A hyphen becomes a dot in the Java package and the Python import.
 3. **The languages**, and which comes first.
 4. **Where the code comes from.** Both existing libraries were modules of a TSON implementation,
-   moved out with their history. The TSON Java implementation has a module `ltr8-net` (package
-   `io.ltr8.net`), which may be the seed of ltr8-internet. A project with no such seed starts
-   from the standard.
+   moved out with their history. The TSON Java implementation has a module for each library of
+   atoms and values, `ltr8-<project>` (package `io.ltr8.<project>`): bytes, datetime, http,
+   internet, number and uuid. The TSON implementations for Java and TypeScript prepare and
+   confirm each there first, and it moves out once they have. A project with no such seed
+   starts from the standard.
 5. **No port is the reference.** Decided: the standards are. The first port written is a port
    among the ports.
 6. **What the ports share beyond the suite.** Data files that belong to a standards body go in

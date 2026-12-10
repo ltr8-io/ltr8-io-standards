@@ -14,13 +14,17 @@ each hub's.
 |---|---|---|---|---|
 | ltr8-iregex | I-Regexp, RFC 9485 | `../ltr8-iregex` | Java, TypeScript, Python | 1.0.0 released by every port |
 | ltr8-unicode-identifier | UAX #31, UAX #15, UTS #39 | `../ltr8-unicode-identifier` | Java, TypeScript | 1.0.0 released by the Java; the TypeScript joins at 1.0.1 |
-| ltr8-internet | to be settled | not created | | planned |
-| ltr8-uuid | UUIDs, RFC 9562 | `../ltr8-uuid` | Java, TypeScript | on GitHub, `main` protected in each; the scope of 1.0.0 is ruled; the hub's manager has started, and the Java's first implementation is a pull request; nothing released |
-| ltr8-datetime | to be settled | not created | | planned |
-| ltr8-http | to be settled | not created | | planned |
+| ltr8-uuid | UUIDs, RFC 9562 | `../ltr8-uuid` | Java, TypeScript | on GitHub, `main` protected in each; the Java holds a first implementation; on hold while the TSON implementations rewrite the library; nothing released |
+| ltr8-bytes | Base encodings, RFC 4648 | `../ltr8-bytes` | Java, TypeScript | prepared locally, with no implementation and no repository on GitHub; the TSON implementations confirm the library first |
+| ltr8-datetime | Dates, times and durations, RFC 3339 | `../ltr8-datetime` | Java, TypeScript | prepared locally, with no implementation and no repository on GitHub; the TSON implementations confirm the library first |
+| ltr8-http | HTTP field values: the media type, RFC 6838, RFC 9110, RFC 6839 | `../ltr8-http` | Java, TypeScript | prepared locally, with no implementation and no repository on GitHub; the TSON implementations confirm the library first |
+| ltr8-internet | Network identifiers: RFC 3986, RFC 3987, RFC 4291, RFC 4632, RFC 9542, IDNA2008, RFC 5322 | `../ltr8-internet` | Java, TypeScript | prepared locally, with no implementation and no repository on GitHub; the TSON implementations confirm the library first |
+| ltr8-number | A number's text: RFC 8259 and wider forms | `../ltr8-number` | Java, TypeScript | prepared locally, with no implementation and no repository on GitHub; the TSON implementations confirm the library first |
 
-The hub of the second project is `ltr8-unicode-identifier`, singular. A port's directory is
-`../<hub>-<language>`. The website is `../ltr8-io`, which another agent keeps from the hubs.
+The standards of the five prepared locally are those of the TSON Java module each is seeded
+from, and are the owner's to confirm. The hub of the second project is `ltr8-unicode-identifier`,
+singular. A port's directory is `../<hub>-<language>`. The website is `../ltr8-io`, which another
+agent keeps from the hubs.
 
 ## The notes
 
@@ -84,9 +88,18 @@ parsers configurable." By it, ltr8-uuid was split wrongly where it left the vers
 TSON's parser. A shape for a configurable parser is being proposed to the owner from the TSON
 Java implementation, and reaches a project through its hub, as a proposal for its surface.
 
-ltr8-internet is the first project made under the family dependency rule, the refusal
-convention and this direction. The existing hubs are not told of them until it shows how they
-work out.
+The TSON implementations for Java and TypeScript prepare and confirm every library of atoms and
+values first: ltr8-bytes, ltr8-datetime, ltr8-http, ltr8-internet, ltr8-number and ltr8-uuid. A
+library moves to its own repositories once they have confirmed it. Until then:
+
+- every hub's manager session is stopped, by the owner;
+- ltr8-uuid is on hold while the TSON implementations rewrite it;
+- the other five are directories prepared locally, a hub and a Java and a TypeScript port each,
+  with no implementation and no repository on GitHub.
+
+These six are the projects made under the family dependency rule, the refusal convention and this
+direction. The hubs of ltr8-iregex and ltr8-unicode-identifier are not told of them until
+ltr8-internet shows how they work out.
 
 ## Working here
 
