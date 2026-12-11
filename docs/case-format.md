@@ -1,10 +1,10 @@
 # The case format
 
 The suite of stated cases that the hubs of ltr8-bytes, ltr8-datetime, ltr8-http, ltr8-internet,
-ltr8-number and ltr8-uuid hold in `conformance/cases/`, and the tools that keep it. ltr8-iregex's
-suite (`../ltr8-iregex/conformance/cases/README.md`) is the model; its design is the one this
-format generalises from one question, a pattern's verdict, to many formats, each read, written or
-both.
+ltr8-jsonpointer, ltr8-number and ltr8-uuid hold in `conformance/cases/`, and the tools that keep
+it. ltr8-iregex's suite (`../ltr8-iregex/conformance/cases/README.md`) is the model; its design is
+the one this format generalises from one question, a pattern's verdict, to many formats, each read,
+written or both.
 
 A case states a text or a value, the question asked of it, and the answer: the value read, the
 text written, or the reason and the index of the refusal. A refusal's message, the shape of a
