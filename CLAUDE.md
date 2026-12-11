@@ -20,11 +20,12 @@ each hub's.
 | ltr8-http | HTTP field values: the media type, RFC 6838, RFC 9110, RFC 6839 | `../ltr8-http` | Java, TypeScript | on GitHub, `main` protected in each; no implementation; the TSON implementations confirm the library first |
 | ltr8-internet | Network identifiers: RFC 3986, RFC 3987, RFC 4291, RFC 4632, RFC 9542, IDNA2008, RFC 5322 | `../ltr8-internet` | Java, TypeScript | on GitHub, `main` protected in each; no implementation; the TSON implementations confirm the library first |
 | ltr8-number | A number's text: RFC 8259 and wider forms | `../ltr8-number` | Java, TypeScript | on GitHub, `main` protected in each; no implementation; the TSON implementations confirm the library first |
+| ltr8-jsonpointer | JSON Pointer, RFC 6901 | `../ltr8-jsonpointer` | Java, TypeScript | on GitHub, `main` protected in each; no implementation; the TSON implementations confirm the library first |
 
-The standards of the five with no implementation are those of the TSON Java module each is seeded
-from, and are the owner's to confirm. The hub of the second project is `ltr8-unicode-identifier`,
-singular. A port's directory is `../<hub>-<language>`. The website is `../ltr8-io`, which another
-agent keeps from the hubs.
+The standards of the six with no implementation are the owner's to confirm: five are those of the
+TSON Java module each is seeded from, and ltr8-jsonpointer has no such module yet. The hub of the
+second project is `ltr8-unicode-identifier`, singular. A port's directory is `../<hub>-<language>`.
+The website is `../ltr8-io`, which another agent keeps from the hubs.
 
 ## The notes
 
@@ -91,15 +92,15 @@ TSON's parser. A shape for a configurable parser is being proposed to the owner 
 Java implementation, and reaches a project through its hub, as a proposal for its surface.
 
 The TSON implementations for Java and TypeScript prepare and confirm every library of atoms and
-values first: ltr8-bytes, ltr8-datetime, ltr8-http, ltr8-internet, ltr8-number and ltr8-uuid. A
-library moves to its own repositories once they have confirmed it. Until then:
+values first: ltr8-bytes, ltr8-datetime, ltr8-http, ltr8-internet, ltr8-jsonpointer, ltr8-number
+and ltr8-uuid. A library moves to its own repositories once they have confirmed it. Until then:
 
 - every hub's manager session is stopped, by the owner;
 - ltr8-uuid is on hold while the TSON implementations rewrite it;
-- the other five are a hub and a Java and a TypeScript port each, on GitHub and configured as
+- the other six are a hub and a Java and a TypeScript port each, on GitHub and configured as
   ltr8-uuid's are, with no implementation.
 
-These six are the projects made under the family dependency rule, the refusal convention and this
+These seven are the projects made under the family dependency rule, the refusal convention and this
 direction. The hubs of ltr8-iregex and ltr8-unicode-identifier are not told of them until
 ltr8-internet shows how they work out.
 
