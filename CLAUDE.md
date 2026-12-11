@@ -35,6 +35,8 @@ agent keeps from the hubs.
 | [`docs/port-setup.md`](docs/port-setup.md) | A port repository file by file, for Java, TypeScript and Python: build, CI, release, `CLAUDE.md` and README sections |
 | [`docs/inconsistencies.md`](docs/inconsistencies.md) | Where the two projects differ from each other, and what a new project has to choose between |
 | [`docs/new-project-checklist.md`](docs/new-project-checklist.md) | The steps to stand up a new project, derived from the two, with the decisions that are the owner's |
+| [`docs/case-format.md`](docs/case-format.md) | The case format of the six hubs' stated cases, its decisions, and the contract each hub's `conformance/cases/README.md` holds |
+| [`conformance/tools/`](conformance/tools/) | The code those hubs share, `ltr8cases.py`, and `sync.py`, which copies it and the contract into each |
 | [`templates/LICENSE`](templates/LICENSE) | The one `LICENSE` every repository of every project carries |
 
 The notes describe the repositories at the commits `docs/inconsistencies.md` lists. A hub's own
