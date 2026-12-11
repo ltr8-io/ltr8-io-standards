@@ -7,7 +7,8 @@ it stood before its answers were settled and the two ports at their first commit
 without steps 14 to 16: on GitHub, configured as ltr8-uuid's are, with no first issues and no
 implementation. They state the family dependency rule, the rule of the value's type and the refusal
 convention, in the hub and in each port, which ltr8-uuid's do not all state: one of the five is the
-set of files to copy for the next. In a new Java port, `scripts/check-line-length.sh` takes
+set of files to copy for the next, at its first commits, and ltr8-jsonpointer is copied from
+ltr8-bytes so, to the same step. In a new Java port, `scripts/check-line-length.sh` takes
 `--files` until the first commit, since its default compares with `HEAD`. Creating a repository,
 changing a repository's settings and anything sent to a registry wait for the owner's word.
 
