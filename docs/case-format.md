@@ -28,7 +28,8 @@ them.
 
 ## The decisions
 
-Each is the owner's to confirm. The alternative is named.
+The unit an index counts, the unit a length counts and where the shared code lives are decided;
+each other is the owner's to confirm. The alternative to each is named.
 
 | Decision | Taken | Alternative |
 |---|---|---|
