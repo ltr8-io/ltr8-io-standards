@@ -16,7 +16,15 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
-HUBS = ("ltr8-bytes", "ltr8-datetime", "ltr8-http", "ltr8-internet", "ltr8-number", "ltr8-uuid")
+HUBS = (
+    "ltr8-bytes",
+    "ltr8-datetime",
+    "ltr8-http",
+    "ltr8-internet",
+    "ltr8-jsonpointer",
+    "ltr8-number",
+    "ltr8-uuid",
+)
 SHARED = ("ltr8cases.py", "ruff.toml")
 BEGIN = "<!-- common: begin -->"
 END = "<!-- common: end -->"
