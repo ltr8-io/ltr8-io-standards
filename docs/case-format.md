@@ -36,7 +36,7 @@ each other is the owner's to confirm. The alternative to each is named.
 |---|---|---|
 | The unit an index counts | Code points of the text; octets where the input is octets | UTF-8 octets, native to Go and Rust; UTF-16 units, native to Java and JavaScript; or every index stated in two units |
 | The unit a length counts | Code points, unless the hub's README says otherwise for a format | The port's native unit, which makes a text beyond ASCII answer differently by port |
-| The unit an option's length counts | For an option that bounds a value, the value's own, which the hub's README names for the option (octets for ltr8-bytes' `length`, `min_length` and `max_length`); for an option that bounds the text, code points | The text's length, which is not what the option bounds |
+| The unit an option's length counts | For an option that bounds a value, the value's own, which the hub's README names for the option (octets for ltr8-bytes' `length`, `min_length` and `max_length`); for an option that bounds the text, code points, and the octets of an input that is octets | The text's length, which is not what the option bounds |
 | The reads a case is asked of | With no `options`, every read the port has for the format, the plain ones and a parser made with no option; with `options`, the parser made with them alone | Every case asked of the plain reads too, which take no options |
 | A refused set of options | A verdict alone, `{"options": true}` | A reason for each way options admit nothing, which ports name in their own idiom |
 | A key held twice | Caught by the hub's checker; a reader is not asked to catch it | Every reader catches it, which a JSON parser that keeps the last key cannot |
@@ -56,8 +56,8 @@ each other is the owner's to confirm. The alternative to each is named.
 | Reading octets | A capability a port may lack | Required of every port, so a port reading strings alone decodes the octets first, and cannot answer an `octets` case's index |
 | A change a reader would misread | The format's version, raised; the hub's README states the version its cases are written to, and a reader refuses another | No version, so a reader written to the last format misreads a case silently |
 | An option's default | Stated by the hub's README, and what a case that does not name the option is asked under | Every case names the option, so that none states what a plain read answers |
-| No limit | The string `unlimited`, as the value of the option that is the limit | `0`, which reads as a limit that admits nothing; or the greatest integer a case holds, which is still a limit |
-| A limit of 0 or below | Builds no parser, so a case that holds one refuses the options | A parser that admits nothing, or the empty text alone, which no caller asks for |
+| No limit on a length | The string `unlimited`, as the value of the option that is the limit | `0`, which reads as a limit that admits nothing; or the greatest integer a case holds, which is still a limit |
+| A limit on a length that has a default, set to 0 or below | Builds no parser, so a case that holds one refuses the options | A parser that admits nothing, or the empty text alone, which no caller asks for |
 | A text refused for a constraint on the text | The constraint refusal, naming the option and no index; the hub's README says which constraints are on the text, and the judgement of a value is not asked of one | A syntax reason, which calls a text malformed that may be of the format; or a fourth kind of refusal, which changes every reader |
 | The version that holds a default, `unlimited` and a constraint on the text | 2: a reader of version 2 that knows none of them reports a fault of each case that holds one, and misreads none | 3, for which the reader of every port of the seven refuses the whole suite until it is changed |
 | A constraint's name | The option's name, which a port's refusal gives in its own casing | A name of the refusal's own, which each port chooses and a reader maps |
@@ -132,14 +132,16 @@ A case is a JSON object with these keys, in this order:
   reads a text to a value, writes a value as text, or both.
 - `options`: absent, or an object of the options the question is asked under, each named and
   valued as this README's table of options says for the format. An option the object does not
-  name is unset, and one this README gives a default then holds it. An option that is a limit and
-  has a default also takes the string `unlimited`, which sets no limit. Such a limit is 1 or more:
-  no parser is made with one of 0 or below, and a case that holds one refuses the options. Which
-  reads the question is asked of follows from the object (Judging a case). An option whose value is
-  a list is the set the list holds, never a way of saying the option is unset. A list this README
-  says admits what it holds admits nothing when it is empty, so no parser is made with it and the
-  case refuses the options; a list that excludes what it holds excludes nothing when it is empty,
-  and the parser is made as the options are written.
+  name is unset, and one this README gives a default then holds it. An option that limits a length,
+  of the text or of what it reads to, and that has a default, also takes the string `unlimited`,
+  which sets no limit. Such a limit is 1 or more: no parser is made with one of 0 or below, and a
+  case that holds one refuses the options. An option that limits anything else takes what this
+  README's table says and no `unlimited`. Which reads the question is asked of follows from the
+  object (Judging a case). An option whose value is a list is the set the list holds, never a way
+  of saying the option is unset. A list this README says admits what it holds admits nothing when
+  it is empty, so no parser is made with it and the case refuses the options; a list that excludes
+  what it holds excludes nothing when it is empty, and the parser is made as the options are
+  written.
 - At most one of:
   - `input`: a text value (below), read by the format.
   - `octets`: a string of lower-case base16 digits, the octets read by a format this README says
@@ -209,8 +211,11 @@ outside the text, or inside a character, fails the case: the reader never reads 
 
 A length a format judges a text by, a whole number of quanta or a maximum, counts code points too,
 unless this README says otherwise for the format, and so does one an option states of the text. Most
-texts are ASCII, where every unit agrees. A length an option states of the value is another: it
-counts the value's own unit, which this README names for the option, and not the text's.
+texts are ASCII, where every unit agrees. Where a case holds `octets`, which are no text's UTF-8, a
+length of the text counts the octets, unless this README says otherwise; a case's `input` is counted
+in code points by every read, one of its UTF-8 octets among them. A length an option states of the
+value is another: it counts the value's own unit, which this README names for the option, and not
+the text's.
 
 ## Judging a case
 
@@ -242,9 +247,11 @@ case:
   alone.
 - **Refused, with a constraint.** The raising read raises the port's constraint refusal, naming
   the case's option or rule, and the refusal answered without raising names the same. So does the
-  judgement, by the case's options, of the value read under no bound and no limit, a limit that has
-  a default being taken away and not left out. Where the constraint is on the text, no value is
-  judged, and the judgement is not asked. Every other read refuses.
+  judgement, by the case's options, of the value that the text reads to with every option taken
+  away that names a constraint of the format; a limit on a length that has a default is taken away
+  by `unlimited`, and not by leaving it out. The judgement is not asked where the constraint is on
+  the text, since no value is judged, nor where no read of the port gives the value, as where each
+  holds the rule that is broken. Every other read refuses.
 - **Refused, the options.** Making the parser with the case's options is refused. This is a
   verdict alone: a case never states why options admit nothing, and the names a port gives to why
   are its own, in its language's idiom.
