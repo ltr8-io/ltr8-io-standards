@@ -21,9 +21,11 @@ libraries. Both are ways to manage a port's work, and the work decides which.
 - Managing here is managing as a hub does: a worker writes, an assessor who did not write it
   reads, and the manager merges when the assessment is clean. A release waits for the owner.
 - What such work finds in a library's corpus or implementation is raised as an issue at that
-  library's hub, and is the hub's to settle.
-- The owner says which work is managed here. The first is the import of the seven Java ports from
-  the TSON implementation for Java, in December 2026.
+  library's hub, and is the hub's to settle. Where the owner says so, a port's own fix is managed
+  here, and the hub keeps the suite's cases and the other ports' part.
+- The owner says which work is managed here. It is the import of the seven Java ports and of the
+  seven TypeScript ports from the TSON implementations, in December 2026, and in the Java ports the
+  fixes their pull requests wait on.
 
 ## The projects
 
