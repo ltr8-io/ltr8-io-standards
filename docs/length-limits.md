@@ -66,9 +66,9 @@ refusal made a string of a number of 5,000 digits, and said nothing.
    raises them.
 3. **A read that answers nothing can be asked why.** Wherever a read answers empty for a refused
    text, the library has an entry point that tells a text over a limit from one that is not of the
-   form, and the README says so beside the limits. ltr8-number has none: its limit is on the text's
-   length, which the caller has, and its scan, which has no limit, says whether a longer text has a
-   number's form.
+   form, and the README says so beside the limits. The length of the text does not tell it: `1e128`,
+   five characters, is an integer over ltr8-number's limit. A caller who wants the form of a longer
+   `number`, and not the reason, asks ltr8-number's scan, which has no limit.
 4. **The limit is judged first**, before any character is read for its form. The one exception is
    the digits an exponent adds to an integer, which are judged before the value is built.
 5. **Every read has a limit, and every limit has an override**, with a way to say that there is
