@@ -6,8 +6,8 @@ limit raised or removed after 1.0.0 breaks no caller, and one added after it doe
 
 A limit protects a program whose developer set none, also from slow code that nobody has found yet.
 It is no reason to leave slow code that is known. Each is set where a longer text is almost
-certainly a mistake or an attack, and not where it covers the usual text. A developer who needs more,
-a base64 text of 1 GB say, knows it and asks for it.
+certainly a mistake or an attack, and not where it covers the usual text. A developer who needs
+more, a base64 text of 1 GB say, knows it and asks for it.
 
 ## The defaults
 
@@ -19,7 +19,7 @@ The sizes may still move by what the TSON implementations and the hubs find.
 | Media type, JSON Pointer | 4,096 | characters of the text |
 | Number, rational, complex, hexadecimal float | 4,300 | characters of the text; for an integer also the digits of its value, those an exponent adds among them |
 | Duration, period | 64 | characters of the text |
-| base64, base64url, base32, base16 | 8 MiB, 8,388,608 | octets decoded, judged from the text's length before it is read |
+| base64, base64url, base32, base16 | 16 MiB, 16,777,216 | octets decoded, judged from the text's length before it is read |
 | Host name | 253, and 63 a label | octets as A-labels, by the standard; judged before the costlier checks |
 | Host and port | 260 | characters of the text |
 | Mailbox | 320 | characters of the text |
@@ -29,6 +29,19 @@ form, at 49 characters or fewer, and need no limit of this kind.
 
 RFC 9110 section 4.1 recommends that URIs of at least 8,000 octets are supported, and the first row
 holds them. A `data:` URI is often longer, so a caller that reads them sets the limit.
+
+## In every README
+
+A limit is a surprise to a developer who was not told of it, so each port's `README.md` documents its
+own, where it says what the library refuses. It gives:
+
+- each limit, as a table of the type, the default and what it counts;
+- that it is the library's default and not the standard's, or that it is the standard's;
+- what a text over it is refused for;
+- an example that raises it, one a developer can paste;
+- for a type with no limit of this kind, what bounds it.
+
+A test of the port holds the figures the README states.
 
 ## What each library still has to settle
 
@@ -45,5 +58,5 @@ These are proposals, for each hub to rule on with its ports.
 
 ## The two libraries already released
 
-ltr8-iregex and ltr8-unicode-identifier are at 1.0.0 or later. A default limit in either would refuse
-a text it accepts today, so it waits for a next major version. The owner has not decided it.
+ltr8-iregex and ltr8-unicode-identifier are at 1.0.0 or later. A default limit in either would
+refuse a text it accepts today, so it waits for a next major version. The owner has not decided it.
