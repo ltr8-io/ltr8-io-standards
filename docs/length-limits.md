@@ -17,12 +17,13 @@ The sizes may still move by what the TSON implementations and the hubs find.
 |---|---|---|
 | URI, IRI, URI template, a JSON Pointer as a URI fragment | 8,192 | characters of the text |
 | Media type, JSON Pointer | 4,096 | characters of the text |
-| Number, rational, complex, hexadecimal float | 4,300 | characters of the text; for an integer also the digits of its value, those an exponent adds among them |
+| Number, rational, complex, hexadecimal float | 4,300 | digits of the text, and not its separators; for an integer also the digits of its value, those an exponent adds among them |
 | Duration, period | 64 | characters of the text |
 | base64, base64url, base32, base16 | 16 MiB, 16,777,216 | octets decoded, judged from the text's length before it is read |
 | Host name | 253, and 63 a label | octets as A-labels, by the standard; judged before the costlier checks |
 | Host and port | 260 | characters of the text |
-| Mailbox | 320 | characters of the text |
+| Mailbox | 64 before the `@`, and the host name's after it | octets, by the standard |
+| Mailbox whose domain is any `dot-atom` | 1,024 | characters of the text |
 
 A date, a time, a date-time, an IP address, a network, an EUI and a UUID are bounded by their own
 form, at 49 characters or fewer, and need no limit of this kind.
@@ -32,29 +33,48 @@ holds them. A `data:` URI is often longer, so a caller that reads them sets the 
 
 ## In every README
 
-A limit is a surprise to a developer who was not told of it, so each port's `README.md` documents its
-own, where it says what the library refuses. It gives:
+A limit is a surprise to a developer who was not told of it, so each port's `README.md` documents
+its own, where it says what the library refuses. It gives:
 
 - each limit, as a table of the type, the default and what it counts;
 - that it is the library's default and not the standard's, or that it is the standard's;
-- what a text over it is refused for;
+- how a text over it is refused, and how that is told from a text that is malformed;
 - an example that raises it, one a developer can paste;
 - for a type with no limit of this kind, what bounds it.
 
 A test of the port holds the figures the README states.
 
-## What each library still has to settle
+## The design
 
-These are proposals, for each hub to rule on with its ports.
+Proposed to each hub, after both TSON implementations said what a limit does to them. Both read a
+number as text where the library answers nothing for it, so a limit that looked like any other
+refusal made a string of a number of 5,000 digits, and said nothing.
 
-- A text over the limit is refused before anything else is judged, for one reason with one name in
-  every library, `TOO_LONG`, which names no index.
-- A character is a code point, so that every language gives the same answer whatever its strings
-  are made of. A host that counts in another unit can admit or refuse most texts without counting.
-- The functions that take no options apply the default. A parser made from options can raise it.
-- What the option is called, and for ltr8-bytes how it stands beside `maxLength`, which is a
-  constraint on the value.
-- A read of a range is held to the length of the range.
+1. **A limit is told apart from a fault.** A text over a default is not malformed: the library
+   declines it. It is refused as a constraint is, naming the option and the limit, and not as a
+   syntax error with one more reason. So no syntax reason is added, and no `index` becomes optional.
+2. **The standard's own limits stay what they are.** A host name past 253 octets keeps
+   `NAME_TOO_LONG`, and a label past 63 `LABEL_TOO_LONG`. They are faults of the text, and no option
+   raises them.
+3. **A read that answers nothing can be asked why.** Wherever a read answers empty for a refused
+   text, the library has an entry point that tells a text over a limit from one that is not of the
+   form, and the README says so beside the limits.
+4. **The limit is judged first**, before any character is read for its form. The one exception is
+   the digits an exponent adds, which are judged before the value is built.
+5. **Every read has a limit, and every limit has an override**, with a way to say that there is
+   none. A library that reads through functions without options, or through a grammar, gains the
+   option there: a caller who needs another limit is not left without a way.
+6. **An option on the value raises the limit where it needs more.** A `minLength` past the default
+   makes no parser that admits nothing, and no option that was admitted is refused for the default.
+7. **A character is a code point.** A host that counts in another unit counts only where the length
+   in its unit lies between the limit and what the limit could take.
+8. **A read of a range is held to the length of the range.** A scan that finds where a number ends
+   in a larger text is held to the number and not to the text.
+
+What the option is called is each hub's to rule, one name for all of them. `maxTextLength` is
+proposed, since ltr8-bytes has a `maxLength` of the value already.
+
+A processor with a policy of its own, as TSON has, sets these limits from it.
 
 ## The two libraries already released
 
