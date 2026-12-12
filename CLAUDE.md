@@ -24,8 +24,9 @@ libraries. Both are ways to manage a port's work, and the work decides which.
   library's hub, and is the hub's to settle. Where the owner says so, a port's own fix is managed
   here, and the hub keeps the suite's cases and the other ports' part.
 - The owner says which work is managed here. It is the import of the seven Java ports and of the
-  seven TypeScript ports from the TSON implementations, in December 2026, and in the Java ports the
-  fixes their pull requests wait on.
+  seven TypeScript ports from the TSON implementations, in December 2026, with the fixes their pull
+  requests waited on; and then what the seven libraries need before 1.0.0, in their hubs as well:
+  the suite, its tools and the documents (The direction).
 
 ## The projects
 
@@ -33,17 +34,17 @@ libraries. Both are ways to manage a port's work, and the work decides which.
 |---|---|---|---|---|
 | ltr8-iregex | I-Regexp, RFC 9485 | `../ltr8-iregex` | Java, TypeScript, Python | 1.0.0 released by every port |
 | ltr8-unicode-identifier | UAX #31, UAX #15, UTS #39 | `../ltr8-unicode-identifier` | Java, TypeScript | 1.0.0 released by the Java; the TypeScript joins at 1.0.1 |
-| ltr8-uuid | UUIDs, RFC 9562 | `../ltr8-uuid` | Java, TypeScript | on GitHub, `main` protected in each; the Java holds a first implementation; on hold while the TSON implementations rewrite the library; nothing released |
-| ltr8-bytes | Base encodings, RFC 4648 | `../ltr8-bytes` | Java, TypeScript | on GitHub, `main` protected in each; no implementation; the TSON implementations confirm the library first |
-| ltr8-datetime | Dates, times and durations, RFC 3339 | `../ltr8-datetime` | Java, TypeScript | on GitHub, `main` protected in each; no implementation; the TSON implementations confirm the library first |
-| ltr8-http | HTTP field values: the media type, RFC 6838, RFC 9110, RFC 6839 | `../ltr8-http` | Java, TypeScript | on GitHub, `main` protected in each; no implementation; the TSON implementations confirm the library first |
-| ltr8-internet | Network identifiers: RFC 3986, RFC 3987, RFC 4291, RFC 4632, RFC 9542, IDNA2008, RFC 5322 | `../ltr8-internet` | Java, TypeScript | on GitHub, `main` protected in each; no implementation; the TSON implementations confirm the library first |
-| ltr8-number | A number's text: RFC 8259 and wider forms | `../ltr8-number` | Java, TypeScript | on GitHub, `main` protected in each; no implementation; the TSON implementations confirm the library first |
-| ltr8-jsonpointer | JSON Pointer, RFC 6901 | `../ltr8-jsonpointer` | Java, TypeScript | on GitHub, `main` protected in each; no implementation; the TSON implementations confirm the library first |
+| ltr8-uuid | UUIDs, RFC 9562 | `../ltr8-uuid` | Java, TypeScript | both ports hold a first implementation, assessed and merged; nothing released |
+| ltr8-bytes | Base encodings, RFC 4648 | `../ltr8-bytes` | Java, TypeScript | both ports hold a first implementation, assessed and merged; nothing released |
+| ltr8-datetime | Dates, times and durations, RFC 3339 | `../ltr8-datetime` | Java, TypeScript | both ports hold a first implementation, assessed and merged; nothing released |
+| ltr8-http | HTTP field values: the media type, RFC 6838, RFC 9110, RFC 6839 | `../ltr8-http` | Java, TypeScript | both ports hold a first implementation, assessed and merged; nothing released |
+| ltr8-internet | Network identifiers: RFC 3986, RFC 3987, RFC 4291, RFC 4632, RFC 9542, IDNA2008, RFC 5322 | `../ltr8-internet` | Java, TypeScript | both ports hold a first implementation, assessed and merged; nothing released |
+| ltr8-number | A number's text: RFC 8259 and wider forms | `../ltr8-number` | Java, TypeScript | both ports hold a first implementation, assessed and merged; nothing released |
+| ltr8-jsonpointer | JSON Pointer, RFC 6901 | `../ltr8-jsonpointer` | Java, TypeScript | both ports hold a first implementation, assessed and merged; nothing released |
 
-The standards of the six with no implementation are the owner's to confirm: five are those of the
-TSON Java module each is seeded from, and ltr8-jsonpointer has no such module yet. The hub of the
-second project is `ltr8-unicode-identifier`, singular. A port's directory is `../<hub>-<language>`.
+The seven with nothing released were imported from the TSON implementations in December 2026. The hub
+of the second project is `ltr8-unicode-identifier`, singular. A port's directory is
+`../<hub>-<language>`.
 The website is `../ltr8-io`, which another agent keeps from the hubs.
 
 ## The notes
@@ -118,14 +119,15 @@ parsers configurable." By it, ltr8-uuid was split wrongly where it left the vers
 TSON's parser. A shape for a configurable parser is being proposed to the owner from the TSON
 Java implementation, and reaches a project through its hub, as a proposal for its surface.
 
-The TSON implementations for Java and TypeScript prepare and confirm every library of atoms and
-values first: ltr8-bytes, ltr8-datetime, ltr8-http, ltr8-internet, ltr8-jsonpointer, ltr8-number
-and ltr8-uuid. A library moves to its own repositories once they have confirmed it. Until then:
+The TSON implementations for Java and TypeScript prepared and confirmed the seven libraries of atoms
+and values: ltr8-bytes, ltr8-datetime, ltr8-http, ltr8-internet, ltr8-jsonpointer, ltr8-number and
+ltr8-uuid. Each is now in its own repositories. TSON moves to the published artifacts after 1.0.0,
+and runs its own tests over each port before one is tagged.
 
-- every hub's manager session is stopped, by the owner;
-- ltr8-uuid is on hold while the TSON implementations rewrite it;
-- the other six are a hub and a Java and a TypeScript port each, on GitHub and configured as
-  ltr8-uuid's are, with no implementation.
+Before 1.0.0 the owner wants the length limits ([`docs/length-limits.md`](docs/length-limits.md)) in
+the six libraries that need them, the TypeScript's host names judged by the host's Unicode
+(ltr8-io/ltr8-internet#24), and the follow-ups open at the hubs under the milestone 1.0.0. The
+hubs' manager sessions stay stopped, by the owner, and this session manages that work.
 
 These seven are the projects made under the family dependency rule, the refusal convention and this
 direction. The hubs of ltr8-iregex and ltr8-unicode-identifier are not told of them until
