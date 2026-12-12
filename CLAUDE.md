@@ -85,6 +85,9 @@ it is an open issue at that project's hub (`docs/inconsistencies.md`, Raised as 
   The defaults are in [`docs/length-limits.md`](docs/length-limits.md).
 - **The ports give the same reason and index for the same text**, and not the same verdict alone,
   since more languages are to follow. A difference on purpose is in the hub's `docs/differences.md`.
+- **What turns on Unicode follows the host's version**, and no version is fixed for the family. Two
+  hosts of different versions may part on a code point assigned between them. A library is kept so
+  that it moves to each new version of Unicode.
 - **All work goes through a pull request.** Nothing is committed to `main` directly, and `main`
   is protected in every repository so that it takes only a pull request whose checks passed.
 - **A pull request of code is assessed by an agent that did not write it**, one that sees the
