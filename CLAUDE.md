@@ -5,8 +5,25 @@ several programming languages. Every project is a hub repository and one port re
 language, and each project has a manager session of its own, opened in its hub directory.
 
 A session here sits above those managers. It sets up new projects and keeps every project's setup
-consistent with the others. It writes no library code and manages no project's issues: that is
-each hub's.
+consistent with the others. Where one piece of work runs over several libraries in one language,
+it may manage that work (Across libraries, across languages). It writes no library code.
+
+## Across libraries, across languages
+
+A hub acts across programming languages: one library, in every port. A session here acts across
+libraries. Both are ways to manage a port's work, and the work decides which.
+
+| The work | Who manages it |
+|---|---|
+| A change to a library that affects its corpus or its implementation: an answer, the surface, a case, a difference between ports | The library's hub, since every port has to agree |
+| The same work over several libraries in one programming language: an import, the build, CI, how the suite is fetched, a test technique, feedback from one reading of them all | One agent across those libraries, here |
+
+- Managing here is managing as a hub does: a worker writes, an assessor who did not write it
+  reads, and the manager merges when the assessment is clean. A release waits for the owner.
+- What such work finds in a library's corpus or implementation is raised as an issue at that
+  library's hub, and is the hub's to settle.
+- The owner says which work is managed here. The first is the import of the seven Java ports from
+  the TSON implementation for Java, in December 2026.
 
 ## The projects
 
@@ -106,8 +123,9 @@ ltr8-internet shows how they work out.
 
 ## Working here
 
-- The existing hubs and ports are read, never edited, from here. A change one of them needs is
-  raised as an issue at its hub, when the owner says to, for that project's manager.
+- The existing hubs and ports are read, never edited, from here, except in work the owner has
+  given this session to manage across libraries. Any other change one of them needs is raised as
+  an issue at its hub, when the owner says to, for that project's manager.
 - Creating a repository, changing a repository's settings, and anything sent to a registry each
   wait for the owner's word, each time.
 - What is written here is verified by reading the file or running the command first.
