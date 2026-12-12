@@ -42,8 +42,8 @@ libraries. Both are ways to manage a port's work, and the work decides which.
 | ltr8-number | A number's text: RFC 8259 and wider forms | `../ltr8-number` | Java, TypeScript | both ports hold a first implementation, assessed and merged; nothing released |
 | ltr8-jsonpointer | JSON Pointer, RFC 6901 | `../ltr8-jsonpointer` | Java, TypeScript | both ports hold a first implementation, assessed and merged; nothing released |
 
-The seven with nothing released were imported from the TSON implementations in December 2026. The hub
-of the second project is `ltr8-unicode-identifier`, singular. A port's directory is
+The seven with nothing released were imported from the TSON implementations in December 2026. The
+hub of the second project is `ltr8-unicode-identifier`, singular. A port's directory is
 `../<hub>-<language>`.
 The website is `../ltr8-io`, which another agent keeps from the hubs.
 

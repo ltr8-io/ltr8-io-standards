@@ -17,7 +17,7 @@ The sizes may still move by what the TSON implementations and the hubs find.
 |---|---|---|
 | URI, IRI, URI template, a JSON Pointer as a URI fragment | 8,192 | characters of the text |
 | Media type, JSON Pointer | 4,096 | characters of the text |
-| Number, rational, complex, hexadecimal float | 4,300 | digits of the text, and not its separators; for an integer also the digits of its value, those an exponent adds among them |
+| Number, rational, complex, hexadecimal float | 128 | characters of the text; for an integer also the digits of its value, those an exponent adds among them |
 | Duration, period | 64 | characters of the text |
 | base64, base64url, base32, base16 | 16 MiB, 16,777,216 | octets decoded, judged from the text's length before it is read |
 | Host name | 253, and 63 a label | octets as A-labels, by the standard; judged before the costlier checks |
@@ -27,6 +27,14 @@ The sizes may still move by what the TSON implementations and the hubs find.
 
 A date, a time, a date-time, an IP address, a network, an EUI and a UUID are bounded by their own
 form, at 49 characters or fewer, and need no limit of this kind.
+
+A number has 128 because the longest form of each type in common use fits. A signed 64-bit integer
+is at most 20 characters, the shortest text of a binary64 about 25, a decimal128 about 42, and an
+unsigned 256-bit integer 78 digits, 103 characters with a separator every three. What does not fit,
+and needs the option, is a large binary64 written out with no exponent, to 309 digits, an RSA
+modulus in decimal, 617 digits at 2,048 bits, and 256 bits in binary. The limit bounds the work and
+the size of a text, and not the value: `1e12` is four characters, and a caller who wants no large
+value sets `max`.
 
 RFC 9110 section 4.1 recommends that URIs of at least 8,000 octets are supported, and the first row
 holds them. A `data:` URI is often longer, so a caller that reads them sets the limit.
@@ -58,21 +66,27 @@ refusal made a string of a number of 5,000 digits, and said nothing.
    raises them.
 3. **A read that answers nothing can be asked why.** Wherever a read answers empty for a refused
    text, the library has an entry point that tells a text over a limit from one that is not of the
-   form, and the README says so beside the limits.
+   form, and the README says so beside the limits. ltr8-number has none: its limit is on the text's
+   length, which the caller has, and its scan, which has no limit, says whether a longer text has a
+   number's form.
 4. **The limit is judged first**, before any character is read for its form. The one exception is
-   the digits an exponent adds, which are judged before the value is built.
+   the digits an exponent adds to an integer, which are judged before the value is built.
 5. **Every read has a limit, and every limit has an override**, with a way to say that there is
    none. A library that reads through functions without options, or through a grammar, gains the
-   option there: a caller who needs another limit is not left without a way.
+   option there: a caller who needs another limit is not left without a way. A scan of a number is
+   the exception (8).
 6. **An option on the value raises the limit where it needs more.** A `minLength` past the default
    makes no parser that admits nothing, and no option that was admitted is refused for the default.
+   A number's bounds are not lengths and raise nothing: a `min` of 5,000 digits builds a parser, and
+   the limit on the text stays.
 7. **A character is a code point.** A host that counts in another unit counts only where the length
    in its unit lies between the limit and what the limit could take.
 8. **A read of a range is held to the length of the range.** A scan that finds where a number ends
-   in a larger text is held to the number and not to the text.
+   in a larger text has no limit: it builds nothing, and its time is linear.
 
 What the option is called is each hub's to rule, one name for all of them. `maxTextLength` is
-proposed, since ltr8-bytes has a `maxLength` of the value already.
+proposed, since ltr8-bytes has a `maxLength` of the value already, and is ltr8-number's. A case
+states a limit, and that there is none, as [`case-format.md`](case-format.md) says.
 
 A processor with a policy of its own, as TSON has, sets these limits from it.
 
