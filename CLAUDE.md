@@ -55,6 +55,7 @@ The website is `../ltr8-io`, which another agent keeps from the hubs.
 | [`docs/port-setup.md`](docs/port-setup.md) | A port repository file by file, for Java, TypeScript and Python: build, CI, release, `CLAUDE.md` and README sections |
 | [`docs/inconsistencies.md`](docs/inconsistencies.md) | Where the two projects differ from each other, and what a new project has to choose between |
 | [`docs/new-project-checklist.md`](docs/new-project-checklist.md) | The steps to stand up a new project, derived from the two, with the decisions that are the owner's |
+| [`docs/length-limits.md`](docs/length-limits.md) | The default maximum length of each type, what it counts, and what each hub has still to settle |
 | [`docs/case-format.md`](docs/case-format.md) | The case format of the seven hubs' stated cases, its decisions, and the contract each hub's `conformance/cases/README.md` holds |
 | [`conformance/tools/`](conformance/tools/) | The code those hubs share, `ltr8cases.py`, and `sync.py`, which copies it and the contract into each |
 | [`templates/LICENSE`](templates/LICENSE) | The one `LICENSE` every repository of every project carries |
@@ -80,6 +81,10 @@ it is an open issue at that project's hub (`docs/inconsistencies.md`, Raised as 
 - **A parser refuses with a typed syntax exception** that carries a stable reason code and an
   index, as ltr8-uuid's does, and nothing returns null. A check that answers a boolean, with no
   exception, may be needed beside it: ltr8-io/ltr8-uuid#3 is the case for one.
+- **Every type of a variable length has a maximum length by default, which a caller can override.**
+  The defaults are in [`docs/length-limits.md`](docs/length-limits.md).
+- **The ports give the same reason and index for the same text**, and not the same verdict alone,
+  since more languages are to follow. A difference on purpose is in the hub's `docs/differences.md`.
 - **All work goes through a pull request.** Nothing is committed to `main` directly, and `main`
   is protected in every repository so that it takes only a pull request whose checks passed.
 - **A pull request of code is assessed by an agent that did not write it**, one that sees the
