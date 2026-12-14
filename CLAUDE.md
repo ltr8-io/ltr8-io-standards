@@ -39,11 +39,12 @@ libraries. Both are ways to manage a port's work, and the work decides which.
 | ltr8-datetime | Dates, times and durations, RFC 3339 | `../ltr8-datetime` | Java, TypeScript | both ports hold a first implementation, assessed and merged; nothing released |
 | ltr8-http | HTTP field values: the media type, RFC 6838, RFC 9110, RFC 6839 | `../ltr8-http` | Java, TypeScript | both ports hold a first implementation, assessed and merged; nothing released |
 | ltr8-internet | Network identifiers: RFC 3986, RFC 3987, RFC 4291, RFC 4632, RFC 9542, IDNA2008, RFC 5322 | `../ltr8-internet` | Java, TypeScript | both ports hold a first implementation, assessed and merged; nothing released |
-| ltr8-number | A number's text: RFC 8259 and wider forms | `../ltr8-number` | Java, TypeScript, Rust, Go | each port holds a first implementation, reviewed and merged; nothing released |
+| ltr8-number | A number's text: RFC 8259 and wider forms | `../ltr8-number` | Java, TypeScript, Rust, Go, Python | each port holds a first implementation, reviewed and merged; nothing released |
 | ltr8-jsonpointer | JSON Pointer, RFC 6901 | `../ltr8-jsonpointer` | Java, TypeScript | both ports hold a first implementation, assessed and merged; nothing released |
 
 The seven with nothing released were imported from the TSON implementations in December 2026, but
-for the Rust and the Go of ltr8-number, which were written from its hub (`docs/number-pilot.md`).
+for the Rust, the Go and the Python of ltr8-number, which were written from its hub
+(`docs/number-pilot.md`).
 The hub of the second project is `ltr8-unicode-identifier`, singular. A port's directory is
 `../<hub>-<language>`.
 The website is `../ltr8-io`, which another agent keeps from the hubs.
@@ -59,6 +60,7 @@ The website is `../ltr8-io`, which another agent keeps from the hubs.
 | [`docs/new-project-checklist.md`](docs/new-project-checklist.md) | The steps to stand up a new project, derived from the two, with the decisions that are the owner's |
 | [`docs/length-limits.md`](docs/length-limits.md) | The default maximum length of each type, its upper bound, and the rule that sets them |
 | [`docs/unicode-identifier-ports.md`](docs/unicode-identifier-ports.md) | What Python, Go and Rust answer for ltr8-unicode-identifier, their Unicode versions, and what the owner decided |
+| [`docs/new-languages.md`](docs/new-languages.md) | The other libraries in Python, Go and Rust: who writes and reviews them, their order and their types |
 | [`docs/case-format.md`](docs/case-format.md) | The case format of the seven hubs' stated cases, its decisions, and the contract each hub's `conformance/cases/README.md` holds |
 | [`conformance/tools/`](conformance/tools/) | The code those hubs share, `ltr8cases.py`, and `sync.py`, which copies it and the contract into each |
 | [`templates/LICENSE`](templates/LICENSE) | The one `LICENSE` every repository of every project carries |

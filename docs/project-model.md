@@ -105,8 +105,8 @@ work in the port, and the hub's does not restate it.
   and a conformance run that passed between the commits released.
 - A release is cut across all ports together. A port with nothing to change still releases the
   number, and a fix that touches one port alone still moves the project version.
-- A Go port is tagged only when every port of the project is ready to release that version. In Go the
-  tag is the release, and it cannot be taken back.
+- A Go port is tagged only when every port of the project is ready to release that version. In Go
+  the tag is the release, and it cannot be taken back.
 - The conformance suite at project version `X.Y.Z` is the hub at the tag `vX.Y.Z`.
 - A prerelease is a port's own and claims no alignment. Its spelling is its ecosystem's:
   `1.0.1-SNAPSHOT` in Maven, `1.0.1-rc.0` on npm, `1.0.1rc1` and `1.0.1.dev0` on PyPI.
