@@ -84,7 +84,7 @@ derived from it.
 17. The directory `../ltr8-<project>-<language>`, with `git init` on `main`, from the language's
     template (`port-setup.md`): the build files, `ci.yml`, `release.yml` where the registry has
     trusted publishing, the scripts, `LICENSE` from `templates/LICENSE` here, `NOTICE`,
-    `CONTRIBUTING.md`. No `shipit` skill: the
+    `CONTRIBUTING.md`, `CHANGELOG.md`. No `shipit` skill: the
     checks before a pull request are a section of the port's `CLAUDE.md`. A port with no source
     builds: the Java has no `module-info.java` until its first type, since a module cannot export
     an empty package, and the TypeScript exports nothing and tests that it does. Every workflow
