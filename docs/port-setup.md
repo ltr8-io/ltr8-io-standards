@@ -256,10 +256,13 @@ checks each before the pull request, in any language.
   is said to be the library's, as ltr8-datetime's refusal of a leap second is, and a form is
   credited to the standard that has it.
 - **The oldest version that the package admits is run**, and not the newest patch of its line alone.
-  ltr8-jsonpointer's Python failed 30 of its tests on 3.11.4 and none on 3.11.18. Where the runner
-  has no such version it is run by hand, and `CLAUDE.md` says so.
+  ltr8-jsonpointer's Python failed 30 of its tests on 3.11.4 and none on 3.11.18. For Python the job
+  `Python 3.11` runs 3.11.0 on `ubuntu-24.04`, since `actions/setup-python` offers `ubuntu-26.04`
+  nothing older than 3.11.15.
 - **A defence against a text made to be slow is the host's, where it has one**, and the README says
   no more of it than its documentation does. Go's is `hash/maphash`.
+- **A test over every short text counts those that are accepted.** One over an alphabet that could
+  not begin a hexadecimal number compared 9.6 million texts, accepted none, and held nothing.
 - **A test that holds "at most" lets a smaller figure go stale.** A size that the README states is
   asserted equal.
 
@@ -359,8 +362,10 @@ Two ports, `ltr8-iregex-python` and `ltr8-number-python`. The second, the last o
 | Smoke | `scripts/smoke.sh`: installs the built wheel into a fresh environment with no index, checks it installed nothing else, imports it from outside the checkout, and checks `py.typed`, the licence files and the licence expression, and that the wheel holds no file outside `ltr8/<project>/` |
 | Version on `main` | A development version, `1.0.1.dev0`, in `pyproject.toml`. Until the owner agrees a first one it is `0.0.0.dev0`, with the classifier `Private :: Do Not Upload`, for which PyPI refuses the package |
 
-**CI** (`ci.yml`): on a push to `main` and on every pull request, `contents: read`, on
-`ubuntu-26.04`, a matrix of Python `3.11` and `3.15` with `fail-fast: false`. Steps, in the order
+**CI** (`ci.yml`): on a push to `main` and on every pull request, `contents: read`, a matrix of two
+jobs with `fail-fast: false`: `Python 3.11`, which is 3.11.0 on `ubuntu-24.04`, and `Python 3.15`,
+the newest of its line on `ubuntu-26.04`. The ports made before 15 December 2026 run the newest 3.11
+until each is moved. Steps, in the order
 `CLAUDE.md`'s Build lists them: upgrade pip and install the `dev` group, `ruff check`,
 `ruff format --check`, `mypy`, `scripts/fetch-suite.sh`, `pytest`, `python tests/pure_decimal.py`
 where the library uses `decimal`, `python -m build`, `twine check --strict dist/*`, smoke.
@@ -392,12 +397,13 @@ where the library uses `decimal`, `python -m build`, `twine check --strict dist/
 - **Make a repeated group possessive**, as the next item writes it. `re` otherwise keeps a way back
   for each turn: one number of 8 million characters held about 500 MB. A possessive run gives
   nothing back, so what follows it must not begin with what it takes.
-- **Let no possessive group fail part-way.** CPython 3.11.0 to 3.11.4 has a fault in `re`: where the
-  body of such a group fails after it has taken a character, the group does not go back. So
-  `(?:_[0-9]++)*+` takes the `_` of `1_`, and `(?:[a-z]++|%[0-9A-F]{2})*+` the `%` of `%/`. Write
-  the two digits out in place of `{2}`, or open the group with a look-ahead for all that could fail,
-  `(?:(?=_[0-9])_[0-9]++)*+`. A test holds each pattern to a plain one over every short text, and is
-  run on 3.11.4 by hand: `actions/setup-python` offers the runner nothing older than 3.11.15.
+- **Let nothing in the body of a possessive group fail at or after a repeat.** CPython 3.11.0 to
+  3.11.4 has a fault in `re`: where the body fails there, the group does not go back. So
+  `(?:_[0-9]++)*+` takes the first `_` of `1__`, and reads `1_.5` as a number, and
+  `(?:[a-z]++|%[0-9A-F]{2})*+` takes the `%` of `%//`. Write the first one out,
+  `(?:_[0-9][0-9]*+)*+`, and the two digits in place of `{2}`. A look-ahead that holds a repeat
+  fails in the same way. A test holds each pattern to a plain one over every short text that reaches
+  the fault, and is seen to fail on 3.11.4 with the wrong form.
 - **Raise outside the `except` block** where the first exception holds the text, as a
   `UnicodeDecodeError` does. `from None` hides it and leaves it in `__context__`.
 - **Read a part of a larger text by `pos` and `endpos`**, as `re.Pattern.match` does, and never by a
