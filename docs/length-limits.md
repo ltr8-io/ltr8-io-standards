@@ -51,8 +51,16 @@ A port whose strings are not UTF-8 counts only where it has to, and encodes noth
 - A text of as many units as the `minLength` meets it, and one of fewer than a third of it, or a
   quarter, does not.
 
-A host name, a host and port, and any other mailbox are bounded by their standards, and a date, a
-time, an address, a network, an EUI and a UUID by their own form. None has an option.
+A host name and any other mailbox are bounded by their standards, and a date, a time, an address, a
+network, an EUI and a UUID by their own form. None has an option. Two more have none:
+
+- **A host and port** is bounded by its standards in its host alone. RFC 3986 lets the port be any
+  digits, so nothing bounds its leading zeros. They take time in line with their number, and nothing
+  is held of them.
+- **Punycode by itself** is held to 59 octets, what a label's 63 leave after `xn--`, both read and
+  written. RFC 3492 bounds neither, and each takes time that grows with the square of the text. A
+  write is refused before it encodes a text of more than 59 code points. The refusal is a fault of
+  the text, with a reason, since the length comes from the standards and no option sets it.
 
 A number has 128 because the longest form of each type in common use fits, an unsigned 256-bit
 integer with separators the longest, at 103. A binary64 written out with no exponent, to 309 digits,
@@ -91,8 +99,8 @@ A test of the port holds the figures the README states.
 4. **Lengths are judged first**, before any character is read, `minLength` first. The one exception
    is the digits an exponent adds to an integer, which are judged before the value is built.
    Today ltr8-bytes judges its options after the text's form, since they count the value's octets.
-5. **Every read has a limit.** A library that reads through functions without options, or through a
-   grammar, gains the option there. A read of a range is held to the range's length. A scan that
-   finds where a number ends in a larger text has none: it builds nothing, and its time is linear.
-   Building a value from a program's own parts has none, nor has writing one: a limit is on a text
-   that is read.
+5. **Every read has a limit**, a port's leading zeros apart. A library that reads through functions
+   without options, or through a grammar, gains the option there. A read of a range is held to the
+   range's length. A scan that finds where a number ends in a larger text has none: it builds
+   nothing, and its time is linear. Building a value from a program's own parts has none, nor has
+   writing one, Punycode apart: a limit is on a text that is read.
