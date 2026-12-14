@@ -45,8 +45,8 @@ review found is in [`port-setup.md`](port-setup.md). The three languages do not 
 
 ltr8-bytes and ltr8-http take each language's bytes and text, and small types of our own. A Go
 package whose project is named as a package of the standard library that its callers also import
-takes another name: `uuids`, `octets` and `httpfield`. The types of ltr8-internet are not settled, but that each language has one for an IP
-address.
+takes another name: `uuids`, `octets` and `httpfield`. The types of ltr8-internet are not settled,
+but that each language has one for an IP address.
 
 ### ltr8-datetime
 
@@ -56,11 +56,11 @@ unknown offset, `-00:00`. No package met all of it. These were read of, and not 
 
 - **Python**: `datetime` begins at year 1 and keeps six places, and drops the rest in silence. Our
   types convert to it and from it. `to_datetime()` refuses a value that it would lose a digit or a
-  year of.
+  year of. It answers an unknown offset as UTC, the same instant.
 - **Go**: `time.Time` holds every year, place and offset. `-00:00` is kept by a `*time.Location`
   that the library exports, since `time.Time` has no unknown offset. `==` of two is not whether they
-  are one instant, so the documentation names `Equal`. `time.Duration` has exactly the contract's
-  range.
+  are one instant, so the documentation names `Equal`. `time.Duration` has the contract's range
+  and one value past it, -2^63, which the writer refuses.
 - **Rust**: `std::time::Duration` has no negative. A conversion to a crate's types can be added
   after a release, and breaks nobody.
 - **A type of our own** holds the fields as written, does not change, and cannot be made of a date
