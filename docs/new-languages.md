@@ -1,7 +1,8 @@
 # The other libraries in Python, Go and Rust
 
 ltr8-number is in all five languages ([`number-pilot.md`](number-pilot.md)). This is what the owner
-has decided for the rest, on 14 December 2026: 23 ports, none of them started.
+has decided for the rest, on 14 December 2026: 23 ports. Each has its repository, which holds its
+licence and its rules until the port is written.
 
 | Library | Python | Go | Rust |
 |---|---|---|---|
@@ -15,14 +16,20 @@ has decided for the rest, on 14 December 2026: 23 ports, none of them started.
   [`port-setup.md`](port-setup.md). **An Opus agent that did not write it reviews it.**
 - The manager reads each port after its review, and merges it when both are clean. The owner is
   given a summary of each library, and the questions that are theirs.
-- Creating the repositories, and every release, wait for the owner's word.
+- `main` of each is protected once its first checks have run. Every release waits for the owner's
+  word.
 - A question that a hub does not answer is raised at the hub and answered there, for every port.
 
 ## The order
 
-ltr8-unicode-identifier is first. It tests what ltr8-number could not, the host's version of Unicode
-and an index in text beyond ASCII, and ltr8-internet is built on it. The others do not wait for each
-other.
+**One library at a time in each language**, so that each is written with what the one before it
+taught. A language's next library starts when its last is reviewed and merged, and when what the
+review found is in [`port-setup.md`](port-setup.md). The three languages do not wait for each other.
+
+1. ltr8-iregex, in Go and in Rust.
+2. ltr8-uuid, and then each library as its hub's guide is ready.
+3. ltr8-unicode-identifier before ltr8-internet, which is built on it. It tests what ltr8-number
+   could not: the host's version of Unicode, and an index in text beyond ASCII.
 
 ## The types
 
