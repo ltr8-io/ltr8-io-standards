@@ -176,6 +176,14 @@ checks each before the pull request, in any language.
   the code and run the test. A test that something never happens needs an input where it could.
 - **A whole answer is compared.** "Contains", "shorter than" and "at most" let faults through. So
   does a test of memory that looks at its growth and not at its size.
+- **Every message is compared whole**, one test for each kind of refusal and each constraint, over a
+  range that starts past 0 and with a character beyond ASCII in each place that is quoted.
+  ltr8-uuid's Python and Rust each passed their tests with a message that held the refused text.
+- **No test reads a clock.** A rule that a read looks no further than a place is held by giving the
+  inner function no more of the text, or by a count of what was looked at. A bound of half a second
+  passed a scan of ten million characters.
+- **A rule of several messages, options or types is broken once for each.** An option given twice is
+  tested with two lists that are valid and differ.
 - **A message is the family's, to the letter**, where the hub's documents say that it is. One that
   shortens a text cuts it between characters.
 - **A rule that the cases show and the contract does not state is reported to the hub.** It is not
@@ -184,11 +192,15 @@ checks each before the pull request, in any language.
 - **A difference is told to the hub before the review**, so that its entry exists when the review
   looks for it.
 - **The least is public.** A function can be added after 1.0.0 and not removed.
+- **The package's own documentation is read against what is exported.** It is what a caller sees
+  first, and ltr8-uuid's Python said that it answers a version that it leaves to the host.
+- **Where the host has a near answer, the README says why the library's differs**, and names the
+  host's lax reads that a caller may take for ours.
 - **What the host lacks is run, not remembered.** The Go's README said that `unicode` has no table
   of `Cn`, and it has.
 - **A figure in the README is measured**, what a parsed value keeps in memory among them.
-- **Only a message is safe to log.** Documentation does not say so of an error that gives the text
-  it refused.
+- **Only a message is safe to log**, and never the refusal. One that carries the value it refused
+  carries the text, in what a debugger or a log of the whole object prints too.
 - **Lines of `CLAUDE.md`, `NOTICE` and the workflow** are within 100 columns too.
 
 ## Java
@@ -339,6 +351,10 @@ where the library uses `decimal`, `python -m build`, `twine check --strict dist/
 - Two equal values answer alike. What a later answer depends on, such as the limit a form was read
   under, is a public field, in the equality and in the `repr`.
 - A class that the library alone makes raises a `TypeError` that says so, for any arguments.
+- A parser holds its options as plain values of its own, and not the caller's objects. An `IntEnum`
+  or a `str` enum is otherwise in its `repr` and its pickle.
+- A library whose name is a module of the standard library's shows its names imported, `from
+  ltr8.uuid import parse_uuid`, since `from ltr8 import uuid` hides the other.
 
 **Release** (`release.yml`): on a pushed tag `v*`, in two jobs.
 
@@ -409,6 +425,11 @@ cargo build --locked --target thumbv7m-none-eabi
 - **`test-lowest.sh` names each version** with `cargo update --precise`. A dependency may itself
   admit versions that do not compile, as `bigdecimal` does of `num-bigint`, and the script then
   takes the oldest that does.
+- **The newest dependency is tested too, on stable.** One may need a newer Rust than 1.85, and the
+  lock then holds an older one. The README gives a caller of an older edition the `cargo update
+  --precise` that serves.
+- **An example of the README has no hidden line.** rustdoc hides one that begins with `# `, and
+  GitHub and crates.io print it.
 
 **The surface**, where a choice is Rust's and not the library's:
 
@@ -433,6 +454,10 @@ cargo build --locked --target thumbv7m-none-eabi
   good.
 - Where equality goes by something shared, the documentation says when two values are equal, and
   tests hold two that are and two that are not.
+- Where `builder()` is `const`, every setter is, or a parser with options cannot be a `static`. A
+  list is taken as `&[T]`. A test holds such a `static`.
+- `#[non_exhaustive]` on an enum and on its variants are two promises. A `compile_fail` doctest
+  holds the second.
 - A port declares that it lacks `lone_surrogates`.
 
 **CI** (`ci.yml`): on a push to `main` and on every pull request, `contents: read`, on
