@@ -472,7 +472,8 @@ is off, since a `go.sum` keys it. Every step runs on both.
 1. **A tag is the release.** There is no registry, no upload and no account, and nothing holds a
    version for a review. Once a tag `vX.Y.Z` is on GitHub, anyone can build with it. The owner's
    approval comes before the tag, and pushing the tag is the owner's own act. A tag of a prerelease,
-   `vX.Y.Z-rc.N`, is as public and as lasting.
+   `vX.Y.Z-rc.N`, is as public and as lasting. No tag is made until every port of the project is
+   ready to release that version.
 2. **The module proxy keeps for good what it is asked for.** Go's default is to fetch through
    `proxy.golang.org`, which keeps a copy wherever it can, so that no build breaks. It takes no
    request to remove one, and the copy may stay though the tag or the repository is deleted.
