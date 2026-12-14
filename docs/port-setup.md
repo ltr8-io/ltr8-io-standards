@@ -174,6 +174,9 @@ checks each before the pull request, in any language.
   character and its Java 0.9 ms, and every test passed, since they counted steps.
 - **A test is seen to fail.** For each rule that `CLAUDE.md` says a test holds, break the rule in
   the code and run the test. A test that something never happens needs an input where it could.
+- **A suite that is missing fails, and a test holds that.** The check is an inner function that
+  answers the directory or an error, and the test asserts the error. ltr8-uuid's Go passed with its
+  check turned into a skip.
 - **A whole answer is compared.** "Contains", "shorter than" and "at most" let faults through. So
   does a test of memory that looks at its growth and not at its size.
 - **Every message is compared whole**, one test for each kind of refusal and each constraint, over a
@@ -184,6 +187,10 @@ checks each before the pull request, in any language.
   passed a scan of ten million characters.
 - **A rule of several messages, options or types is broken once for each.** An option given twice is
   tested with two lists that are valid and differ.
+- **The messages of an option's refusal are compared whole too**, and a list that a caller gives is
+  compared after the call, unsorted and of two or more.
+- **The test of the surface holds kinds and not names alone**: that a type is no alias, the exact
+  members of each record, and that an error is the type itself and is not wrapped in another.
 - **A message is the family's, to the letter**, where the hub's documents say that it is. One that
   shortens a text cuts it between characters.
 - **A rule that the cases show and the contract does not state is reported to the hub.** It is not
@@ -564,6 +571,11 @@ GOARCH=386 go test ./...
 - Options are a struct, whose 0 is one not set. Where 0 is a value of its own, as a bound is, the
   field is a pointer.
 - The zero value of a type is of use. The zero grammar is the plainest one.
+- Where the zero value of a parser admits everything, a caller who ignores the error of its
+  constructor has no option at all. The doc comment and the README say so, and a test holds that the
+  value beside the error is the zero one.
+- A README of a type that the standard library has names every lax read of it, `encoding/json` and
+  `Rows.Scan` of `database/sql` among them, after a reading of their source.
 - A text is a `string`, and a caller who holds bytes writes `string(b)`. A read of a text of any
   length, as a scan is, has a method for bytes too.
 - A type whose values may behave alike and differ inside has a first field `_ [0]func()`, so that
