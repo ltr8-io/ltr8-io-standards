@@ -172,8 +172,8 @@ checks each before the pull request, in any language.
   text its default options admit, against a short input, and divide the time by the input's length.
   Compare the result with another port's. A pattern of 1,003 bytes took ltr8-iregex's Go 855 ms a
   character and its Java 0.9 ms, and every test passed, since they counted steps.
-- **A test is seen to fail.** For each rule that `CLAUDE.md` says a test holds, break the rule in the
-  code and run the test. A test that something never happens needs an input where it could.
+- **A test is seen to fail.** For each rule that `CLAUDE.md` says a test holds, break the rule in
+  the code and run the test. A test that something never happens needs an input where it could.
 - **A whole answer is compared.** "Contains", "shorter than" and "at most" let faults through. So
   does a test of memory that looks at its growth and not at its size.
 - **A message is the family's, to the letter**, where the hub's documents say that it is. One that
@@ -184,11 +184,11 @@ checks each before the pull request, in any language.
 - **A difference is told to the hub before the review**, so that its entry exists when the review
   looks for it.
 - **The least is public.** A function can be added after 1.0.0 and not removed.
-- **What the host lacks is run, not remembered.** The Go's README said that `unicode` has no table of
-  `Cn`, and it has.
+- **What the host lacks is run, not remembered.** The Go's README said that `unicode` has no table
+  of `Cn`, and it has.
 - **A figure in the README is measured**, what a parsed value keeps in memory among them.
-- **Only a message is safe to log.** Documentation does not say so of an error that gives the text it
-  refused.
+- **Only a message is safe to log.** Documentation does not say so of an error that gives the text
+  it refused.
 - **Lines of `CLAUDE.md`, `NOTICE` and the workflow** are within 100 columns too.
 
 ## Java
@@ -423,14 +423,16 @@ cargo build --locked --target thumbv7m-none-eabi
 - The dependency whose types a caller meets is exported with the library.
 - An error that holds another either shows it through `Display` or returns it from `source()`. One
   that does both is printed twice by whatever walks the chain.
-- Every public type has `Debug`, builders too, and the lint `missing_debug_implementations` holds it.
+- Every public type has `Debug`, builders too, and the lint `missing_debug_implementations` holds
+  it.
 - A type that is read from a text has `FromStr`.
-- `UnwindSafe` and `RefUnwindSafe` are decided, and tested. A field of `dyn Trait` takes both away in
-  silence.
-- A function that a caller passes is taken as `impl Fn`, and not by a trait of the library's own with
-  a blanket implementation for `Fn`. Such a trait rules out `Box<dyn Trait>` and `&Trait` for good.
-- Where equality goes by something shared, the documentation says when two values are equal, and tests
-  hold two that are and two that are not.
+- `UnwindSafe` and `RefUnwindSafe` are decided, and tested. A field of `dyn Trait` takes both away
+  in silence.
+- A function that a caller passes is taken as `impl Fn`, and not by a trait of the library's own
+  with a blanket implementation for `Fn`. Such a trait rules out `Box<dyn Trait>` and `&Trait` for
+  good.
+- Where equality goes by something shared, the documentation says when two values are equal, and
+  tests hold two that are and two that are not.
 - A port declares that it lacks `lone_surrogates`.
 
 **CI** (`ci.yml`): on a push to `main` and on every pull request, `contents: read`, on
