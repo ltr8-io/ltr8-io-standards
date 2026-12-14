@@ -39,11 +39,12 @@ libraries. Both are ways to manage a port's work, and the work decides which.
 | ltr8-datetime | Dates, times and durations, RFC 3339 | `../ltr8-datetime` | Java, TypeScript | both ports hold a first implementation, assessed and merged; nothing released |
 | ltr8-http | HTTP field values: the media type, RFC 6838, RFC 9110, RFC 6839 | `../ltr8-http` | Java, TypeScript | both ports hold a first implementation, assessed and merged; nothing released |
 | ltr8-internet | Network identifiers: RFC 3986, RFC 3987, RFC 4291, RFC 4632, RFC 9542, IDNA2008, RFC 5322 | `../ltr8-internet` | Java, TypeScript | both ports hold a first implementation, assessed and merged; nothing released |
-| ltr8-number | A number's text: RFC 8259 and wider forms | `../ltr8-number` | Java, TypeScript | both ports hold a first implementation, assessed and merged; nothing released |
+| ltr8-number | A number's text: RFC 8259 and wider forms | `../ltr8-number` | Java, TypeScript, Rust, Go | each port holds a first implementation, reviewed and merged; nothing released |
 | ltr8-jsonpointer | JSON Pointer, RFC 6901 | `../ltr8-jsonpointer` | Java, TypeScript | both ports hold a first implementation, assessed and merged; nothing released |
 
-The seven with nothing released were imported from the TSON implementations in December 2026. The
-hub of the second project is `ltr8-unicode-identifier`, singular. A port's directory is
+The seven with nothing released were imported from the TSON implementations in December 2026, but
+for the Rust and the Go of ltr8-number, which were written from its hub (`docs/number-pilot.md`).
+The hub of the second project is `ltr8-unicode-identifier`, singular. A port's directory is
 `../<hub>-<language>`.
 The website is `../ltr8-io`, which another agent keeps from the hubs.
 
@@ -53,7 +54,7 @@ The website is `../ltr8-io`, which another agent keeps from the hubs.
 |---|---|
 | [`docs/project-model.md`](docs/project-model.md) | The shape every project has: hub, ports, names, issues, versions, the flow of a change, the owner's stops, the conventions, the website |
 | [`docs/hub-setup.md`](docs/hub-setup.md) | A hub repository file by file, its GitHub settings, labels and milestones, and the two conformance designs |
-| [`docs/port-setup.md`](docs/port-setup.md) | A port repository file by file, for Java, TypeScript, Python and Rust: build, CI, release, `CLAUDE.md` and README sections |
+| [`docs/port-setup.md`](docs/port-setup.md) | A port repository file by file, for Java, TypeScript, Python, Rust and Go: build, CI, release, `CLAUDE.md` and README sections |
 | [`docs/inconsistencies.md`](docs/inconsistencies.md) | Where the two projects differ from each other, and what a new project has to choose between |
 | [`docs/new-project-checklist.md`](docs/new-project-checklist.md) | The steps to stand up a new project, derived from the two, with the decisions that are the owner's |
 | [`docs/length-limits.md`](docs/length-limits.md) | The default maximum length of each type, its upper bound, and the rule that sets them |
