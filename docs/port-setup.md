@@ -4,7 +4,8 @@ How the five ports are set up. Two Java ports and two TypeScript ports exist, an
 built from one template: the build files differ only where the library needs it. There is one
 Python port.
 
-`ltr8-number-rust` is the first Rust port, and its section is what the next one takes from it.
+`ltr8-number-rust` is the first Rust port and `ltr8-number-go` the first Go port, and the section of
+each is what the next one takes from it.
 
 ## Files every port has
 
@@ -374,6 +375,143 @@ needs, by the documents of Cargo and crates.io:
    install line. Its commit on `main` is tagged.
 6. **`homepage`** is a field that Cargo asks for before a first version, and the port has none. The
    owner chooses it.
+
+## Go
+
+One port, `ltr8-number-go`, the second of [`number-pilot.md`](number-pilot.md). It has every file of
+Files every port has, with the three closing sections of the README.
+
+| File | Notes |
+|---|---|
+| `go.mod` | The module's path and the oldest Go, `go 1.26.0`. It is the whole build |
+| `go.sum` | None, since there is no dependency. A port that has one commits it |
+| `doc.go` | The package's documentation. The sources are in the repository's root, a file for each part, since the import path is the repository's address |
+| `suite_test.go` | Reads a hub's cases by the contract and knows nothing of numbers, so another port copies it. `hub_test.go` beside it asks the library each case |
+| `*_test.go` | A file for each kind of claim, all in the package `number_test`, which sees the public surface alone |
+| `example_test.go` | The examples, which run as tests and are shown on pkg.go.dev |
+| `scripts/fetch-references.sh` | Fetches the hub's suite at a pinned commit, as in Fetching shared data |
+| `.gitignore` | `*.test`, `*.prof` and `.references/`, beside what every port has |
+| `NOTICE` | Its first line is the repository's name, `ltr8-<project>-go` |
+
+| | |
+|---|---|
+| Names | The module is `github.com/ltr8-io/ltr8-<project>-go`, and the package `<project>`. The two differ, so the README shows the import with its name |
+| Baseline | Go 1.26.0. Go supports its two newest releases |
+| Dependencies | None, for the tests too. `testing`, `encoding/json` and `math/big` serve |
+| Lints | `go vet`, every finding an error. No `unsafe` |
+| Format | `gofmt`. It wraps no line, so the length of a comment is checked by hand |
+| Documentation | A doc comment on each exported name. pkg.go.dev shows them |
+| Issues | `go.mod` has no field for them, so the README alone names the hub's |
+| Version on `main` | None. No file holds one: the version of a module is its tag |
+
+**The checks**, which the port's `CLAUDE.md` lists as its Build, in the order of the CI job:
+
+```bash
+./scripts/fetch-references.sh
+test -z "$(gofmt -l .)"
+go mod tidy -diff
+go vet ./...
+go test ./...
+go test -run '^$' -fuzz FuzzRead -fuzztime 30s -fuzzminimizetime 10x .
+GOARCH=386 go test ./...
+```
+
+- **The README's examples run as tests.** A test finds each of them in `example_test.go`.
+- **The suite's counts are asserted**, by format and in all. A suite that is not fetched fails the
+  tests. So does `go test all` in a program that uses the library, since it runs a dependency's
+  tests and the suite is not in the module.
+- **`LTR8_HUB_NUMBER` names another checkout of the hub**, as in the Rust.
+- **`-fuzzminimizetime 10x` is needed.** By default Go may spend a minute on shortening one text. A
+  run of 30 seconds in CI then asked 3,000 texts, and with it over a million.
+- **A text that fuzzing finds at fault** is written to `testdata/fuzz/`, and is committed with the
+  fix.
+- **`GOARCH=386` is for an `int` of 32 bits.** It runs on x86 alone, and so in CI and not on a Mac
+  of Apple's own processor.
+- **The race detector is not run.** Nothing in the library runs at once or changes after it is made.
+  With it the tests took two minutes in place of six seconds. A library that keeps a cache needs it.
+
+**The traps** that the next port meets:
+
+- `encoding/json` takes a key of any case for a field of a struct, and reads the escape of a lone
+  surrogate as U+FFFD. The suite's reader looks for both.
+- A Go string holds any bytes, so a port declares no capability lacking. A lone surrogate is the
+  three bytes that UTF-8 would give it.
+- `math.NaN()` is not the hub's NaN. The hub's is the bits `7ff8000000000000`.
+- A text given to `big.Int.SetString` or `strings.Compare` has to be on the heap, and so a caller's
+  `string(b)` of a short number is allocated. A copy made before the first, where it is used, and
+  `cmp.Compare` in place of the second leave the caller's on the stack. `go build -gcflags=-m` shows
+  which parameters leak, and `testing.AllocsPerRun` holds it.
+- A value made of a part of a text keeps the whole document in memory. `strings.Clone` frees it.
+
+**The surface**, where a choice is Go's and not the library's:
+
+- A read gives a value and an `error`. The error is a pointer to a type that `errors.As` finds, and
+  beside it the value is the zero value.
+- Options are a struct, whose 0 is one not set. Where 0 is a value of its own, as a bound is, the
+  field is a pointer.
+- The zero value of a type is of use. The zero grammar is the plainest one.
+- A text is a `string`, and a caller who holds bytes writes `string(b)`. A read of a text of any
+  length, as a scan is, has a method for bytes too.
+- A type whose values may behave alike and differ inside has a first field `_ [0]func()`, so that
+  `==` does not compile. To add it after a release breaks a caller.
+- A `*big.Int` is never shared with a caller, since either can change it.
+- A port declares what its hub's `docs/differences.md` says of a length of 0.
+
+**CI** (`ci.yml`): on a push to `main` and on every pull request, `contents: read`, on
+`ubuntu-26.04`, a matrix with `fail-fast: false` of two jobs named `Go 1.26` and `Go 1.27`. The
+first installs 1.26.0 exactly, the oldest that `go.mod` admits, and the second the newest 1.27.
+`actions/checkout@v7` and `actions/setup-go@v7` are the only actions. `GOTOOLCHAIN: local` holds Go
+to the version installed, where it would otherwise fetch another that `go.mod` asks for. The cache is
+off, since a `go.sum` keys it. Every step runs on both.
+
+**Release**: none has been made, and none of this is tried. What one needs, by Go's documents,
+[Publishing a module](https://go.dev/doc/modules/publishing), the
+[modules reference](https://go.dev/ref/mod) and the
+[module mirror's page](https://proxy.golang.org/):
+
+1. **A tag is the release.** There is no registry, no upload and no account, and nothing holds a
+   version for a review. Once a tag `vX.Y.Z` is on GitHub, anyone can build with it. The owner's
+   approval comes before the tag, and pushing the tag is the owner's own act. A tag of a prerelease,
+   `vX.Y.Z-rc.N`, is as public and as lasting.
+2. **The module proxy keeps for good what it is asked for.** Go's default is to fetch through
+   `proxy.golang.org`, which keeps a copy wherever it can, so that no build breaks. It takes no
+   request to remove one, and the copy may stay though the tag or the repository is deleted.
+   `sum.golang.org` records the hash of each version, so a tag that is moved gives those who use it a
+   security error. A tag is never moved or used again.
+3. **A commit with no tag can be kept too.** Asked for a module with no version, the proxy makes one
+   up for the newest commit of `main`, a pseudo-version, and keeps that.
+4. **So before the first tag nobody runs these** for a module of ours, nor has a tool or an agent
+   run them:
+   - `go get`, `go install`, `go run`, `go mod download` or `go list -m` of its path;
+   - `go mod tidy` in another module that imports it, without the `replace` below;
+   - its page on pkg.go.dev, which has a button to ask for it, or any address of `proxy.golang.org`
+     or `sum.golang.org` that holds its path.
+
+   The checks above are safe: in the module's own directory, Go asks nobody for it. To try the
+   library from another program, that program's `go.mod` has the two lines below, and Go reads the
+   directory alone. `GOPRIVATE=github.com/ltr8-io/*` in the environment keeps Go from the proxy and
+   the checksum database for every module of ours, and is a guard against a slip.
+
+   ```
+   require github.com/ltr8-io/ltr8-<project>-go v0.0.0
+   replace github.com/ltr8-io/ltr8-<project>-go => ../ltr8-<project>-go
+   ```
+5. **The change before the tag** gives the changelog's section its version and day, and takes from
+   the README that nothing is released, with the `go get` line in its place. No file of the build
+   changes. What is wrong in it cannot be mended after the tag, the day among it. CI is green for
+   its commit on `main`, matched by SHA, and that is the commit tagged.
+6. **A workflow on the tag comes too late** to refuse it, since the tag is already public. So there
+   is no `release.yml`. A ruleset on GitHub can keep the tags `v*` to the owner, and from being
+   moved or deleted.
+7. **After the tag, the proxy is asked once**, which lists the version and brings it to pkg.go.dev:
+   `GOPROXY=proxy.golang.org go list -m github.com/ltr8-io/ltr8-<project>-go@vX.Y.Z`. pkg.go.dev
+   shows the documentation of a module whose `LICENSE` it knows, and Apache-2.0 is one.
+8. **A bad version is retracted**, and not removed: a `retract` in the `go.mod` of a later version
+   tells Go to pass it over. That takes a new version, which is the project's, in every port.
+9. **A major version from 2 is in the import path**, `ltr8-<project>-go/v2`, and in `go.mod`
+   ([`number-pilot.md`](number-pilot.md), decision 6).
+10. **A port that depends on another ltr8 library** is released after it, since a `replace` counts
+    in the module that is built and not in one it uses.
 
 ## The `/shipit` skill
 
