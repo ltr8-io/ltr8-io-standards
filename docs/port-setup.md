@@ -110,21 +110,23 @@ carries Unicode-derived tables ships `LICENSE-unicode.txt` beside its licence.
 One in each port, for the people who use the library. No repository had one before December 2026.
 
 - A section a version, the newest first, headed by the version and its day: `## 1.0.1 - 2026-11-30`.
-  The version being worked on is at the top, as `## 1.1.0 - not released`.
+  What no release holds yet is at the top, under `## Unreleased`. It names no version, since the
+  owner agrees a version when it is ready to be released.
 - The day is the one the registry published the version on.
 - An entry says what a user of the library sees: what was added, what changed, what was fixed. It
   names its hub issue. A change to the tests, the build or the documents alone has no entry.
 - **What breaks comes first**, with what the user has to do about it, such as compiling again.
 - A port with nothing to change still releases the project version, and its section says so.
 - A pull request that changes what a user sees adds its entry. The one that sets the version to the
-  release puts the day in, and it is corrected where the registry's is another.
+  release gives the section its version and day, and the day is corrected where the registry's is
+  another.
 
 ```markdown
 # Changelog
 
 What each version of `<package>` changed. The versions are the project's, the same in every port.
 
-## 1.1.0 - not released
+## Unreleased
 
 - **Compile again.** ...
 - Added: ...
