@@ -3,7 +3,7 @@
 **A design for the owner's approval.** Nothing is built and no repository is created until then.
 
 ltr8-number is in Java and TypeScript. This adds Rust, Go, C# and Python, one port each, to learn
-what a port in each language takes before the other libraries follow. `number` suits it: 4,005
+what a port in each language takes before the other libraries follow. `number` suits it: 4,173
 stated cases, no dependency, text that is all ASCII, and the hardest question a language brings,
 which is how it holds a value.
 
@@ -18,8 +18,8 @@ documentation, and is checked once .NET is installed.
 | Value | Rust | Go | C# | Python |
 |---|---|---|---|---|
 | `int64` | `i64` | `int64` | `long` | `int`, held to 64 bits |
-| `integer`, to 1,024 digits | **our own** | `*big.Int` | `BigInteger` | `int` |
-| `decimal`, exact | **our own** | **our own** | **our own**: `decimal` holds 28 digits | `decimal.Decimal` |
+| `integer`, to 1,024 digits | `num-bigint`'s `BigInt` | `*big.Int` | `BigInteger` | `int` |
+| `decimal`, exact | `bigdecimal`'s `BigDecimal` | **our own** | **our own**: `decimal` holds 28 digits | `decimal.Decimal` |
 | An exact fraction | **our own** | `*big.Rat` | **our own** | `fractions.Fraction` |
 | `binary64` | `f64` | `float64` | `double` | `float` |
 | `binary32` | `f32` | `float32` | `float` | `float`, rounded once |
@@ -28,25 +28,44 @@ documentation, and is checked once .NET is installed.
 - **The port judges the text itself, in every language.** A platform's own parser is used only to
   make a value of text already judged. Rust's reads `1e400` as infinity and not as an error, for
   one.
+- Rust's `integer` and `decimal` come from crates, if decision 1 is taken as recommended.
 - An exact decimal of our own is a whole number and a power of ten, as the TypeScript has.
 
 ## The decisions
 
 Each has a recommendation, and is the owner's.
 
-### 1. Rust has no whole number past 128 bits
+### 1. Rust has no type for a large or an exact number
 
-The limit is 1,024 digits, some 3,400 bits. The choices:
+Rust's own numbers stop at 128 bits, and it has no decimal. The owner would relax, for Rust, the
+rule that a library depends on the ltr8 family alone, and named `rust_decimal`. Two crates were
+tested:
 
-| Choice | For | Against |
+| | `rust_decimal` 1.43 | `bigdecimal` 0.4.11 |
 |---|---|---|
-| **A small type of our own** | Keeps the rule that a library depends on the ltr8 family alone | Some code to write and test |
-| The `num-bigint` crate | What most Rust code uses | Breaks that rule, and ties our releases to its versions |
-| `i128` alone | No code | Refuses numbers the other ports read |
+| What it holds | 96 bits: 28 digits, and 28 decimal places | Any number of digits, and an exponent of 64 bits |
+| 30 digits, or a 256-bit integer | refused | not limited |
+| `1e30`, or 30 decimal places | refused | not limited |
+| 1,024 digits, `1e2147483648` | refused | read |
+| What it brings with it | `arrayvec`, `num-traits`, `serde` | `num-bigint`, `num-integer`, `num-traits`, `libm` |
 
-**Recommended: our own, kept small.** It holds a value, compares, and converts to and from text,
-`i128` and bytes. It has no public arithmetic. A caller who wants arithmetic passes its bytes to
-the crate they use. The length limit is what makes this small: before it, no size would have done.
+`rust_decimal` cannot be the one type: it does not hold what the default limit of 128 digits
+admits, and a port with it alone would refuse numbers the other ports read.
+
+**Recommended: both, each for what it is.**
+
+- `bigdecimal` is a dependency. Its `BigDecimal` is `decimal`, and the `BigInt` of `num-bigint`,
+  which it brings, is `integer`.
+- `rust_decimal` is an optional feature, off by default. It adds a read to a
+  `rust_decimal::Decimal`, which refuses as `RANGE` a number that type cannot hold exactly, as
+  `int64` does.
+
+The cost is that the crates' types are part of our interface, so a breaking version of one is a
+breaking version of ours. `num-bigint` is at 0.5 and `bigdecimal` still takes 0.4, whose `BigInt`
+is another type. The port gives the caller the one that `bigdecimal` uses.
+
+The other way is a small type of our own, which keeps the rule and gives callers a number that no
+other Rust code knows.
 
 ### 2. How a refusal reaches the caller
 
@@ -146,7 +165,7 @@ Options that make no grammar or parser are refused when it is made, in each.
 2. **Each is written from the hub alone**: the contract, `docs/surface.md` and the cases. Its
    writer does not read the Java or the TypeScript. A question the hub does not answer is raised
    at the hub and answered there, for every port.
-3. **A port is done when** it passes all 4,005 cases with none skipped, its CI is green on its
+3. **A port is done when** it passes all 4,173 cases with none skipped, its CI is green on its
    oldest and newest versions, and the owner has reviewed it.
 4. **What is written down as it goes**: each question the hub did not answer, what had to be our
    own, the size and the speed, and what another port in that language would do the same.
