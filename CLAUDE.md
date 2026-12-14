@@ -78,7 +78,8 @@ it is an open issue at that project's hub (`docs/inconsistencies.md`, Raised as 
   type, or its type cannot hold the standard's value exactly, the port defines its own. The ports
   agree in their answers, not in their types.
 - **A library's runtime dependencies are of the ltr8 family alone.** It may depend on another
-  ltr8 library, and on nothing outside the family.
+  ltr8 library, and on nothing outside the family. Rust is the exception: a library there may depend
+  on a crate for a value the language has no type for (`docs/number-pilot.md`).
 - **A parser refuses with a typed syntax exception** that carries a stable reason code and an
   index, as ltr8-uuid's does, and nothing returns null. A check that answers a boolean, with no
   exception, may be needed beside it: ltr8-io/ltr8-uuid#3 is the case for one.
