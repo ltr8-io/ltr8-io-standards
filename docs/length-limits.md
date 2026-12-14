@@ -51,8 +51,17 @@ A port whose strings are not UTF-8 counts only where it has to, and encodes noth
 - A text of as many units as the `minLength` meets it, and one of fewer than a third of it, or a
   quarter, does not.
 
-A host name, a host and port, and any other mailbox are bounded by their standards, and a date, a
-time, an address, a network, an EUI and a UUID by their own form. None has an option.
+A host name and any other mailbox are bounded by their standards, and a date, a time, an address, a
+network, an EUI and a UUID by their own form. None has an option. Two more have none:
+
+- **A host and port** is bounded by its standards in its host alone. RFC 3986 lets the port be any
+  digits, so nothing bounds its leading zeros. They take time in line with their number, and nothing
+  is held of them.
+- **Punycode by itself** is held to 256 octets, both read and written. The limit is the library's,
+  where RFC 3492 has none, and is above the 59 that a label's 63 leave after `xn--`. A read and a
+  write each take time that grows with the square of the text, and a write is refused before it
+  encodes a text of more than 256 code points. The refusal has a reason of its own, as a fault of
+  the text has, since there is no option to name.
 
 A number has 128 because the longest form of each type in common use fits, an unsigned 256-bit
 integer with separators the longest, at 103. A binary64 written out with no exponent, to 309 digits,
@@ -60,6 +69,11 @@ and an RSA modulus in decimal, 617 digits at 2,048 bits, take a choice. The limi
 and not the value: `1e12` is four octets, and a caller who wants no large value sets `max`. A URI
 has the 8,000 octets that RFC 9110 section 4.1 recommends. An identifier has 256 because many
 languages take three octets of UTF-8 a character.
+
+A number read to an exact value, an integer or a decimal, is held to the same limit a second time,
+on the digits it has when written out with no exponent. `1e-20000000` is eleven octets, and 1 added
+to it took more than two seconds. A read to a binary64 or a binary32 is not, since the value has one
+size.
 
 ## In every README
 
@@ -89,10 +103,11 @@ A test of the port holds the figures the README states.
    refused text, an entry point tells the two apart, and the README names it. A standard's own
    limits stay faults of the text, as a label past 63 octets is.
 4. **Lengths are judged first**, before any character is read, `minLength` first. The one exception
-   is the digits an exponent adds to an integer, which are judged before the value is built.
-   Today ltr8-bytes judges its options after the text's form, since they count the value's octets.
-5. **Every read has a limit.** A library that reads through functions without options, or through a
-   grammar, gains the option there. A read of a range is held to the range's length. A scan that
-   finds where a number ends in a larger text has none: it builds nothing, and its time is linear.
-   Building a value from a program's own parts has none, nor has writing one: a limit is on a text
-   that is read.
+   is the digits an exponent adds to an integer or an exact decimal, which are judged before the
+   value is built. ltr8-bytes counts the octets its text would decode to from the text's size, and so
+   judges them first too.
+5. **Every read has a limit**, a port's leading zeros apart. A library that reads through functions
+   without options, or through a grammar, gains the option there. A read of a range is held to the
+   range's length. A scan that finds where a number ends in a larger text has none: it builds
+   nothing, and its time is linear. Building a value from a program's own parts has none, nor has
+   writing one, Punycode apart: a limit is on a text that is read.
