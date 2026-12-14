@@ -104,6 +104,8 @@ it is an open issue at that project's hub (`docs/inconsistencies.md`, Raised as 
   closed when it is on `main` in every repository it names.
 - **Merged branches are cleaned up after the issue is closed.** The manager deletes the branches
   merged for a closed issue, on GitHub and in the local clones, in the hub and in each port.
+- **Every port has a `CHANGELOG.md`**, of what each version changed for its users and the day it was
+  released (`docs/port-setup.md`).
 - **There is no `/shipit` skill**, in a hub or in a port.
 - **Every project uses the same Apache 2.0 `LICENSE`**: [`templates/LICENSE`](templates/LICENSE),
   the same bytes in every repository, committed `100644`. It is apache.org's text without its

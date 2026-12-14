@@ -11,6 +11,7 @@ Python port.
 | `CLAUDE.md` | The port's build, conventions, invariants and release. Sections below |
 | `README.md` | The account a consumer reads, and the page the website publishes |
 | `CONTRIBUTING.md` | Three short paragraphs pointing to the hub. Template below |
+| `CHANGELOG.md` | What each version changed, and the day it was released. Below |
 | `LICENSE` | Apache-2.0 |
 | `NOTICE` | The package's name as its ecosystem spells it, the copyright line, then the terms of anything quoted or derived |
 | `.gitignore` | Build output, tool caches, `.DS_Store`, `.idea/`, `.claude/settings.local.json`, and `.references/` where data is fetched |
@@ -103,6 +104,35 @@ the TypeScript. The second is `Copyright (c) 2026, Litterat Pty Ltd.` Then, wher
 or derives from a standard's text or data, that body's copyright and terms: the IETF Trust's for
 the ABNF productions of RFC 9485, Unicode's for tables derived from its data files. A package that
 carries Unicode-derived tables ships `LICENSE-unicode.txt` beside its licence.
+
+## `CHANGELOG.md`
+
+One in each port, for the people who use the library. No repository had one before December 2026.
+
+- A section a version, the newest first, headed by the version and its day: `## 1.0.1 - 2026-11-30`.
+  The version being worked on is at the top, as `## 1.1.0 - not released`.
+- The day is the one the registry published the version on.
+- An entry says what a user of the library sees: what was added, what changed, what was fixed. It
+  names its hub issue. A change to the tests, the build or the documents alone has no entry.
+- **What breaks comes first**, with what the user has to do about it, such as compiling again.
+- A port with nothing to change still releases the project version, and its section says so.
+- A pull request that changes what a user sees adds its entry. The one that sets the version to the
+  release puts the day in, and it is corrected where the registry's is another.
+
+```markdown
+# Changelog
+
+What each version of `<package>` changed. The versions are the project's, the same in every port.
+
+## 1.1.0 - not released
+
+- **Compile again.** ...
+- Added: ...
+
+## 1.0.0 - YYYY-MM-DD
+
+The first release.
+```
 
 ## GitHub settings
 
