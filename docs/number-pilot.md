@@ -2,8 +2,8 @@
 
 **A design for the owner's approval.** Nothing is built and no repository is created until then.
 
-ltr8-number is in Java and TypeScript. This adds Rust, Go and Python, one port each, to learn what a
-port in each language takes before the other libraries follow. `number` suits it: 4,173 stated
+ltr8-number is in Java and TypeScript. This adds Rust, Go and Python, one port each, to learn what
+a port in each language takes before the other libraries follow. `number` suits it: 4,173 stated
 cases, text that is all ASCII, and the hardest question a language brings, which is how it holds a
 value. C# comes later, by the owner's word, and nothing here waits for it.
 
@@ -36,60 +36,68 @@ Each has a recommendation, and is the owner's.
 
 ### 1. Rust has no type for a large or an exact number
 
-**Decided: `bigdecimal`, and it alone.** The owner relaxed, for Rust, the rule that a library depends
-on the ltr8 family alone. Its `BigDecimal` is `decimal`, and the `BigInt` of `num-bigint`, which it
-brings, is `integer`. It holds any number of digits, and an exponent of 64 bits.
+**Decided: `bigdecimal`, and it alone.** The owner relaxed, for Rust, the rule that a library
+depends on the ltr8 family alone. Its `BigDecimal` is `decimal`, and the `BigInt` of `num-bigint`,
+which it brings, is `integer`. It holds any number of digits, and an exponent of 64 bits.
 
 - `rust_decimal` holds 28 digits. It refuses 30 digits, a 256-bit integer and `1e30`, which the
   default limit of 128 digits admits. A read to its type waits until somebody asks for one.
-- The crates' types are part of our interface, so a breaking version of one is a breaking version of
-  ours. `num-bigint` is at 0.5 and `bigdecimal` still takes 0.4, whose `BigInt` is another type. The
-  port gives the caller the one that `bigdecimal` uses.
+- The crates' types are part of our interface, so a breaking version of one is a breaking version
+  of ours. `num-bigint` is at 0.5 and `bigdecimal` still takes 0.4, whose `BigInt` is another
+  type. The port gives the caller the one that `bigdecimal` uses.
 
 ### 2. How a refusal reaches the caller
 
 The reason, the index and the constraint are the same everywhere. How they arrive is the
-language's.
+language's. A reader who knows each language reviewed its row, and the table is what they
+recommend.
 
-| Language | A read that refuses | A read without a reason | Whether |
+| Language | A read that refuses | Options that are refused | A yes or no alone |
 |---|---|---|---|
-| Rust | `Result<T, NumberError>`, an enum: `Syntax { reason, index }` or `Constraint(which)` | `.ok()`, the language's | `is_valid` |
-| Go | `(T, error)`: `*SyntaxError` or `*ConstraintError`, told apart by `errors.As` | none: the caller drops the error | `Valid` |
-| Python | raises `NumberSyntaxError` or `NumberConstraintError`, each a `ValueError` | `try_parse`, answering `None` | `is_valid` |
+| Rust | `Result<T, NumberError>`: one enum, `Syntax { reason, index }` or `Constraint { constraint }` | `BuildError` | `.is_ok()`, the language's |
+| Go | `(T, error)`: `*ParseError` or `*ConstraintError` | an ordinary `error` | `Valid`, on the grammar |
+| Python | raises `NumberSyntaxError` or `NumberConstraintError`, each a `NumberError`, which is a `ValueError` | `ValueError`, or `TypeError` for a wrong type | `is_valid`, on the grammar |
 
-**In review.** The owner wants each language's own idiom, and a reader who knows the language
-reviews its row. Two things bend a family rule. Go and Rust raise no exception, so
-the rule becomes a typed refusal. And Python's `try_parse` answers `None`, where the rule says
-nothing returns null: `None` is Python's way to say "no value", as `undefined` is in the
-TypeScript.
+- **Rust**: the error, its variants and its enums are `#[non_exhaustive]`. Without it, a new
+  reason breaks every caller.
+- **Go**: it is `ParseError` and not `SyntaxError`, since it carries `RANGE` too, which no Go
+  reader calls a fault of syntax.
+- **Python**: the exceptions pickle. One that does not breaks the whole pool when a worker process
+  raises it. `try_parse` answers `None`, as `re.match` does, for a caller who wants no exception.
+
+Go and Rust raise no exception, so the family's rule becomes a typed refusal in them.
 
 ### 3. What a text is, and reading part of a larger one
 
-| Language | Takes | A part of a larger text, without a copy |
-|---|---|---|
-| Rust | `impl AsRef<[u8]>`: a `&str`, a `String` or bytes | a slice, `&text[4..12]` |
-| Go | a `string` or a `[]byte`, by one generic method | a slice, `text[4:12]` |
-| Python | `str` | none: a slice of a `str` is a copy |
+| Language | Takes | A part of a larger text, without a copy | An index counts |
+|---|---|---|---|
+| Rust | `&T` where `T: AsRef<[u8]> + ?Sized`: text or bytes, borrowed | a slice, `&text[4..12]` | bytes, from the slice's start |
+| Go | `string` | a slice, `text[4:12]` | bytes, from the slice's start |
+| Python | `str` | `pos` and `endpos`, as `re.Pattern.match` takes | code points, from the whole text's start |
 
-**In review**, as decision 2 is. Rust and Go slice for nothing, so neither needs `from` and `to`, and
-an index counts from the slice's start. Rust compiles the code for each type of text, so a mix of
-them costs nothing. Go may share its code between the two, so the pilot times it.
+- **Rust** borrows the text. Taken by value, a `String` is gone once it is read, and a form has to
+  copy its parts.
+- **Go** has plain methods and no generic one. A generic method satisfies no interface, so a
+  caller could put nothing in a parser's place in a test, and it was no faster. A caller who holds
+  bytes writes `string(b)`, which allocated nothing for a short number. A method for bytes can be
+  added later.
+- **Python** copies a slice. Each number `scan` finds would copy the rest of the document: 2.2 s
+  over 1.6 million characters, where `pos` took 0.06 s.
 
-An index counts bytes in Rust and Go, and code points in Python. For `number`
-it makes no difference: no index in the suite is past a character beyond ASCII. It will for the
-Unicode libraries, and this pilot does not test it.
+For `number` the unit of an index makes no difference: no index in the suite is past a character
+beyond ASCII. It will for the Unicode libraries, and this pilot does not test it.
 
 ### 4. The oldest version each supports
 
 | Language | Oldest | Why |
 |---|---|---|
 | Rust | 1.85 | The first with the 2024 edition |
-| Go | 1.27 | The first whose methods can be generic, by which one method takes both kinds of text |
+| Go | 1.26 | With 1.27, the two releases that Go supports |
 | Python | 3.11 | As `ltr8-iregex` |
 
-**Decided as it stands.** Go's is the strict one. Supporting 1.26 as well would take a second method
-for bytes. The oldest version matters more to the Unicode libraries, since the version of Unicode
-comes with the language's, and is looked at again for them.
+The owner agreed to this table with 1.27 for Go, whose reason was the generic method. Without one,
+**1.26 is recommended**, and waits for the owner. The oldest version matters more to the Unicode
+libraries, since the version of Unicode comes with the language's, and is looked at again for them.
 
 ### 5. Names
 
@@ -104,6 +112,49 @@ The other way is an address on our own site, such as `ltr8.io/number`, which rea
 to be kept working for as long as anyone builds with it. No registry has been asked whether a name
 is free.
 
+### 6. Go and a version 2
+
+Go writes the major version in the import path: 2.0.0 is `ltr8-number-go/v2`. The family has one
+version for a library in every language, so a 2.0.0 that only the TypeScript needed would have
+every Go caller edit their imports.
+
+**Recommended: accept it, and keep the one version.** A 2.0.0 is rare by intent, and the number
+means the same behaviour in every language.
+
+## What the reviews settle for the writers
+
+**Rust**
+
+- One read, generic over its result: `parser.parse::<BigDecimal>(text)`. `bigdecimal` is not at
+  1.0, and its next version is on the way. A new version, or `rust_decimal`, is then one more type
+  to read to, and no breaking change of ours. The crate is re-exported.
+- The builders are `const`, so a grammar can be a constant. It is `no_std`. There is no `serde`
+  until somebody asks.
+- The documents warn that hashing a `BigDecimal` writes out its zeros: `1e200000000`, eleven
+  characters, took 200 MB. The hub is asked whether other ports have the like.
+- Rust's text cannot hold a lone surrogate, so the port declares that it lacks `lone_surrogates`.
+  Seven cases are not asked.
+
+**Go**
+
+- Options are structs, `GrammarOptions` and `ParserOptions`. A 0 is "not set", as everywhere in
+  Go, where the suite refuses a `max_length` of 0. That is a difference on purpose, for the hub to
+  state, over ten cases.
+- `Decimal` is our own: immutable, compared by `Cmp`, and written to text and JSON from the first
+  version, since adding JSON later would change what a caller's program writes.
+- A `*big.Int` is never shared, since a caller can change one.
+
+**Python**
+
+- Every option is by keyword. A bound is an `int` or a `Decimal`. A `float` is refused, since
+  `0.3` is not three tenths, and so is a `bool`.
+- A number of many digits is read through `Decimal`, as a process may lower Python's own limit on
+  `int(text)` to 640 digits.
+- `multiple_of` is judged in integers, since `Decimal` rounds to 28 digits when it divides.
+- An exact complex number is our own, since Python's `complex` is of floats.
+- On a 32-bit Python, an exponent of a `Decimal` stops at 425,000,000. The port states that it
+  needs 64 bits, or the hub states the difference.
+
 ## How it reads
 
 The same text, grammar and limit in each. The names are proposals.
@@ -111,12 +162,13 @@ The same text, grammar and limit in each. The names are proposals.
 ```rust
 let grammar = NumberGrammar::builder().allow_separators(true).max_length(256).build()?;
 let parser = NumberParser::builder(grammar).min(0).build()?;
-let count: i64 = parser.parse_i64("1_000")?;
+let count: i64 = parser.parse("1_000")?;
+let price = parser.parse::<BigDecimal>("1.50")?;
 ```
 
 ```go
-grammar, err := number.NewGrammar(number.Options{AllowSeparators: true, MaxLength: 256})
-parser, err := number.NewParser(grammar, number.Bounds{Min: number.Int(0)})
+grammar, err := number.NewGrammar(number.GrammarOptions{AllowSeparators: true, MaxLength: 256})
+parser, err := number.NewParser(grammar, number.ParserOptions{Min: new(number.NewDecimal(0, 0))})
 count, err := parser.ParseInt64("1_000")
 ```
 
@@ -124,19 +176,20 @@ count, err := parser.ParseInt64("1_000")
 grammar = NumberGrammar(allow_separators=True, max_length=256)
 parser = NumberParser(grammar, min=0)
 count = parser.parse_int64("1_000")
+count = parser.parse_int64(document, 6, 11)
 ```
 
 Options that make no grammar or parser are refused when it is made, in each.
 
 ## How it is done
 
-1. **The order is Rust, Go, Python.** Rust differs most from what there is, so it shows the
-   most. Python is last, since `ltr8-iregex` has a port to copy.
+1. **The order is Rust, Go, Python.** Rust differs most from what there is, so it shows the most.
+   Python is last, since `ltr8-iregex` has a port to copy.
 2. **Each is written from the hub alone**: the contract, `docs/surface.md` and the cases. Its
    writer does not read the Java or the TypeScript. A question the hub does not answer is raised
    at the hub and answered there, for every port.
-3. **A port is done when** it passes all 4,173 cases with none skipped, its CI is green on its
-   oldest and newest versions, and the owner has reviewed it.
+3. **A port is done when** it passes all 4,173 cases, but those it declares with the hub's
+   agreement, its CI is green on its oldest and newest versions, and the owner has reviewed it.
 4. **What is written down as it goes**: each question the hub did not answer, what had to be our
    own, the size and the speed, and what another port in that language would do the same.
 5. **What it leaves** is a section for each language in `port-setup.md`: the files, the build, the
@@ -146,7 +199,7 @@ Options that make no grammar or parser are refused when it is made, in each.
 
 ## What it needs of the owner
 
-- A yes or a change to decisions 2 and 3, once they are reviewed, and to decision 5.
+- A yes or a change to decisions 2, 3, 5 and 6, and to 1.26 for Go.
 - Word to create the three repositories, when the design is approved.
 - Nothing from a registry. No version is set and nothing is published until the owner agrees that
   it is ready.
