@@ -163,6 +163,34 @@ and `Java 27` are required, and a pull request is required with no approving rev
 deployment policy of the tags `v*`. Both ports of ltr8-uuid protect `main`, with their CI jobs
 required and administrators held to the rule.
 
+## What a first implementation is checked for
+
+Independent reviews of the first ports in Go and in Rust found these, in either or in both. A writer
+checks each before the pull request, in any language.
+
+- **The cost of a step is bounded, and not the number of steps alone.** Give the library the largest
+  text its default options admit, against a short input, and divide the time by the input's length.
+  Compare the result with another port's. A pattern of 1,003 bytes took ltr8-iregex's Go 855 ms a
+  character and its Java 0.9 ms, and every test passed, since they counted steps.
+- **A test is seen to fail.** For each rule that `CLAUDE.md` says a test holds, break the rule in the
+  code and run the test. A test that something never happens needs an input where it could.
+- **A whole answer is compared.** "Contains", "shorter than" and "at most" let faults through. So
+  does a test of memory that looks at its growth and not at its size.
+- **A message is the family's, to the letter**, where the hub's documents say that it is. One that
+  shortens a text cuts it between characters.
+- **A rule that the cases show and the contract does not state is reported to the hub.** It is not
+  fitted to the cases and left so.
+- **The hub's differential corpora are run**, where the hub has them, against another port.
+- **A difference is told to the hub before the review**, so that its entry exists when the review
+  looks for it.
+- **The least is public.** A function can be added after 1.0.0 and not removed.
+- **What the host lacks is run, not remembered.** The Go's README said that `unicode` has no table of
+  `Cn`, and it has.
+- **A figure in the README is measured**, what a parsed value keeps in memory among them.
+- **Only a message is safe to log.** Documentation does not say so of an error that gives the text it
+  refused.
+- **Lines of `CLAUDE.md`, `NOTICE` and the workflow** are within 100 columns too.
+
 ## Java
 
 Identical in both Java ports but for names and the unicode-identifier's table generator.
@@ -393,6 +421,16 @@ cargo build --locked --target thumbv7m-none-eabi
 - A grammar can be a constant, since its builder is `const`. A parser with bounds cannot, since a
   `BigDecimal` allocates.
 - The dependency whose types a caller meets is exported with the library.
+- An error that holds another either shows it through `Display` or returns it from `source()`. One
+  that does both is printed twice by whatever walks the chain.
+- Every public type has `Debug`, builders too, and the lint `missing_debug_implementations` holds it.
+- A type that is read from a text has `FromStr`.
+- `UnwindSafe` and `RefUnwindSafe` are decided, and tested. A field of `dyn Trait` takes both away in
+  silence.
+- A function that a caller passes is taken as `impl Fn`, and not by a trait of the library's own with
+  a blanket implementation for `Fn`. Such a trait rules out `Box<dyn Trait>` and `&Trait` for good.
+- Where equality goes by something shared, the documentation says when two values are equal, and tests
+  hold two that are and two that are not.
 - A port declares that it lacks `lone_surrogates`.
 
 **CI** (`ci.yml`): on a push to `main` and on every pull request, `contents: read`, on
@@ -505,6 +543,10 @@ GOARCH=386 go test ./...
   `==` does not compile. To add it after a release breaks a caller.
 - A `*big.Int` is never shared with a caller, since either can change it.
 - A port declares what its hub's `docs/differences.md` says of a length of 0.
+- A nil pointer to a type of the library panics where it is used, as the standard library's do. One
+  that answers hides an error that its caller ignored.
+- A function of a caller's that breaks its own contract is a bug, and the library panics with a type
+  of its own, documented. It gives no second method that answers an `error` in its place.
 
 **CI** (`ci.yml`): on a push to `main` and on every pull request, `contents: read`, on
 `ubuntu-26.04`, a matrix with `fail-fast: false` of two jobs named `Go 1.26` and `Go 1.27`. The
