@@ -4,6 +4,8 @@ How the five ports are set up. Two Java ports and two TypeScript ports exist, an
 built from one template: the build files differ only where the library needs it. There is one
 Python port.
 
+`ltr8-number-rust` is the first Rust port, and its section is what the next one takes from it.
+
 ## Files every port has
 
 | File | Notes |
@@ -273,6 +275,105 @@ One port, `ltr8-iregex-python`.
 The trusted publisher is set on PyPI: owner `ltr8-io`, the repository, the workflow `release.yml`,
 the environment `pypi`. Before the first upload it is a pending publisher on the owner's account,
 which reserves no name.
+
+## Rust
+
+One port, `ltr8-number-rust`, the pilot of [`number-pilot.md`](number-pilot.md). It has every file
+of Files every port has, with the three closing sections of the README. Nothing in its build is the
+library's own but its dependency and the cases it counts.
+
+| File | Notes |
+|---|---|
+| `Cargo.toml` | The whole build. There is no build script, no workspace and no feature |
+| `Cargo.lock` | Committed, so that a dependency's new version breaks no build here. Those who use the library resolve their own |
+| `src/lib.rs` | The library's documentation and its exports. Every other module is private |
+| `tests/hub/` | `suite.rs` reads a hub's cases and knows nothing of numbers, so another port copies it. It reads no case of octets yet. `main.rs` asks the library each case |
+| `tests/` | A file for each kind of claim: the grammar, the values, the refusals |
+| `scripts/fetch-references.sh` | Fetches the hub's suite at a pinned commit, as in Fetching shared data |
+| `scripts/test-lowest.sh` | Runs the tests on the oldest dependencies that `Cargo.toml` admits, and puts `Cargo.lock` back |
+| `.gitignore` | `/target/` and `.references/`, beside what every port has |
+
+| | |
+|---|---|
+| Baseline | `edition = "2024"` and `rust-version = "1.85"`, the first Rust with that edition |
+| Names | `ltr8-<project>` on crates.io, `ltr8_<project>` in code |
+| Standard library | `#![no_std]`, with `alloc` |
+| Lints | In `Cargo.toml`: `unsafe_code = "forbid"` and `missing_docs = "deny"`. `clippy` at its defaults, every warning an error |
+| Format | `rustfmt` at its defaults, 100 columns. It wraps no comment, so the length of one is checked by hand |
+| Dependencies | `bigdecimal` alone, with its default features off, for the two values Rust has no type for. A library that needs no such value has none |
+| A dependency's version | The oldest that works, `"0.4.7"` and not `"0.4"`, which admits versions that do not compile |
+| Dev dependencies | `serde_json`, which reads the suite |
+| Files packaged | `include` names `src/`, `CHANGELOG.md`, `LICENSE`, `NOTICE` and `README.md`. The tests stay out, since they need the suite |
+| Issues | `Cargo.toml` has no field for them, so the README alone names the hub's |
+| Version on `main` | `0.0.0`, with `publish = false`, until the owner agrees one |
+
+**The checks**, which the port's `CLAUDE.md` lists as its Build, in the order of the CI job:
+
+```bash
+./scripts/fetch-references.sh
+cargo fmt --check
+cargo clippy --locked --all-targets -- -D warnings
+cargo test --locked
+RUSTDOCFLAGS="-D warnings" cargo doc --locked --no-deps
+cargo build --locked --target thumbv7m-none-eabi
+./scripts/test-lowest.sh
+```
+
+- **The README's examples run as tests.** `src/lib.rs` includes the file under `#[cfg(doctest)]`.
+- **The suite's counts are asserted**, by format and in all, so that a moved pin shows what it
+  brings. A suite that is not fetched fails the tests.
+- **A stated index past the end of its text is an error of the suite**, and the reader says so. One
+  that clamped it hid a fault planted in the suite. `ltr8cases.py plant` finds such a reader.
+- **`LTR8_HUB_NUMBER` names another checkout of the hub**, so that the port is tested on a change to
+  the suite before the pin moves.
+- **`thumbv7m-none-eabi` has no standard library**, so a build for it shows that the crate needs
+  none.
+- **`test-lowest.sh` names each version** with `cargo update --precise`. A dependency may itself
+  admit versions that do not compile, as `bigdecimal` does of `num-bigint`, and the script then
+  takes the oldest that does.
+
+**The surface**, where a choice is Rust's and not the library's:
+
+- A read gives a `Result`, and the caller names the type: `parser.parse::<i64>(text)`. The trait of
+  the types is sealed, with a message of our own for a type that is not one, through
+  `#[diagnostic::on_unimplemented]`. No signature names a dependency's type, so that another can
+  join.
+- A text is `&T` where `T: AsRef<[u8]> + ?Sized`. An index counts bytes.
+- An error, its variants and any enum that may gain a member are `#[non_exhaustive]`.
+- A grammar can be a constant, since its builder is `const`. A parser with bounds cannot, since a
+  `BigDecimal` allocates.
+- The dependency whose types a caller meets is exported with the library.
+- A port declares that it lacks `lone_surrogates`.
+
+**CI** (`ci.yml`): on a push to `main` and on every pull request, `contents: read`, on
+`ubuntu-26.04`, a matrix of Rust `1.85` and `stable` with `fail-fast: false`, the jobs named
+`Rust 1.85` and `Rust stable`. `actions/checkout@v7` is the only action. The toolchain comes from
+the runner's `rustup`, with `clippy`, `rustfmt` and the target, and `RUSTUP_TOOLCHAIN` selects it.
+Every step runs on both, since `clippy` and the standard library each differ on the oldest. `stable`
+moves by itself, so a new release of Rust can fail the lint with no change of ours.
+
+**Release**: none has been made, there is no `release.yml`, and none of this is tried. What one
+needs, by the documents of Cargo and crates.io:
+
+1. **crates.io holds nothing for a review.** `cargo publish` makes a version public at once, and a
+   version is permanent: a yank stops new dependents and deletes nothing. The owner's approval has
+   to come before it, where npm and Maven Central have it after. `cargo package` writes the archive
+   to `target/package/`, and `cargo package --list` names its files, for that review.
+2. **The first version is the owner's to publish by hand**, with a token of their own. crates.io has
+   no pending publisher, as PyPI has, so trusted publishing starts from the second. Nothing but
+   publishing takes a name.
+3. **A trusted publisher after that**, set by the owner in the crate's settings on crates.io: owner
+   `ltr8-io`, the repository, the workflow `release.yml`, and an environment.
+4. **`release.yml`, on a pushed tag `v*`, in two jobs, as the Python's.** The first refuses a tag
+   that is not `v` and the version, or whose commit is not on `main`, and runs the steps of the CI
+   job. The second waits at the environment for the owner, with the owner as required reviewer and
+   the tags `v*` alone admitted. It holds `id-token: write`, takes a token of 30 minutes from
+   `rust-lang/crates-io-auth-action@v1`, and runs `cargo publish --locked`.
+5. **The change that sets the version** sets it in `Cargo.toml` and `Cargo.lock`, removes
+   `publish = false`, gives the changelog's section its version and day, and gives the README its
+   install line. Its commit on `main` is tagged.
+6. **`homepage`** is a field that Cargo asks for before a first version, and the port has none. The
+   owner chooses it.
 
 ## The `/shipit` skill
 
