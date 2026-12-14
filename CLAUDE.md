@@ -87,6 +87,9 @@ it is an open issue at that project's hub (`docs/inconsistencies.md`, Raised as 
   upper bound of eight times it**, by the 80/18/2 rule: the default covers the usual 80%, the next
   18% takes a developer's explicit choice, and the last 2% is work for a parser of one's own. The
   sizes are in [`docs/length-limits.md`](docs/length-limits.md).
+- **No class of a Java library implements `Serializable`**, and none uses any other part of Java's
+  serialization: it is old, and advised against. An exception inherits it from `Throwable`. Its
+  serialized form is no part of what a library promises, and no test holds it.
 - **The ports give the same reason and index for the same text**, and not the same verdict alone,
   since more languages are to follow. A difference on purpose is in the hub's `docs/differences.md`.
 - **What turns on Unicode follows the host's version**, and no version is fixed for the family. Two
