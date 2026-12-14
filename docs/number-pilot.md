@@ -95,9 +95,9 @@ beyond ASCII. It will for the Unicode libraries, and this pilot does not test it
 | Go | 1.26 | With 1.27, the two releases that Go supports |
 | Python | 3.11 | As `ltr8-iregex` |
 
-The owner agreed to this table with 1.27 for Go, whose reason was the generic method. Without one,
-**1.26 is recommended**, and waits for the owner. The oldest version matters more to the Unicode
-libraries, since the version of Unicode comes with the language's, and is looked at again for them.
+The owner agreed to this table. The oldest version matters more to the Unicode libraries, since the
+version of Unicode comes with the language's: [`unicode-identifier-ports.md`](unicode-identifier-ports.md)
+has what was found for the first of them.
 
 ### 5. Names
 
@@ -188,7 +188,7 @@ Options that make no grammar or parser are refused when it is made, in each.
 2. **Each is written from the hub alone**: the contract, `docs/surface.md` and the cases. Its
    writer does not read the Java or the TypeScript. A question the hub does not answer is raised
    at the hub and answered there, for every port.
-3. **A port is done when** it passes all 4,173 cases, but those it declares with the hub's
+3. **A port is done when** it passes every case of the hub, but those it declares with the hub's
    agreement, its CI is green on its oldest and newest versions, and the owner has reviewed it.
 4. **What is written down as it goes**: each question the hub did not answer, what had to be our
    own, the size and the speed, and what another port in that language would do the same.
