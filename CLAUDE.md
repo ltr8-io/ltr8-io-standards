@@ -57,6 +57,7 @@ The website is `../ltr8-io`, which another agent keeps from the hubs.
 | [`docs/inconsistencies.md`](docs/inconsistencies.md) | Where the two projects differ from each other, and what a new project has to choose between |
 | [`docs/new-project-checklist.md`](docs/new-project-checklist.md) | The steps to stand up a new project, derived from the two, with the decisions that are the owner's |
 | [`docs/length-limits.md`](docs/length-limits.md) | The default maximum length of each type, its upper bound, and the rule that sets them |
+| [`docs/unicode-identifier-ports.md`](docs/unicode-identifier-ports.md) | What Python, Go and Rust answer for ltr8-unicode-identifier, their Unicode versions, and what the owner decided |
 | [`docs/case-format.md`](docs/case-format.md) | The case format of the seven hubs' stated cases, its decisions, and the contract each hub's `conformance/cases/README.md` holds |
 | [`conformance/tools/`](conformance/tools/) | The code those hubs share, `ltr8cases.py`, and `sync.py`, which copies it and the contract into each |
 | [`templates/LICENSE`](templates/LICENSE) | The one `LICENSE` every repository of every project carries |
@@ -79,7 +80,9 @@ it is an open issue at that project's hub (`docs/inconsistencies.md`, Raised as 
   agree in their answers, not in their types.
 - **A library's runtime dependencies are of the ltr8 family alone.** It may depend on another
   ltr8 library, and on nothing outside the family. Rust is the exception: a library there may depend
-  on a crate for a value the language has no type for (`docs/number-pilot.md`).
+  on a crate for a value the language has no type for (`docs/number-pilot.md`). For normalization,
+  ltr8-unicode-identifier may depend on `golang.org/x/text` in Go and on `unicode-normalization` in
+  Rust, whose standard libraries have none (`docs/unicode-identifier-ports.md`).
 - **A parser refuses with a typed syntax exception** that carries a stable reason code and an
   index, as ltr8-uuid's does, and nothing returns null. A check that answers a boolean, with no
   exception, may be needed beside it: ltr8-io/ltr8-uuid#3 is the case for one.

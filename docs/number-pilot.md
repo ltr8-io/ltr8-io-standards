@@ -109,8 +109,8 @@ libraries, since the version of Unicode comes with the language's, and is looked
 
 **Recommended as it stands.** Go's import path is the repository's address, and it is permanent.
 The other way is an address on our own site, such as `ltr8.io/number`, which reads better and has
-to be kept working for as long as anyone builds with it. No registry has been asked whether a name
-is free.
+to be kept working for as long as anyone builds with it. crates.io held no `ltr8-number` on 14
+December 2026, and nothing is reserved there. No other registry has been asked.
 
 ### 6. Go and a version 2
 
@@ -130,8 +130,8 @@ means the same behaviour in every language.
   to read to, and no breaking change of ours. The crate is re-exported.
 - The builders are `const`, so a grammar can be a constant. It is `no_std`. There is no `serde`
   until somebody asks.
-- The documents warn that hashing a `BigDecimal` writes out its zeros: `1e200000000`, eleven
-  characters, took 200 MB. The hub is asked whether other ports have the like.
+- Hashing a `BigDecimal` writes out its zeros: `1e200000000`, eleven characters, took 200 MB. The
+  hub now holds an exact decimal to `maxLength` as if it were written out, so no such value is read.
 - Rust's text cannot hold a lone surrogate, so the port declares that it lacks `lone_surrogates`.
   Seven cases are not asked.
 

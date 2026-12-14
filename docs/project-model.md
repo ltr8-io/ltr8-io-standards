@@ -44,7 +44,7 @@ Both projects hold these, each in its own words:
 - **It depends on nothing outside the ltr8 family.** Both depend on nothing but their platform,
   with no runtime dependency in any port. The owner's rule is wider: a library may depend at
   runtime on another ltr8 library, as ltr8-internet needs ltr8-unicode-identifier for IDNA2008,
-  and on nothing else.
+  and on nothing else. The exceptions are in this repository's `CLAUDE.md`.
 - **It answers as its host does.** Unicode data comes from the runtime (the JDK, the JavaScript
   engine, the Python interpreter), so choosing a runtime chooses the Unicode version. A table is
   carried only for what the host does not answer.
