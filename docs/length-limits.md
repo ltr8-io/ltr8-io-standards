@@ -79,10 +79,10 @@ refusal made a string of a number of 5,000 digits, and said nothing.
    none. A library that reads through functions without options, or through a grammar, gains the
    option there: a caller who needs another limit is not left without a way. A scan of a number is
    the exception (7).
-6. **A `minLength` or a `length` raises the default where it needs more.** Where `maxLength` is not
-   set, and one of the two is past the default, the limit is that figure, so neither is refused for
-   a default. A number's bounds are not lengths and raise nothing: a `min` of 5,000 digits builds a
-   parser, and the limit on the text stays.
+6. **A `length` replaces the default, and a `minLength` does not.** A caller who sets a `length` has
+   said how long the text is, and is never refused for a maximum nobody gave. A `minLength` above
+   the default admits nothing, so no parser is made, and needs a `maxLength` with it. A number's
+   bounds are not lengths: a `min` of 5,000 digits builds a parser, and the limit on the text stays.
 7. **A read of a range is held to the length of the range.** A scan that finds where a number ends
    in a larger text has no limit: it builds nothing, and its time is linear.
 
