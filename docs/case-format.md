@@ -56,9 +56,8 @@ each other is the owner's to confirm. The alternative to each is named.
 | Reading octets | A capability a port may lack | Required of every port, so a port reading strings alone decodes the octets first, and cannot answer an `octets` case's index |
 | A change a reader would misread | The format's version, raised; the hub's README states the version its cases are written to, and a reader refuses another | No version, so a reader written to the last format misreads a case silently |
 | An option's default | Stated by the hub's README, and what a case that does not name the option is asked under | Every case names the option, so that none states what a plain read answers |
-| No limit on a length | The string `unlimited`, as the value of the option that is the limit | `0`, which reads as a limit that admits nothing; or the greatest integer a case holds, which is still a limit |
 | A text refused for a constraint on the text | The constraint refusal, naming the option and no index; the hub's README says which constraints are on the text, and the judgement of a value is not asked of one | A syntax reason, which calls a text malformed that may be of the format; or a fourth kind of refusal, which changes every reader |
-| The version that holds a default, `unlimited` and a constraint on the text | 2: a reader of version 2 that knows none of them reports a fault of each case that holds one, and misreads none | 3, for which the reader of every port of the seven refuses the whole suite until it is changed |
+| The version that holds a default and a constraint on the text | 2: a reader of version 2 that knows neither of them reports a fault of each case refused for one, and misreads none | 3, for which the reader of every port of the seven refuses the whole suite until it is changed |
 | A constraint's name | The option's name, which a port's refusal gives in its own casing | A name of the refusal's own, which each port chooses and a reader maps |
 | An empty list | The set it holds: a list that admits admits nothing, and builds no parser; one that excludes excludes nothing | The option unset, which makes an empty list and no list one answer |
 | A lone surrogate within a value | Any string anywhere in a case is an array of code points exactly when it holds one | Only an `input` or a `written` may hold one, so a value holding one cannot be stated |
@@ -129,15 +128,14 @@ A case is a JSON object with these keys, in this order:
   case. A reader reports a failure by it.
 - `format`: a string, the question asked: one of the formats this README's table lists. A format
   reads a text to a value, writes a value as text, or both.
-- `options`: absent, or an object of the options the question is asked under, each named and
-  valued as this README's table of options says for the format. An option the object does not
-  name is unset, and one this README gives a default then holds it. An option that limits a length
-  and has a default also takes the string `unlimited`, which sets no limit. Which reads the
-  question is asked of follows from the object (Judging a case). An option whose value is a list is
-  the set the list holds, never a way of saying the option is unset. A list this README says admits
-  what it holds admits nothing when it is empty, so no parser is made with it and the case refuses
-  the options; a list that excludes what it holds excludes nothing when it is empty, and the parser
-  is made as the options are written.
+- `options`: absent, or an object of the options the question is asked under, each named and valued
+  as this README's table of options says for the format. An option the object does not name is
+  unset, and one this README gives a default then holds it. Which reads the question is asked of
+  follows from the object (Judging a case). An option whose value is a list is the set the list
+  holds, never a way of saying the option is unset. A list this README says admits what it holds
+  admits nothing when it is empty, so no parser is made with it and the case refuses the options; a
+  list that excludes what it holds excludes nothing when it is empty, and the parser is made as the
+  options are written.
 - At most one of:
   - `input`: a text value (below), read by the format.
   - `octets`: a string of lower-case base16 digits, the octets read by a format this README says
@@ -157,7 +155,7 @@ A case is a JSON object with these keys, in this order:
     value has no position. The reason is the case's name for why the value is refused, and a
     port's writer refusal need not carry it as data (Judging a case).
   - `constraint`, a string, the name of the option broken, as `options` names it, which the case
-    sets or which holds its default; or of a rule this README lists for the format: one its parser
+    sets or which has a default; or of a rule this README lists for the format: one its parser
     holds every value to, which no option sets. The port refuses with its constraint refusal,
     naming that option or rule, and no index. What breaks it is the value read, from a text of the
     format, unless this README says that the constraint is on the text: then the text is refused
@@ -239,13 +237,12 @@ case:
   none. The refusal answered without raising gives the same. Every other read refuses. A port that
   gives the format no raising read, only a boolean or an absent value, is held to the verdict
   alone.
-- **Refused, with a constraint.** The raising read raises the port's constraint refusal, naming
-  the case's option or rule, and the refusal answered without raising names the same. So does the
-  judgement, by the case's options, of the value that the text reads to with every option taken
-  away that names a constraint of the format; a limit on a length that has a default is taken away
-  by `unlimited`, and not by leaving it out. The judgement is not asked where the constraint is on
-  the text, since no value is judged, nor where no read of the port gives the value, as where each
-  holds the rule that is broken. Every other read refuses.
+- **Refused, with a constraint.** The raising read raises the port's constraint refusal, naming the
+  case's option or rule, and the refusal answered without raising names the same. So does the
+  judgement, by the case's options, of the value that the text reads to with every option taken away
+  that names a constraint on the value, and none that names one on the text. The judgement is not
+  asked where the constraint is on the text, since no value is judged, nor where no read of the port
+  gives the value, as where each holds the rule that is broken. Every other read refuses.
 - **Refused, the options.** Making the parser with the case's options is refused. This is a
   verdict alone: a case never states why options admit nothing, and the names a port gives to why
   are its own, in its language's idiom.

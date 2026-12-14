@@ -61,8 +61,9 @@ meets, Unicode version, Building, Issues and contributions, Origin (Java), Licen
 TypeScript adds It answers as its host does, The public surface, and Where this differs from the
 Java.
 
-A port of a library with a type of a variable length also documents its default maximum lengths, and
-how to raise them, as [`length-limits.md`](length-limits.md) says.
+A port of a library with a type of a variable length also documents its default maximum lengths,
+their upper bounds, and how to raise the one to the other, as
+[`length-limits.md`](length-limits.md) says.
 
 The three closing sections are the template:
 
