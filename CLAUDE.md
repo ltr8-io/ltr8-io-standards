@@ -53,7 +53,7 @@ The website is `../ltr8-io`, which another agent keeps from the hubs.
 |---|---|
 | [`docs/project-model.md`](docs/project-model.md) | The shape every project has: hub, ports, names, issues, versions, the flow of a change, the owner's stops, the conventions, the website |
 | [`docs/hub-setup.md`](docs/hub-setup.md) | A hub repository file by file, its GitHub settings, labels and milestones, and the two conformance designs |
-| [`docs/port-setup.md`](docs/port-setup.md) | A port repository file by file, for Java, TypeScript and Python: build, CI, release, `CLAUDE.md` and README sections |
+| [`docs/port-setup.md`](docs/port-setup.md) | A port repository file by file, for Java, TypeScript, Python and Rust: build, CI, release, `CLAUDE.md` and README sections |
 | [`docs/inconsistencies.md`](docs/inconsistencies.md) | Where the two projects differ from each other, and what a new project has to choose between |
 | [`docs/new-project-checklist.md`](docs/new-project-checklist.md) | The steps to stand up a new project, derived from the two, with the decisions that are the owner's |
 | [`docs/length-limits.md`](docs/length-limits.md) | The default maximum length of each type, its upper bound, and the rule that sets them |
