@@ -51,6 +51,12 @@ A port whose strings are not UTF-8 counts only where it has to, and encodes noth
 - A text of as many units as the `minLength` meets it, and one of fewer than a third of it, or a
   quarter, does not.
 
+Every port whose strings are not UTF-8 has the same two checks, in a file of their own and not
+public: `isLongerThan(text, from, to, maxBytes)` and `isShorterThan(text, from, to, minBytes)`, named
+in the language's casing. Each answers yes or no, and counts no further than its own limit. Neither
+is made from the other, and nothing answers the length itself. A format whose every text is ASCII may
+compare the units first, and ask the two only of a text it is about to refuse.
+
 A host name and any other mailbox are bounded by their standards, and a date, a time, an address, a
 network, an EUI and a UUID by their own form. None has an option. Two more have none:
 
@@ -104,8 +110,8 @@ A test of the port holds the figures the README states.
    limits stay faults of the text, as a label past 63 octets is.
 4. **Lengths are judged first**, before any character is read, `minLength` first. The one exception
    is the digits an exponent adds to an integer or an exact decimal, which are judged before the
-   value is built. ltr8-bytes counts the octets its text would decode to from the text's size, and so
-   judges them first too.
+   value is built. ltr8-bytes counts the octets its text would decode to from the text's size, and
+   so judges them first too.
 5. **Every read has a limit**, a port's leading zeros apart. A library that reads through functions
    without options, or through a grammar, gains the option there. A read of a range is held to the
    range's length. A scan that finds where a number ends in a larger text has none: it builds
