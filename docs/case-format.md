@@ -36,7 +36,7 @@ each other is the owner's to confirm. The alternative to each is named.
 |---|---|---|
 | The unit an index counts | Code points of the text; octets where the input is octets | UTF-8 octets, native to Go and Rust; UTF-16 units, native to Java and JavaScript; or every index stated in two units |
 | The unit a length counts | Code points, unless the hub's README says otherwise for a format | The port's native unit, which makes a text beyond ASCII answer differently by port |
-| The unit an option's length counts | For an option that bounds a value, the value's own, which the hub's README names for the option (octets for ltr8-bytes' `length`, `min_length` and `max_length`); for an option that bounds the text, the text's length in the port's own unit, on which no case turns unless the hub's README says otherwise | Code points for a text too, which a port has to count where its own length is at hand |
+| The unit an option's length counts | For an option that bounds a value, the value's own, which the hub's README names for the option (octets for ltr8-bytes' `length`, `min_length` and `max_length`); for an option that bounds the text, the octets of its UTF-8, a lone surrogate counting three | The port's own unit, which refuses a text beyond ASCII in one port and reads it in another; or code points, of which one costs up to four octets |
 | The reads a case is asked of | With no `options`, every read the port has for the format, the plain ones and a parser made with no option; with `options`, the parser made with them alone | Every case asked of the plain reads too, which take no options |
 | A refused set of options | A verdict alone, `{"options": true}` | A reason for each way options admit nothing, which ports name in their own idiom |
 | A key held twice | Caught by the hub's checker; a reader is not asked to catch it | Every reader catches it, which a JSON parser that keeps the last key cannot |
@@ -188,9 +188,9 @@ text, so a reader tells a text written as an array by its content. A port whose 
 cannot hold a lone surrogate declares that it lacks the capability `lone_surrogates` (below).
 
 A text that holds a lone surrogate has no octets: no UTF-8 encodes it, and it is never read as
-octets. An encoder that writes U+FFFD in its place, as JavaScript's `TextEncoder` and Java's
-`String.getBytes` do, gives the octets of another text, so a reader that reads a case's `input`
-as its UTF-8 octets asks no such read of such an input.
+octets. An encoder that writes another character in its place, as JavaScript's `TextEncoder` writes
+U+FFFD and Java's `String.getBytes` a question mark, gives the octets of another text, so a reader
+that reads a case's `input` as its UTF-8 octets asks no such read of such an input.
 
 ## Indexes and lengths
 
@@ -205,9 +205,12 @@ outside the text, or inside a character, fails the case: the reader never reads 
 
 A length a format judges a text by, a whole number of quanta or a maximum, counts code points too,
 unless this README says otherwise for the format. Most texts are ASCII, where every unit agrees. A
-length an option states of the text is the text's as the port is given it, in the port's own unit,
-and no case turns on the unit, unless this README says otherwise. A length an option states of the
-value counts the value's own unit, which this README names for the option.
+length an option states of the value counts the value's own unit, which this README names for the
+option.
+
+A length an option states of the text is the number of octets of its UTF-8, in every port. A lone
+surrogate, which has no UTF-8, counts three, and a surrogate pair four. Where the input is `octets`,
+the length is their number.
 
 ## Judging a case
 

@@ -35,10 +35,21 @@ that stops and flags it.
 | I-Regexp pattern | 1,024 | 8,192 |
 | Unicode identifier, in the parser of one | 256 | 2,048 |
 
-A length is the text's as the port is given it: `length()` in the Java, `.length` in the TypeScript,
-octets where the input is octets or the language's strings are bytes. Nothing is counted or
-converted. Near a limit, a text that is not all ASCII may so pass in one port and not in another. No
-case of a suite turns on it.
+A length is the number of octets of the text's UTF-8, in every language, so every port refuses the
+same texts. The limit protects memory and time, and octets measure them alike in every language. A
+lone surrogate, which has no UTF-8, counts three. Where the input is octets, the length is their
+number. ltr8-bytes counts the octets decoded.
+
+A port whose strings are not UTF-8 counts only where it has to, and encodes nothing:
+
+- A text of `n` UTF-16 units, as in Java and JavaScript, is of `n` to `3n` octets. So one of more
+  units than the maximum is refused, and one of at most a third of it passes, each by one
+  comparison.
+- A text of `n` code points, as in Python, is of `n` to `4n` octets, and a quarter stands for the
+  third.
+- Only a text between is counted, and no further than the maximum.
+- A text of as many units as the `minLength` meets it, and one of fewer than a third of it, or a
+  quarter, does not.
 
 A host name, a host and port, and any other mailbox are bounded by their standards, and a date, a
 time, an address, a network, an EUI and a UUID by their own form. None has an option.
@@ -46,17 +57,18 @@ time, an address, a network, an EUI and a UUID by their own form. None has an op
 A number has 128 because the longest form of each type in common use fits, an unsigned 256-bit
 integer with separators the longest, at 103. A binary64 written out with no exponent, to 309 digits,
 and an RSA modulus in decimal, 617 digits at 2,048 bits, take a choice. The limit bounds the work
-and not the value: `1e12` is four characters, and a caller who wants no large value sets `max`. A
-URI has the 8,000 octets that RFC 9110 section 4.1 recommends. An identifier has 256 because many
+and not the value: `1e12` is four octets, and a caller who wants no large value sets `max`. A URI
+has the 8,000 octets that RFC 9110 section 4.1 recommends. An identifier has 256 because many
 languages take three octets of UTF-8 a character.
 
 ## In every README
 
 Each port's `README.md` documents its limits where it says what the library refuses. It gives:
 
-- each limit, as a table of the type, the default and the upper bound;
+- each limit, as a table of the type, the default and the upper bound, in octets of UTF-8;
 - that they are the library's and not the standard's, or that they are the standard's;
-- how a text past a limit is refused, and how that is told from a text that is malformed;
+- how a text past a limit is refused, with a message that says octets of UTF-8, and how that is told
+  from a text that is malformed;
 - an example that raises the default, one a developer can paste;
 - that the library does not read a text past the upper bound, which takes a parser of one's own;
 - for a type with no option, what bounds it;
