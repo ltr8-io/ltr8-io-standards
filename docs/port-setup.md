@@ -461,8 +461,8 @@ GOARCH=386 go test ./...
 `ubuntu-26.04`, a matrix with `fail-fast: false` of two jobs named `Go 1.26` and `Go 1.27`. The
 first installs 1.26.0 exactly, the oldest that `go.mod` admits, and the second the newest 1.27.
 `actions/checkout@v7` and `actions/setup-go@v7` are the only actions. `GOTOOLCHAIN: local` holds Go
-to the version installed, where it would otherwise fetch another that `go.mod` asks for. The cache is
-off, since a `go.sum` keys it. Every step runs on both.
+to the version installed, where it would otherwise fetch another that `go.mod` asks for. The cache
+is off, since a `go.sum` keys it. Every step runs on both.
 
 **Release**: none has been made, and none of this is tried. What one needs, by Go's documents,
 [Publishing a module](https://go.dev/doc/modules/publishing), the
@@ -476,8 +476,8 @@ off, since a `go.sum` keys it. Every step runs on both.
 2. **The module proxy keeps for good what it is asked for.** Go's default is to fetch through
    `proxy.golang.org`, which keeps a copy wherever it can, so that no build breaks. It takes no
    request to remove one, and the copy may stay though the tag or the repository is deleted.
-   `sum.golang.org` records the hash of each version, so a tag that is moved gives those who use it a
-   security error. A tag is never moved or used again.
+   `sum.golang.org` records the hash of each version, so a tag that is moved gives those who use it
+   a security error. A tag is never moved or used again.
 3. **A commit with no tag can be kept too.** Asked for a module with no version, the proxy makes one
    up for the newest commit of `main`, a pseudo-version, and keeps that.
 4. **So before the first tag nobody runs these** for a module of ours, nor has a tool or an agent
@@ -496,6 +496,7 @@ off, since a `go.sum` keys it. Every step runs on both.
    require github.com/ltr8-io/ltr8-<project>-go v0.0.0
    replace github.com/ltr8-io/ltr8-<project>-go => ../ltr8-<project>-go
    ```
+
 5. **The change before the tag** gives the changelog's section its version and day, and takes from
    the README that nothing is released, with the `go get` line in its place. No file of the build
    changes. What is wrong in it cannot be mended after the tag, the day among it. CI is green for
