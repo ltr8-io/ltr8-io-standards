@@ -189,8 +189,17 @@ checks each before the pull request, in any language.
   characters and walked the octets by it, and base16 of the one octet 80 read past the end. Where a
   read takes octets, ask every entry point of octets that are no UTF-8, with the fault as the last
   octet, alone in its array and as a range of a larger one.
+- **A table in the code is held by an input for each of its rows.** ltr8-jsonpointer's Rust passed
+  its tests, and the suite, with every character refused that the octet E3 leads, which are the kana
+  among others. Where a port judges UTF-8 itself, a test compares it with the host's over every
+  character, and over every leading octet from 80 with every second octet.
 - **What is timed is the call alone**, over many turns, and its answer is formatted after the clock
   stops. ltr8-bytes's Rust gave 250 ns for a refusal that takes 4.
+- **A benchmark checks the answer that it times**, reason and index too, before its clock starts.
+  ltr8-bytes's Go gave 29 ms for a text refused at its last character. The text was refused for its
+  length, and the one it named takes 123 ms.
+- **What a refusal costs is measured at its worst**, which is a fault in the last character, and
+  said beside what a read costs. Figures are measured again after the last change to the code.
 - **Breaks are planted in a commit or in a copy.** A script that restores files from git wipes work
   that is not committed, and a break left behind goes into the next commit. Look at the difference
   of the source before each commit, and give each run of a break a limit of time.
@@ -214,6 +223,16 @@ checks each before the pull request, in any language.
   host's lax reads that a caller may take for ours.
 - **What the host lacks is run, not remembered.** The Go's README said that `unicode` has no table
   of `Cn`, and it has.
+- **What judges an accepted text is said**, the port or the host. Where the host's decoder does, the
+  differential tests hold it on each version, since a later one may be laxer.
+- **The suite's reader is held to four things**: the number of files, the number of cases run and
+  skipped by family, that those run are those passed and those failed, and a planted wrong answer of
+  each kind, which it has to fail. It refuses an option or a member that it does not know, where the
+  contract says so.
+- **A test needs no hook in the library.** A variable that shipped code holds for a test alone is
+  taken out, and the rule is tested from outside.
+- **Work that plants breaks has a directory named for its port**, and no common name as `mut`. Two
+  writers shared one, and one lost its results.
 - **A figure in the README is measured**, what a parsed value keeps in memory among them.
 - **Only a message is safe to log**, and never the refusal. One that carries the value it refused
   carries the text, in what a debugger or a log of the whole object prints too.
@@ -350,6 +369,13 @@ where the library uses `decimal`, `python -m build`, `twine check --strict dist/
   so what follows it must not begin with what it takes.
 - **Read a part of a larger text by `pos` and `endpos`**, as `re.Pattern.match` does, and never by a
   slice, which copies the rest of the document at each read.
+- **Read a subclass of `str` by `str`'s own methods**, taken once as a plain `str`, or by
+  `str.__getitem__` and `str.__len__`. A subclass such as `markupsafe.Markup` otherwise has its own
+  text in a message, and one whose `__len__` lies makes a boolean read raise. A test reads a
+  subclass that overrides all that it can.
+- **Say what a read holds in memory as a multiple of the octets**, for a whole text and for a part,
+  measured. A part is copied once, and a text that will be refused is not copied to ask if it is
+  ASCII.
 - **Write the hints of a public class as types**, with no `from __future__ import annotations` in
   its module. `__init__.py` sets `__module__` to the package, so that a class is shown and pickled
   by the name a caller imports. What reads its hints then looks for their names in the package, and
@@ -463,6 +489,14 @@ cargo build --locked --target thumbv7m-none-eabi
 - Every public type has `Debug`, builders too, and the lint `missing_debug_implementations` holds
   it.
 - A type that is read from a text has `FromStr`.
+- `Display` of a type that is a text goes through `f.pad`, so that a width and a precision act on it
+  as on a `String`. To change it after 1.0.0 changes what callers print.
+- A text that is kept is made in one allocation of its size. One collected from an iterator grows by
+  doubling, and keeps up to twice what it needs. A test counts the allocations: `unsafe_code` is
+  then `deny` in the manifest, the test's file allows it, and `src/lib.rs` has
+  `#![forbid(unsafe_code)]`, which a test looks for.
+- `AsRef<str>` is left out where a function takes a list of `AsRef<str>`, since a whole value would
+  then pass for one member.
 - `UnwindSafe` and `RefUnwindSafe` are decided, and tested. A field of `dyn Trait` takes both away
   in silence.
 - A function that a caller passes is taken as `impl Fn`, and not by a trait of the library's own
@@ -584,6 +618,14 @@ GOARCH=386 go test ./...
 - Options are a struct, whose 0 is one not set. Where 0 is a value of its own, as a bound is, the
   field is a pointer.
 - The zero value of a type is of use. The zero grammar is the plainest one.
+  Where a type has no value to fall back on, as ltr8-bytes's `Encoding` has not, its zero value
+  panics where it is used, and the documentation says so.
+- A type that is a number and stands for a name has `String()`. Without it `fmt.Println` prints the
+  number, and to add it after a release changes what callers print.
+- An option whose 0 is a limit that a caller may set is a pointer, and one whose 0 is the default is
+  a plain number.
+- A scan is called by a `switch` and not through a function in a field, or the text escapes and
+  `Valid(string(b))` allocates.
 - Where the zero value of a parser admits everything, a caller who ignores the error of its
   constructor has no option at all. The doc comment and the README say so, and a test holds that the
   value beside the error is the zero one.
@@ -687,3 +729,8 @@ in the script and nowhere else. A run that finds the commit checked out fetches 
 `--force` fetches from scratch. The build fetches nothing itself: CI runs the script first, the
 generated tables are committed, and CI fails where a committed table is not what the generator
 writes.
+
+**No archive is piped into `tar`.** macOS's stops reading at the end of the archive, the command
+that writes it is then ended by SIGPIPE, and `pipefail` fails the fetch, 17 times in 1,000 under
+load. It also unpacks a `.tar.gz` that lacks its last octets, and answers 0. A script writes the
+archive to a file, tests one from GitHub with `gzip -t`, and unpacks from the file.
