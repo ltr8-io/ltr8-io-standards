@@ -578,7 +578,7 @@ Files every port has, with the three closing sections of the README.
 | Names | The module is `github.com/ltr8-io/ltr8-<project>-go`, and the package `<project>`. The two differ, so the README shows the import with its name |
 | Baseline | Go 1.26.0. Go supports its two newest releases |
 | Dependencies | None, for the tests too. `testing`, `encoding/json` and `math/big` serve |
-| Lints | `go vet`, every finding an error. No `unsafe` |
+| Lints | `go vet`, every finding an error. No `unsafe` in the library |
 | Format | `gofmt`. It wraps no line, so the length of a comment is checked by hand |
 | Documentation | A doc comment on each exported name. pkg.go.dev shows them |
 | Issues | `go.mod` has no field for them, so the README alone names the hub's |
@@ -623,7 +623,8 @@ GOARCH=386 go test ./...
   which parameters leak, and `testing.AllocsPerRun` holds it.
 - That a text over the limit is not read is held by memory that faults. `guard_test.go` of
   ltr8-bytes-go maps pages, makes all but the last few bytes unreadable with `syscall.Mprotect`, and
-  turns the fault into a panic with `debug.SetPanicOnFault`. It needs no `unsafe` and no hook.
+  turns the fault into a panic with `debug.SetPanicOnFault`. The text over that memory is made with
+  `unsafe.String`, in the test alone, and the library needs no hook.
 - `go test` without `-v` does not show a skip. A test that nothing else stands in for fails where it
   cannot run.
 - A value made of a part of a text keeps the whole document in memory. `strings.Clone` frees it.
