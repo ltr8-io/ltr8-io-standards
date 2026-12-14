@@ -78,6 +78,7 @@ A test of the port holds the figures the README states.
    limits stay faults of the text, as a label past 63 octets is.
 4. **Lengths are judged first**, before any character is read, `minLength` first. The one exception
    is the digits an exponent adds to an integer, which are judged before the value is built.
+   Today ltr8-bytes judges its options after the text's form, since they count the value's octets.
 5. **Every read has a limit.** A library that reads through functions without options, or through a
    grammar, gains the option there. A read of a range is held to the range's length. A scan that
    finds where a number ends in a larger text has none: it builds nothing, and its time is linear.
