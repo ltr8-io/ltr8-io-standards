@@ -228,7 +228,13 @@ checks each before the pull request, in any language.
 - **The suite's reader is held to four things**: the number of files, the number of cases run and
   skipped by family, that those run are those passed and those failed, and a planted wrong answer of
   each kind, which it has to fail. It refuses an option or a member that it does not know, where the
-  contract says so.
+  contract says so. The planted answers go through the function that runs the suite, and not one
+  below it. They cover each member that a case can state, and the last of a list as well as the
+  first. Each is planted in a case where nothing else would refuse it.
+- **A break that a test does not catch is looked at twice.** The compiler takes out a loop whose
+  result is not used, and the break was then never there.
+- **Memory that differs from one input to the next is looked into**, and not written down as a
+  figure. A block of zeros that kept a little more than others was a fault of 200 MiB.
 - **A test needs no hook in the library.** A variable that shipped code holds for a test alone is
   taken out, and the rule is tested from outside.
 - **Work that plants breaks has a directory named for its port**, and no common name as `mut`. Two
@@ -397,6 +403,12 @@ where the library uses `decimal`, `python -m build`, `twine check --strict dist/
   or a `str` enum is otherwise in its `repr` and its pickle.
 - A library whose name is a module of the standard library's shows its names imported, `from
   ltr8.uuid import parse_uuid`, since `from ltr8 import uuid` hides the other.
+- `int` is not given a long run of zeros. Python 3.14 and 3.15 keep the memory made for the digits
+  with the small number that they come to: 300 reads of 1 MiB of base32's zeros, with an `int` kept
+  after each, held 200 MiB. A digit before the block, or the zeros left off, prevents it. The test
+  keeps an `int` after each read and measures what is held, on 3.15 too.
+- What only a `str` subclass needs is behind `type(text) is not str`, so that a plain `str` does not
+  pay for it.
 
 **Release** (`release.yml`): on a pushed tag `v*`, in two jobs.
 
@@ -566,7 +578,7 @@ Files every port has, with the three closing sections of the README.
 | Names | The module is `github.com/ltr8-io/ltr8-<project>-go`, and the package `<project>`. The two differ, so the README shows the import with its name |
 | Baseline | Go 1.26.0. Go supports its two newest releases |
 | Dependencies | None, for the tests too. `testing`, `encoding/json` and `math/big` serve |
-| Lints | `go vet`, every finding an error. No `unsafe` |
+| Lints | `go vet`, every finding an error. No `unsafe` in the library |
 | Format | `gofmt`. It wraps no line, so the length of a comment is checked by hand |
 | Documentation | A doc comment on each exported name. pkg.go.dev shows them |
 | Issues | `go.mod` has no field for them, so the README alone names the hub's |
@@ -609,6 +621,12 @@ GOARCH=386 go test ./...
   `string(b)` of a short number is allocated. A copy made before the first, where it is used, and
   `cmp.Compare` in place of the second leave the caller's on the stack. `go build -gcflags=-m` shows
   which parameters leak, and `testing.AllocsPerRun` holds it.
+- That a text over the limit is not read is held by memory that faults. `guard_test.go` of
+  ltr8-bytes-go maps pages, makes all but the last few bytes unreadable with `syscall.Mprotect`, and
+  turns the fault into a panic with `debug.SetPanicOnFault`. The text over that memory is made with
+  `unsafe.String`, in the test alone, and the library needs no hook.
+- `go test` without `-v` does not show a skip. A test that nothing else stands in for fails where it
+  cannot run.
 - A value made of a part of a text keeps the whole document in memory. `strings.Clone` frees it.
 
 **The surface**, where a choice is Go's and not the library's:
