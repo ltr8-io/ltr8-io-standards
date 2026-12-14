@@ -390,8 +390,8 @@ where the library uses `decimal`, `python -m build`, `twine check --strict dist/
   every script. Test one after the first character, as `1\u0661`: no case of ltr8-number's suite
   fails a port that writes `\d`.
 - **Make a repeated group possessive**, as the next item writes it. `re` otherwise keeps a way back
-  for each turn: one number of 8 million characters held about 500 MB. A possessive run gives nothing back,
-  so what follows it must not begin with what it takes.
+  for each turn: one number of 8 million characters held about 500 MB. A possessive run gives
+  nothing back, so what follows it must not begin with what it takes.
 - **Let no possessive group fail part-way.** CPython 3.11.0 to 3.11.4 has a fault in `re`: where the
   body of such a group fails after it has taken a character, the group does not go back. So
   `(?:_[0-9]++)*+` takes the `_` of `1_`, and `(?:[a-z]++|%[0-9A-F]{2})*+` the `%` of `%/`. Write
