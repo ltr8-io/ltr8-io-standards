@@ -97,8 +97,9 @@ it is an open issue at that project's hub (`docs/inconsistencies.md`, Raised as 
   project and the pull request and nothing else. A pull request of documentation alone needs no
   assessment.
 - **The manager merges every pull request**, when its assessment is clean.
-- **Only a release waits for the owner's word**: its tag, and its publishing, which is the
-  owner's own act. A commit to a branch waits for nothing.
+- **Only a release waits for the owner's word**: its version, its tag, and its publishing, which is
+  the owner's own act. No new version is set anywhere, in a manifest or a document, until the owner
+  has agreed that it is ready to be released. A commit to a branch waits for nothing.
 - **An issue of documentation or configuration is closed as soon as its change is done.** Only an
   issue of code waits for a release. A README, another document or a configuration change is
   closed when it is on `main` in every repository it names.
