@@ -1,8 +1,8 @@
 # A port repository
 
-How the five ports are set up. Two Java ports and two TypeScript ports exist, and each pair is
-built from one template: the build files differ only where the library needs it. There is one
-Python port.
+How the ports are set up. Two Java ports, two TypeScript ports and two Python ports are described
+here, and each pair is built from one template: the build files differ only where the library needs
+it.
 
 `ltr8-number-rust` is the first Rust port and `ltr8-number-go` the first Go port, and the section of
 each is what the next one takes from it.
@@ -243,7 +243,8 @@ signed in. `npm stage` needs npm 11.15.0 or later.
 
 ## Python
 
-One port, `ltr8-iregex-python`.
+Two ports, `ltr8-iregex-python` and `ltr8-number-python`. The second, the last of
+[`number-pilot.md`](number-pilot.md), is the one that the next takes from.
 
 | | |
 |---|---|
@@ -255,13 +256,61 @@ One port, `ltr8-iregex-python`.
 | Lint and format | `ruff check`, `ruff format --check`, 100 columns, target `py311` |
 | Types | `mypy --strict` over `src` and `tests` |
 | Tests | `pytest`, with `src` on the path, strict markers and config |
-| Smoke | `scripts/smoke.sh`: installs the built wheel into a fresh environment with no index, checks it installed nothing else, imports it from outside the checkout, and checks `py.typed`, the licence files and the licence expression |
-| Version on `main` | A development version, `1.0.1.dev0`, in `pyproject.toml` |
+| Smoke | `scripts/smoke.sh`: installs the built wheel into a fresh environment with no index, checks it installed nothing else, imports it from outside the checkout, and checks `py.typed`, the licence files and the licence expression, and that the wheel holds no file outside `ltr8/<project>/` |
+| Version on `main` | A development version, `1.0.1.dev0`, in `pyproject.toml`. Until the owner agrees a first one it is `0.0.0.dev0`, with the classifier `Private :: Do Not Upload`, for which PyPI refuses the package |
 
 **CI** (`ci.yml`): on a push to `main` and on every pull request, `contents: read`, on
-`ubuntu-latest`, a matrix of Python `3.11` and `3.15` with `fail-fast: false`. Steps, in the order
+`ubuntu-26.04`, a matrix of Python `3.11` and `3.15` with `fail-fast: false`. Steps, in the order
 `CLAUDE.md`'s Build lists them: upgrade pip and install the `dev` group, `ruff check`,
-`ruff format --check`, `mypy`, `pytest`, `python -m build`, `twine check --strict dist/*`, smoke.
+`ruff format --check`, `mypy`, `scripts/fetch-suite.sh`, `pytest`, `python tests/pure_decimal.py`
+where the library uses `decimal`, `python -m build`, `twine check --strict dist/*`, smoke.
+
+**What to copy** from `ltr8-number-python`:
+
+| File | What it needs |
+|---|---|
+| `tests/suite_reader.py`, `tests/test_suite_reader.py` | Nothing. They read a hub's cases by the contract and know nothing of numbers. The port writes its own `test_conformance_suite.py`, which asks the library each case |
+| `tests/test_readme.py` | Its least count of examples, and the length limits that the README states. It runs the examples and holds each to the answer in its comment |
+| `tests/pure_decimal.py` | Nothing. Below |
+| `src/ltr8/number/_utf8_length.py` | Nothing. It holds a text to a length in UTF-8, and encodes none longer than the limit |
+| `tests/test_surface.py` | The names. `test_every_type_hint_resolves` goes through any surface, and ends with a few types of this one |
+| `pyproject.toml`, the workflows, `scripts/fetch-suite.sh`, `scripts/smoke.sh` | The project's name, and in the smoke test its few reads |
+
+**What a writer has to do**, where Python lets a fault pass in silence:
+
+- **Run the tests a second time with the `decimal` written in Python**, where the library uses
+  `decimal`. A Python can lack the one in C: the runner's 3.15.2 does, and no Python on the
+  writer's machine did. `tests/pure_decimal.py` runs every test so.
+- **Read and write a long integer in parts of 640 digits.** A process can lower the limit on
+  `int(text)` and `str(int)` to that, by `sys.set_int_max_str_digits`. `Decimal` is no way round
+  it, since the one in Python calls both.
+- **Run the whole suite again under a `decimal` context of one digit that traps every signal, with
+  that limit at its least.** The constructor of a `Decimal` takes no context, and arithmetic does.
+- **Write a digit as `[0-9]`.** `\d`, `str.isdigit`, `int`, `float` and `Decimal` take the digits of
+  every script. Test one after the first character, as `1\u0661`: no case of ltr8-number's suite
+  fails a port that writes `\d`.
+- **Make a repeated group possessive**, `(?:_[0-9]++)*+`. `re` otherwise keeps a way back for each
+  turn: one number of 8 million characters held about 500 MB. A possessive run gives nothing back,
+  so what follows it must not begin with what it takes.
+- **Read a part of a larger text by `pos` and `endpos`**, as `re.Pattern.match` does, and never by a
+  slice, which copies the rest of the document at each read.
+- **Write the hints of a public class as types**, with no `from __future__ import annotations` in
+  its module. `__init__.py` sets `__module__` to the package, so that a class is shown and pickled
+  by the name a caller imports. What reads its hints then looks for their names in the package, and
+  pydantic failed on a class whose hints were names. A test resolves every hint of the surface.
+- **Hold the wheel to `ltr8/<project>/`.** An `ltr8/__init__.py` in one library hides every other.
+
+**The surface**, where a choice is Python's and not the library's:
+
+- The text is positional only, `parse(text, /, pos=0, endpos=sys.maxsize)`, and so is the one
+  argument of any other function. Its name is then no promise. Every option is by keyword.
+- A constraint is its option's name in upper case, `MAX_LENGTH`, as the reasons are written. Their
+  types, `Reason` and `Constraint`, are public, so that a caller can annotate what they keep.
+- An exception passes every argument of its constructor to `super().__init__`, or it does not
+  pickle. No attribute of it holds the text.
+- Two equal values answer alike. What a later answer depends on, such as the limit a form was read
+  under, is a public field, in the equality and in the `repr`.
+- A class that the library alone makes raises a `TypeError` that says so, for any arguments.
 
 **Release** (`release.yml`): on a pushed tag `v*`, in two jobs.
 

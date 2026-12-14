@@ -148,12 +148,14 @@ means the same behaviour in every language.
 
 - Every option is by keyword. A bound is an `int` or a `Decimal`. A `float` is refused, since
   `0.3` is not three tenths, and so is a `bool`.
-- A number of many digits is read through `Decimal`, as a process may lower Python's own limit on
-  `int(text)` to 640 digits.
+- A number of many digits is read in parts of 640, as a process may lower Python's own limit on
+  `int(text)` to that. `Decimal` is no way round it: where Python is built without the one in C, the
+  one in Python has the same limit.
 - `multiple_of` is judged in integers, since `Decimal` rounds to 28 digits when it divides.
 - An exact complex number is our own, since Python's `complex` is of floats.
-- On a 32-bit Python, an exponent of a `Decimal` stops at 425,000,000. The port states that it
-  needs 64 bits, or the hub states the difference.
+- A 32-bit Python needs no statement. An exponent of a `Decimal` stops at 425,000,000 there, and the
+  hub's limits stop far below it: a value at 1,024 digits written out, and a bound at an exponent of
+  8,192. The port has not been run on one.
 
 ## How it reads
 
