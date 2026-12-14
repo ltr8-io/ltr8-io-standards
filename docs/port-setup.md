@@ -185,6 +185,15 @@ checks each before the pull request, in any language.
 - **No test reads a clock.** A rule that a read looks no further than a place is held by giving the
   inner function no more of the text, or by a count of what was looked at. A bound of half a second
   passed a scan of ten million characters.
+- **A count in one unit never sizes a walk in another.** ltr8-bytes's Java counted a length in
+  characters and walked the octets by it, and base16 of the one octet 80 read past the end. Where a
+  read takes octets, ask every entry point of octets that are no UTF-8, with the fault as the last
+  octet, alone in its array and as a range of a larger one.
+- **What is timed is the call alone**, over many turns, and its answer is formatted after the clock
+  stops. ltr8-bytes's Rust gave 250 ns for a refusal that takes 4.
+- **Breaks are planted in a commit or in a copy.** A script that restores files from git wipes work
+  that is not committed, and a break left behind goes into the next commit. Look at the difference
+  of the source before each commit, and give each run of a break a limit of time.
 - **A rule of several messages, options or types is broken once for each.** An option given twice is
   tested with two lists that are valid and differ.
 - **The messages of an option's refusal are compared whole too**, and a list that a caller gives is
@@ -465,6 +474,10 @@ cargo build --locked --target thumbv7m-none-eabi
   list is taken as `&[T]`. A test holds such a `static`.
 - `#[non_exhaustive]` on an enum and on its variants are two promises. A `compile_fail` doctest
   holds the second.
+- A constant that lists the members of an enum is a `&[Self]` and no array, whose length is in its
+  type. An array undoes the enum's `#[non_exhaustive]`.
+- Every setter is asked in a `static`, and every public type of the traits that it promises, since a
+  derive that is lost breaks callers and fails no test.
 - A port declares that it lacks `lone_surrogates`.
 
 **CI** (`ci.yml`): on a push to `main` and on every pull request, `contents: read`, on
