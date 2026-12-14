@@ -52,10 +52,11 @@ A port whose strings are not UTF-8 counts only where it has to, and encodes noth
   quarter, does not.
 
 Every port whose strings are not UTF-8 has the same two checks, in a file of their own and not
-public: `isLongerThan(text, from, to, maxBytes)` and `isShorterThan(text, from, to, minBytes)`, named
-in the language's casing. Each answers yes or no, and counts no further than its own limit. Neither
-is made from the other, and nothing answers the length itself. A format whose every text is ASCII may
-compare the units first, and ask the two only of a text it is about to refuse.
+public: `isLongerThan(text, from, to, maxBytes)` and `isShorterThan(text, from, to, minBytes)`,
+named in the language's casing. Each answers yes or no, and stops as soon as the characters left can
+change nothing. Neither is made from the other, and nothing answers the length itself. A format
+whose every text is ASCII may compare the units first, and ask the two only of a text it is about to
+refuse.
 
 A host name and any other mailbox are bounded by their standards, and a date, a time, an address, a
 network, an EUI and a UUID by their own form. None has an option. Two more have none:
