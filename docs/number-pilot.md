@@ -1,8 +1,10 @@
 # ltr8-number in three more languages: the pilot's design
 
-**A design for the owner's approval.** Nothing is built and no repository is created until then.
+**Done.** All three ports are written, reviewed and merged, and nothing is released. What follows is
+the design as the owner approved it. The other libraries are in
+[`new-languages.md`](new-languages.md).
 
-ltr8-number is in Java and TypeScript. This adds Rust, Go and Python, one port each, to learn what
+ltr8-number was in Java and TypeScript. This added Rust, Go and Python, one port each, to learn what
 a port in each language takes before the other libraries follow. `number` suits it: 4,173 stated
 cases, text that is all ASCII, and the hardest question a language brings, which is how it holds a
 value. C# comes later, by the owner's word, and nothing here waits for it.
