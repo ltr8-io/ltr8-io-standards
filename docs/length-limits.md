@@ -13,17 +13,21 @@ more, a base64 text of 1 GB say, knows it and asks for it.
 
 The sizes may still move by what the TSON implementations and the hubs find.
 
+A text's length is its length as the port is given it: `String.length()`, `.length`, the octets of
+an input of octets. Nothing is counted or converted. The shared contract keeps a case from turning
+on the unit.
+
 | What is parsed | Default | Counted in |
 |---|---|---|
-| URI, IRI, URI template, a JSON Pointer as a URI fragment | 8,192 | characters of the text |
-| Media type, JSON Pointer | 4,096 | characters of the text |
-| Number, rational, complex, hexadecimal float | 128 | characters of the text; for an integer also the digits of its value, those an exponent adds among them |
-| Duration, period | 64 | characters of the text |
+| URI, IRI, URI template, a JSON Pointer as a URI fragment | 8,192 | the text's length |
+| Media type, JSON Pointer | 4,096 | the text's length |
+| Number, rational, complex, hexadecimal float | 128 | the text's length; for an integer also the digits of its value, those an exponent adds among them |
+| Duration, period | 64 | the text's length |
 | base64, base64url, base32, base16 | 16 MiB, 16,777,216 | octets decoded, judged from the text's length before it is read |
 | Host name | 253, and 63 a label | octets as A-labels, by the standard; judged before the costlier checks |
-| Host and port | 260 | characters of the text |
+| Host and port | 260 | the text's length |
 | Mailbox | 64 before the `@`, and the host name's after it | octets, by the standard |
-| Mailbox whose domain is any `dot-atom` | 1,024 | characters of the text |
+| Mailbox whose domain is any `dot-atom` | 1,024 | the text's length |
 
 A date, a time, a date-time, an IP address, a network, an EUI and a UUID are bounded by their own
 form, at 49 characters or fewer, and need no limit of this kind.
@@ -74,19 +78,18 @@ refusal made a string of a number of 5,000 digits, and said nothing.
 5. **Every read has a limit, and every limit has an override**, with a way to say that there is
    none. A library that reads through functions without options, or through a grammar, gains the
    option there: a caller who needs another limit is not left without a way. A scan of a number is
-   the exception (8).
-6. **An option on the value raises the limit where it needs more.** A `minLength` past the default
-   makes no parser that admits nothing, and no option that was admitted is refused for the default.
-   A number's bounds are not lengths and raise nothing: a `min` of 5,000 digits builds a parser, and
-   the limit on the text stays.
-7. **A character is a code point.** A host that counts in another unit counts only where the length
-   in its unit lies between the limit and what the limit could take.
-8. **A read of a range is held to the length of the range.** A scan that finds where a number ends
+   the exception (7).
+6. **A `minLength` or a `length` raises the default where it needs more.** Where `maxLength` is not
+   set, and one of the two is past the default, the limit is that figure, so neither is refused for
+   a default. A number's bounds are not lengths and raise nothing: a `min` of 5,000 digits builds a
+   parser, and the limit on the text stays.
+7. **A read of a range is held to the length of the range.** A scan that finds where a number ends
    in a larger text has no limit: it builds nothing, and its time is linear.
 
-What the option is called is each hub's to rule, one name for all of them. `maxTextLength` is
-proposed, since ltr8-bytes has a `maxLength` of the value already, and is ltr8-number's. A case
-states a limit, and that there is none, as [`case-format.md`](case-format.md) says.
+The option is `maxLength`, and the two beside it `minLength` and `length`: the names are TSON's own,
+its `text_type`'s. ltr8-number has the three, judged on the text. ltr8-bytes has them of the value,
+and there the limit is the default of its `maxLength`. A case states a limit, and that there is
+none, as [`case-format.md`](case-format.md) says.
 
 A processor with a policy of its own, as TSON has, sets these limits from it.
 
