@@ -36,14 +36,16 @@ review found is in [`port-setup.md`](port-setup.md). The three languages do not 
 | Library | Python | Go | Rust |
 |---|---|---|---|
 | ltr8-uuid | `uuid.UUID` | the standard library's `uuid.UUID`, so it starts at Go 1.27 | the `uuid` crate's `Uuid` |
+| ltr8-jsonpointer | our own | the standard library's `jsontext.Pointer`, so it starts at Go 1.27 | our own |
 | ltr8-datetime: a date | our own | our own | our own |
 | ltr8-datetime: a time with its offset | our own | our own | our own |
 | ltr8-datetime: a date-time with its offset | our own | `time.Time` | our own |
 | ltr8-datetime: a duration | our own | `time.Duration` | our own |
 | ltr8-datetime: a period | our own | our own | our own |
 
-ltr8-bytes, ltr8-http and ltr8-jsonpointer take each language's bytes and text, and small types of
-our own. The types of ltr8-internet are not settled, but that each language has one for an IP
+ltr8-bytes and ltr8-http take each language's bytes and text, and small types of our own. A Go
+package whose project is named as a package of the standard library that its callers also import
+takes another name: `uuids`, `octets` and `httpfield`. The types of ltr8-internet are not settled, but that each language has one for an IP
 address.
 
 ### ltr8-datetime
