@@ -270,7 +270,7 @@ where the library uses `decimal`, `python -m build`, `twine check --strict dist/
 | File | What it needs |
 |---|---|
 | `tests/suite_reader.py`, `tests/test_suite_reader.py` | Nothing. They read a hub's cases by the contract and know nothing of numbers. The port writes its own `test_conformance_suite.py`, which asks the library each case |
-| `tests/test_readme.py` | Nothing. It runs the README's examples and holds each to the answer in its comment |
+| `tests/test_readme.py` | Its least count of examples, and the length limits that the README states. It runs the examples and holds each to the answer in its comment |
 | `tests/pure_decimal.py` | Nothing. Below |
 | `src/ltr8/number/_utf8_length.py` | Nothing. It holds a text to a length in UTF-8, and encodes none longer than the limit |
 | `tests/test_surface.py` | The names. `test_every_type_hint_resolves` goes through any surface, and ends with a few types of this one |
