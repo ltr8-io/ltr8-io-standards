@@ -243,6 +243,25 @@ checks each before the pull request, in any language.
 - **Only a message is safe to log**, and never the refusal. One that carries the value it refused
   carries the text, in what a debugger or a log of the whole object prints too.
 - **Lines of `CLAUDE.md`, `NOTICE` and the workflow** are within 100 columns too.
+- **The README's cost is of the dearest text, and that text is looked for.** Three ports gave a
+  figure as the worst that was not, one by ten times. Many members with names of one character, in
+  descending order, is one such text. Escapes repeated, in place of one run of plain characters, is
+  another, and so is a text of the one character that the port itself has to escape.
+- **Allocations are counted on refused texts too**, one of each reason and each constraint, and the
+  bytes are asserted with the count.
+- **A refusal keeps nothing of the text by any way round**, the exception or the error that caused
+  it among them.
+- **What a document says was read was read.** A port does not say that it was written from a
+  standard that its writer did not open. An answer that the contract gives and the standard does not
+  is said to be the library's, as ltr8-datetime's refusal of a leap second is, and a form is
+  credited to the standard that has it.
+- **The oldest version that the package admits is run**, and not the newest patch of its line alone.
+  ltr8-jsonpointer's Python failed 30 of its tests on 3.11.4 and none on 3.11.18. Where the runner
+  has no such version it is run by hand, and `CLAUDE.md` says so.
+- **A defence against a text made to be slow is the host's, where it has one**, and the README says
+  no more of it than its documentation does. Go's is `hash/maphash`.
+- **A test that holds "at most" lets a smaller figure go stale.** A size that the README states is
+  asserted equal.
 
 ## Java
 
@@ -370,9 +389,17 @@ where the library uses `decimal`, `python -m build`, `twine check --strict dist/
 - **Write a digit as `[0-9]`.** `\d`, `str.isdigit`, `int`, `float` and `Decimal` take the digits of
   every script. Test one after the first character, as `1\u0661`: no case of ltr8-number's suite
   fails a port that writes `\d`.
-- **Make a repeated group possessive**, `(?:_[0-9]++)*+`. `re` otherwise keeps a way back for each
-  turn: one number of 8 million characters held about 500 MB. A possessive run gives nothing back,
-  so what follows it must not begin with what it takes.
+- **Make a repeated group possessive**, as the next item writes it. `re` otherwise keeps a way back
+  for each turn: one number of 8 million characters held about 500 MB. A possessive run gives
+  nothing back, so what follows it must not begin with what it takes.
+- **Let no possessive group fail part-way.** CPython 3.11.0 to 3.11.4 has a fault in `re`: where the
+  body of such a group fails after it has taken a character, the group does not go back. So
+  `(?:_[0-9]++)*+` takes the `_` of `1_`, and `(?:[a-z]++|%[0-9A-F]{2})*+` the `%` of `%/`. Write
+  the two digits out in place of `{2}`, or open the group with a look-ahead for all that could fail,
+  `(?:(?=_[0-9])_[0-9]++)*+`. A test holds each pattern to a plain one over every short text, and is
+  run on 3.11.4 by hand: `actions/setup-python` offers the runner nothing older than 3.11.15.
+- **Raise outside the `except` block** where the first exception holds the text, as a
+  `UnicodeDecodeError` does. `from None` hides it and leaves it in `__context__`.
 - **Read a part of a larger text by `pos` and `endpos`**, as `re.Pattern.match` does, and never by a
   slice, which copies the rest of the document at each read.
 - **Read a subclass of `str` by `str`'s own methods**, taken once as a plain `str`, or by
@@ -396,6 +423,10 @@ where the library uses `decimal`, `python -m build`, `twine check --strict dist/
   types, `Reason` and `Constraint`, are public, so that a caller can annotate what they keep.
 - An exception passes every argument of its constructor to `super().__init__`, or it does not
   pickle. No attribute of it holds the text.
+- An `index` is an `int` for every refusal of a text. Where there is no text, as for a token to
+  write, the error is a plain `ValueError`. An `int | None` makes every typed caller test for a
+  `None` that no read gives.
+- An option is made a plain `int` before it is compared, since a subclass may compare as it likes.
 - Two equal values answer alike. What a later answer depends on, such as the limit a form was read
   under, is a public field, in the equality and in the `repr`.
 - A class that the library alone makes raises a `TypeError` that says so, for any arguments.
@@ -525,6 +556,14 @@ cargo build --locked --target thumbv7m-none-eabi
 - Every setter is asked in a `static`, and every public type of the traits that it promises, since a
   derive that is lost breaks callers and fails no test.
 - A port declares that it lacks `lone_surrogates`.
+- Where a parser borrows its lists, the README shows how one is kept in a `static`, and how one made
+  when the program runs is kept.
+- An iterator that the library gives is `FusedIterator` where it is one, and a test asserts it.
+- The test that there is no dependency refuses any table whose header holds `dependencies`, but for
+  `[dev-dependencies]`, and compares the block of `Cargo.lock` whole. One that looks under
+  `[dependencies]` alone passes `[dependencies.serde]`.
+- An unsigned type of a field is said in the documentation where a caller would take one from it, as
+  a year of 0.
 
 **CI** (`ci.yml`): on a push to `main` and on every pull request, `contents: read`, on
 `ubuntu-26.04`, a matrix of Rust `1.85` and `stable` with `fail-fast: false`, the jobs named
@@ -628,6 +667,14 @@ GOARCH=386 go test ./...
 - `go test` without `-v` does not show a skip. A test that nothing else stands in for fails where it
   cannot run.
 - A value made of a part of a text keeps the whole document in memory. `strings.Clone` frees it.
+- `json.Unmarshal` gives a field U+FFFD for a lone surrogate or a byte that is no UTF-8, which may
+  be a valid text with another meaning. `Rows.Scan` puts any text into a type that is a string. The
+  README says that the text itself is given to `Parse`.
+- A large array in a function is in the frame of every caller that the compiler inlines it into.
+  ltr8-http's Go was one unit of cost from a frame of 18 KB for every read. Such a function is
+  `//go:noinline`, with the reason.
+- An `int64` that is an index is compared with the length before it is converted to an `int`, which
+  may have 32 bits.
 
 **The surface**, where a choice is Go's and not the library's:
 
@@ -654,6 +701,11 @@ GOARCH=386 go test ./...
 - A type whose values may behave alike and differ inside has a first field `_ [0]func()`, so that
   `==` does not compile. To add it after a release breaks a caller.
 - A `*big.Int` is never shared with a caller, since either can change it.
+- **A struct with no exported field has `MarshalText` and `UnmarshalText`**, or `encoding/json`
+  writes it as `{}` with no error, and to add them after a release changes what callers write. The
+  first refuses a zero value that is no value, and the second reads to the greatest length, so that
+  what is written is read again.
+- A position that is none is -1, and the documentation says when.
 - A port declares what its hub's `docs/differences.md` says of a length of 0.
 - A nil pointer to a type of the library panics where it is used, as the standard library's do. One
   that answers hides an error that its caller ignored.
