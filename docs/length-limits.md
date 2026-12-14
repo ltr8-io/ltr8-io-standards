@@ -32,8 +32,8 @@ that stops and flags it.
 | Duration, period | 64 | 512 |
 | base64, base64url, base32, base16, in octets decoded | 16 MiB | 128 MiB |
 | Mailbox whose domain is any `dot-atom` | 1,024 | 8,192 |
-| I-Regexp pattern: released, so with a next major version | 1,024 | 8,192 |
-| Unicode identifier: released, so with a next major version | 256 | 2,048 |
+| I-Regexp pattern | 1,024 | 8,192 |
+| Unicode identifier, in the parser of one | 256 | 2,048 |
 
 A length is the text's as the port is given it: `length()` in the Java, `.length` in the TypeScript,
 octets where the input is octets or the language's strings are bytes. Nothing is counted or
