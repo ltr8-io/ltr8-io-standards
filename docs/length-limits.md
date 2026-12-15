@@ -113,9 +113,12 @@ A test of the port holds the figures the README states.
    error: the text is not malformed, the library declines it. Where a read answers empty for a
    refused text, an entry point tells the two apart, and the README names it. A standard's own
    limits stay faults of the text, as a label past 63 octets is.
-4. **Lengths are judged first**, before any character is read, `minLength` first. The one exception
-   is the digits an exponent adds to an integer or an exact decimal, which are judged before the
-   value is built. ltr8-bytes counts the octets its text would decode to from the text's size, and
+4. **Lengths are judged first**, before the text is parsed, `minLength` first. A length counts
+   code points, so a port whose text is octets or UTF-16 units judges it from the text's size where
+   the size settles it, and counts the code points where it does not: a text of more than four
+   times the `maxLength` in octets, or twice it in UTF-16 units, is refused unread, and one between
+   is counted. The one exception is the digits an exponent adds to an integer or an exact decimal,
+   which are judged before the value is built. ltr8-bytes counts the octets its text would decode to from the text's size, and
    so judges them first too.
 5. **Every read has a limit**, a port's leading zeros apart. A library that reads through functions
    without options, or through a grammar, gains the option there. A read of a range is held to the
