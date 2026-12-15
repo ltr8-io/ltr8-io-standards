@@ -500,13 +500,29 @@ On 2026-12-15 the owner settled the questions above:
 4. The hub has the three capabilities: the steps over UTF-16 indexes, the first lone surrogate of
    a text that cannot hold one, and an option below zero.
 5. A surface row may name the host's own expression.
-6. A refusal quotes the text by this library's quotation. The lesson that a refusal holds nothing
-   of the text is restated in that pass.
+6. A refusal quotes the text by this library's quotation, unless the text is commonly secret. The
+   lesson that a refusal holds nothing of the text is restated in that pass. Later the same day the
+   owner set what each library quotes, which its hub's contract states:
+   - ltr8-bytes quotes nothing. Its refusal holds nothing of the text and is safe to log, as its
+     Go, Rust and Python ports already promise.
+   - ltr8-internet masks a URI's userinfo after its first `:`, up to the `@`, as `***` before it
+     quotes (RFC 3986 section 3.2.1). The mask is lexical, so it holds for a text refused before
+     its userinfo is read.
+   - ltr8-iregex quotes a window of at most 40 code points of the pattern about the position, with
+     this library's escapes and `...` at an end that is cut. It quotes the pattern alone, and never
+     a text matched.
+   - ltr8-datetime, ltr8-http, ltr8-jsonpointer, ltr8-number, ltr8-uuid and
+     ltr8-unicode-identifier quote by this library's quotation.
 7. Python answers two surrogates as its own two code points, and the hub's `docs/differences.md`
    says so.
 8. No library is released, and no version set, until the owner says so.
 9. The Rust names in octets, such as ltr8-number-rust's `Limit::Bytes`, are raised with the owner
    before 1.0.0.
+
+The two released libraries, ltr8-iregex and ltr8-unicode-identifier, move onto this one now, in
+the next minor version of each, by the owner's ruling of 2026-12-15 (ltr8-io/ltr8-iregex#31 and
+ltr8-io/ltr8-unicode-identifier#55). A length limit that is a library's own counts code points, its
+figures unchanged, so no text accepted today is refused by a maximum length.
 
 The Rust is written first, from 2026-12-15.
 
