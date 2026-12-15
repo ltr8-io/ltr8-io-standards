@@ -513,6 +513,17 @@ On 2026-12-15 the owner settled the questions above:
 9. The Rust names in octets, such as ltr8-number-rust's `Limit::Bytes`, are raised with the owner
    before 1.0.0.
 
+After a review of the five ports for consistency and readiness, the owner decided these later on
+2026-12-15:
+
+10. A Go `string` that is not UTF-8 is answered as the hub's contract says: `utf8-octets` is its
+    length in octets, `len(s)`, and each maximal subpart counts one code point and one UTF-16 unit,
+    as the text a decoder writing one U+FFFD for each makes. A later version may revisit it.
+11. A refusal's message states the reason, the index and the length, in every port. The Python's
+    and the Rust's carried the length as a field and are mended to state it.
+12. Every port's README links back to TSON in its Origin section.
+13. Each port goes to 1.0.0, one library at a time, when the owner says so.
+
 The two released libraries, ltr8-iregex and ltr8-unicode-identifier, move onto this one now, in
 the next minor version of each, by the owner's ruling of 2026-12-15 (ltr8-io/ltr8-iregex#31 and
 ltr8-io/ltr8-unicode-identifier#55). A length limit that is a library's own counts code points, its
