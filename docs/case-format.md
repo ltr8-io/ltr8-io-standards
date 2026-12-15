@@ -61,7 +61,7 @@ each other is the owner's to confirm. The alternative to each is named.
 | The version that holds a default and a constraint on the text | 2: a reader of version 2 that knows neither of them reports a fault of each case refused for one, and misreads none | 3, for which the reader of every port of the seven refuses the whole suite until it is changed |
 | A constraint's name | The option's name, which a port's refusal gives in its own casing | A name of the refusal's own, which each port chooses and a reader maps |
 | An empty list | The set it holds: a list that admits admits nothing, and builds no parser; one that excludes excludes nothing | The option unset, which makes an empty list and no list one answer |
-| A refusal whose index is into a text that the read made of the input, as by normalizing it | An optional `value` beside the reason and the index, for a format whose README declares it, present exactly where the text made is not the input. The version stays 2: a reader that does not know the key reports a fault, and misreads nothing | The index alone, with the reader left to normalize and so to judge the port by its own host; or an index into the input, where often there is no such place |
+| A refusal whose index is into a text that the read made of the input, as by normalizing it | Superseded on 2026-12-15 by the owner's rule that a refusal holds nothing of the input: the index is into the caller's own text. The optional `value` stays, for a format whose README declares one, and holds nothing made of the input. The version stays 2: a reader that does not know the key reports a fault, and misreads nothing | The index alone, with the reader left to normalize and so to judge the port by its own host; or an index into the input, where often there is no such place |
 | A lone surrogate within a value | Any string anywhere in a case is an array of code points exactly when it holds one | Only an `input` or a `written` may hold one, so a value holding one cannot be stated |
 | A choice the library makes within a family of the standard's answers | Listed in the hub's README under `## The choices`, with the ids that hold it, which the checker holds to the suite | Every such case moved into a `choice-` family, which splits a family by a clause |
 
@@ -158,10 +158,10 @@ A case is a JSON object with these keys, in this order:
     names no position. With `value`, the port's writer refuses the value, and `index` is absent: a
     value has no position. The reason is the case's name for why the value is refused, and a
     port's writer refusal need not carry it as data (Judging a case).
-  - beside a `reason` and its `index`, possibly `value`, a text value: the text that the read made
-    of the input and judged in its place, as by normalizing it. The index is then into that text. A
-    case holds it only where this README says that a refusal of the format carries a value, and then
-    exactly where the text made is not the input.
+  - beside a `reason` and its `index`, possibly `value`, a text value. A case holds it only where
+    this README says that a refusal of the format carries a value, and the value holds nothing made
+    of the input, since a refusal holds nothing of it (Judging a case). The index is into the
+    caller's own text.
   - `constraint`, a string, the name of the option broken, as `options` names it, which the case
     sets or which has a default; or of a rule this README lists for the format: one its parser
     holds every value to, which no option sets. The port refuses with its constraint refusal,
@@ -210,7 +210,8 @@ first `i` code points. A port whose own index counts another unit, UTF-16 units 
 JavaScript or octets in Go and Rust, converts it before comparing. The conversion is exact: an
 index stands before a character or at the end, never inside one. A port's index that falls
 outside the text, or inside a character, fails the case: the reader never reads it as no index.
-Where a refusal holds a `value`, all of this is of that text in place of the one read.
+A refusal's index is into the text read, the caller's own, whether or not the refusal holds a
+`value`.
 
 A length a format judges a text by, a whole number of quanta or a maximum, counts code points too,
 unless this README says otherwise for the format. Most texts are ASCII, where every unit agrees. A
