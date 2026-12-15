@@ -65,10 +65,11 @@ session. The owner has decided these of it:
 - A negative limit is answered and not refused, a byte order mark is kept, and each ill-formed
   subpart of UTF-8 counts as one code point (Unicode section 3.9).
 
-The move to code points, and to a refusal that holds nothing of the input, is one pass over the
+The move to code points, and to a refusal that holds nothing of the input, was one pass over the
 libraries. It began on 2026-12-15, when the 23 ports of Python, Go and Rust were merged
-(`docs/new-languages.md`). Until a library moves, it keeps its own helpers. `docs/length-limits.md`
-counts in code points.
+(`docs/new-languages.md`), and every port of the nine had moved by 2026-12-16: each counts its
+limits in code points, and depends on ltr8-unicode-units where it would call it. None of it is
+released. `docs/length-limits.md` counts in code points.
 
 ## The notes
 
