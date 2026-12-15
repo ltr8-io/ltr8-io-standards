@@ -7,9 +7,9 @@ ltr8-jsonpointer, ltr8-number, ltr8-unicode-identifier, ltr8-unicode-units and l
 generalises from one question, a pattern's verdict, to many formats, each read, written or both.
 
 A case states a text or a value, the question asked of it, and the answer: the value read, the
-text written, or the reason and the index of the refusal. A refusal's message, the shape of a
-port's surface, what it allocates and how fast it runs are each port's own, and no case states
-them.
+text written, or the reason and the index of the refusal. A refusal holds nothing of the input
+(Judging a case). A refusal's words, the shape of a port's surface, what it allocates and how fast
+it runs are each port's own, and no case states them.
 
 ## Where it lives
 
@@ -276,9 +276,13 @@ case:
   the case only where the value is written.
 
 What a read's refusal carries, by this contract, is its reason and its index, or its constraint, and
-the value of a format whose refusals carry one. Its message, the text it quotes, any other value it
-refused and its cause are each port's own, and no case states them, but for a rule of them that
-this README states outside this contract, which every port keeps. Raising anything else, a refusal
+the value of a format whose refusals carry one. A refusal holds nothing of the input, in every port,
+and is safe to log. Its message states the reason, the index, counted in the caller's own text, and
+a length or a count. No message, field or cause holds a character or an octet of the input, quoted
+or otherwise: no field returns the text, and no refusal keeps a host's error as its cause. An
+argument the caller gave, a limit, an index or a code point, is outside the rule. A caller that
+shows its text quotes it itself, with ltr8-unicode-units' quotation. The words of a message are each
+port's own, and no case states them. Raising anything else, a refusal
 of another type or reason, or any abnormal end, fails the case. A case passes when all of this
 holds. Where this README allows a port another answer, a rule that names the port's entry in the
 hub's `docs/differences.md` and allows that and nothing wider, a reader holds the port to the rule.
