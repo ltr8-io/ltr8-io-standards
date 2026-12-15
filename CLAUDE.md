@@ -41,7 +41,7 @@ libraries. Both are ways to manage a port's work, and the work decides which.
 | ltr8-internet | Network identifiers: RFC 3986, RFC 3987, RFC 4291, RFC 4632, RFC 9542, IDNA2008, RFC 5322 | `../ltr8-internet` | Java, TypeScript, Python, Go, Rust | each port holds a first implementation, assessed and merged; nothing released |
 | ltr8-number | A number's text: RFC 8259 and wider forms | `../ltr8-number` | Java, TypeScript, Rust, Go, Python | each port holds a first implementation, reviewed and merged; nothing released |
 | ltr8-jsonpointer | JSON Pointer, RFC 6901 | `../ltr8-jsonpointer` | Java, TypeScript, Python, Go, Rust | each port holds a first implementation, assessed and merged; nothing released |
-| ltr8-unicode-units | Text in Unicode's units: code points, UTF-8 bytes, UTF-16 units, and the quotation of refused text | `../ltr8-unicode-units` | Java, TypeScript, Python, Go, Rust | the Java, the TypeScript and the Rust hold a first implementation, merged; the Go and the Python are in review; nothing released |
+| ltr8-unicode-units | Text in Unicode's units: code points, UTF-8 bytes, UTF-16 units, and a quotation for a caller's message | `../ltr8-unicode-units` | Java, TypeScript, Python, Go, Rust | the Java, the TypeScript, the Rust and the Go hold a first implementation, merged; the Python is in review; nothing released |
 
 The Java and the TypeScript of the seven with nothing released were imported from the TSON
 implementations in December 2026. Their Python, Go and Rust were written from each hub:
@@ -53,19 +53,22 @@ hubs.
 
 ltr8-unicode-units was created on 2026-12-15 as ltr8-unicode-text and renamed the same day, on the
 owner's word; GitHub redirects the old names. It counts and judges text in Unicode's units and
-quotes refused text for a message. It holds no Unicode data that changes between versions:
+quotes text for a caller's message. It holds no Unicode data that changes between versions:
 graphemes, normalization and case are ltr8-unicode-identifier's. Its hub is managed by another
 session. The owner has decided these of it:
 
 - The ltr8 libraries count a text's length in code points, through this library.
-- A refusal's quotation of the text is this library's, with one set of escapes, the same in every
-  port at one version; a minor release may change it.
+- A refusal holds nothing of the input, in every ltr8 library: no quotation, no field of the text
+  and no cause from the host, but a reason, an index and a length or count. This library's
+  quotation, one set of escapes the same in every port at one version, is a caller's tool; a minor
+  release may change it.
 - A negative limit is answered and not refused, a byte order mark is kept, and each ill-formed
   subpart of UTF-8 counts as one code point (Unicode section 3.9).
 
-The move to code points, and to its quotation, is one pass over the libraries. It began on
-2026-12-15, when the 23 ports of Python, Go and Rust were merged (`docs/new-languages.md`). Until a
-library moves, it keeps its own helpers. `docs/length-limits.md` counts in code points.
+The move to code points, and to a refusal that holds nothing of the input, is one pass over the
+libraries. It began on 2026-12-15, when the 23 ports of Python, Go and Rust were merged
+(`docs/new-languages.md`). Until a library moves, it keeps its own helpers. `docs/length-limits.md`
+counts in code points.
 
 ## The notes
 
@@ -106,7 +109,8 @@ it is an open issue at that project's hub (`docs/inconsistencies.md`, Raised as 
   ltr8-unicode-identifier may depend on `golang.org/x/text` in Go and on `unicode-normalization` in
   Rust, whose standard libraries have none (`docs/unicode-identifier-ports.md`).
 - **A parser refuses with a typed syntax exception** that carries a stable reason code and an
-  index, as ltr8-uuid's does, and nothing returns null. A check that answers a boolean, with no
+  index, as ltr8-uuid's does, and nothing returns null. The refusal holds nothing of the input, and
+  is safe to log. A check that answers a boolean, with no
   exception, may be needed beside it: ltr8-io/ltr8-uuid#3 is the case for one.
 - **Every type of a variable length has a maximum length by default, which a caller can raise to an
   upper bound of eight times it**, by the 80/18/2 rule: the default covers the usual 80%, the next
