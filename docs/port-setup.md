@@ -377,9 +377,11 @@ Two ports, `ltr8-iregex-python` and `ltr8-number-python`. The second, the last o
 | Version on `main` | A development version, `1.0.1.dev0`, in `pyproject.toml`. Until the owner agrees a first one it is `0.0.0.dev0`, with the classifier `Private :: Do Not Upload`, for which PyPI refuses the package |
 
 **CI** (`ci.yml`): on a push to `main` and on every pull request, `contents: read`, a matrix of two
-jobs with `fail-fast: false`: `Python 3.11`, which is 3.11.0 on `ubuntu-24.04`, and `Python 3.15`,
-the newest of its line on `ubuntu-26.04`. The ports made before 15 December 2026 run the newest 3.11
-until each is moved. Steps, in the order
+jobs with `fail-fast: false`: one of the oldest Python the package admits, and `Python 3.15`, the
+newest of its line on `ubuntu-26.04`. A port that depends on nothing admits 3.11, and its job is
+`Python 3.11`, which is 3.11.0 on `ubuntu-24.04`. A port that depends on ltr8-unicode-identifier
+admits 3.12 as that library does, and its job is `Python 3.12`. The ports made before 15 December
+2026 run the newest 3.11 until each is moved. Steps, in the order
 `CLAUDE.md`'s Build lists them: upgrade pip and install the `dev` group, `ruff check`,
 `ruff format --check`, `mypy`, `scripts/fetch-suite.sh`, `pytest`, `python tests/pure_decimal.py`
 where the library uses `decimal`, `python -m build`, `twine check --strict dist/*`, smoke.
@@ -642,7 +644,7 @@ Files every port has, with the three closing sections of the README.
 
 | | |
 |---|---|
-| Names | The module is `github.com/ltr8-io/ltr8-<project>-go`, and the package `<project>`. The two differ, so the README shows the import with its name |
+| Names | The module is `ltr8.io/<project>`, which the library's page at https://ltr8.io/<project>/ resolves to the repository by a `go-import` tag, and the package `<project>`. Where the package's name is not the path's last element, the README shows the import with its name |
 | Baseline | Go 1.26.0. Go supports its two newest releases |
 | Dependencies | None, for the tests too. `testing`, `encoding/json` and `math/big` serve |
 | Lints | `go vet`, every finding an error. No `unsafe` in the library |
@@ -776,13 +778,18 @@ is off, since a `go.sum` keys it. Every step runs on both.
 
    The checks above are safe: in the module's own directory, Go asks nobody for it. To try the
    library from another program, that program's `go.mod` has the two lines below, and Go reads the
-   directory alone. `GOPRIVATE=github.com/ltr8-io/*` in the environment keeps Go from the proxy and
-   the checksum database for every module of ours, and is a guard against a slip.
+   directory alone. `GOPRIVATE=github.com/ltr8-io/*,ltr8.io/*` in the environment keeps Go from the
+   proxy and the checksum database for every module of ours, and is a guard against a slip. It is in
+   every port's CI and `CLAUDE.md` until the port's first release.
 
    ```
-   require github.com/ltr8-io/ltr8-<project>-go v0.0.0
-   replace github.com/ltr8-io/ltr8-<project>-go => ../ltr8-<project>-go
+   require ltr8.io/<project> v0.0.0
+   replace ltr8.io/<project> => ../ltr8-<project>-go
    ```
+
+   A port that depends on another before either is released requires it at a pseudo-version of
+   its `main`, with no `replace`. Under `GOPRIVATE` Go reads ltr8.io's `go-import` tag and clones
+   the repository, and asks neither the proxy nor the checksum database.
 
 5. **The change before the tag** gives the changelog's section its version and day, and takes from
    the README that nothing is released, with the `go get` line in its place. No file of the build
@@ -792,11 +799,11 @@ is off, since a `go.sum` keys it. Every step runs on both.
    is no `release.yml`. A ruleset on GitHub can keep the tags `v*` to the owner, and from being
    moved or deleted.
 7. **After the tag, the proxy is asked once**, which lists the version and brings it to pkg.go.dev:
-   `GOPROXY=proxy.golang.org go list -m github.com/ltr8-io/ltr8-<project>-go@vX.Y.Z`. pkg.go.dev
+   `GOPROXY=proxy.golang.org go list -m ltr8.io/<project>@vX.Y.Z`. pkg.go.dev
    shows the documentation of a module whose `LICENSE` it knows, and Apache-2.0 is one.
 8. **A bad version is retracted**, and not removed: a `retract` in the `go.mod` of a later version
    tells Go to pass it over. That takes a new version, which is the project's, in every port.
-9. **A major version from 2 is in the import path**, `ltr8-<project>-go/v2`, and in `go.mod`
+9. **A major version from 2 is in the import path**, `ltr8.io/<project>/v2`, and in `go.mod`
    ([`number-pilot.md`](number-pilot.md), decision 6).
 10. **A port that depends on another ltr8 library** is released after it, since a `replace` counts
     in the module that is built and not in one it uses.

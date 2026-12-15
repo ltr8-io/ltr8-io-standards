@@ -20,7 +20,7 @@ Checked on Python 3.11.18, 3.12.16, 3.13.18, 3.14.11 and 3.15.3, Go 1.26.0 and 1
 - **The hosts answer most of it.** Python's codecs and Rust's `core::str::from_utf8` and
   `utf8_chunks` answer every question of UTF-8 in the suite exactly. Go's `utf8.Valid` answers the
   verdict alone, and Go's counts differ from the suite on 206 of 1,297 cases, so the Go port scans.
-- **Each port holds the frozen escape set**, a table of 31 ranges. Go's `unicode` tables match it
+- **Each port holds the frozen escape set**, a table of 30 ranges. Go's `unicode` tables match it
   on 1.26 and 1.27; Python's `unicodedata` on 3.11 and Rust's `escape_debug` do not.
 - **Go and Rust declare `lone_surrogates`**, 2,342 cases. Python declares nothing.
 - **The suite asks three things that a string of UTF-8, or of code points, cannot**: the four steps
@@ -130,7 +130,7 @@ ranges Unicode reserves for them. A port asks its runtime nothing. Each host was
 | Rust 1.85 | 16.0 | `char::escape_debug` | 955,081 | 4: U+115F, U+1160, U+3164, U+FFA0 |
 | Rust 1.100 | 18.0 | `char::escape_debug` | 937,345 | 0 |
 
-`char::is_control` is Cc alone, 65 code points, on both. So each port holds the table of 31 ranges,
+`char::is_control` is Cc alone, 65 code points, on both. So each port holds the table of 30 ranges,
 the hub's `ESCAPED`. A test holds it against the host's tables, as the hub's second means does, so
 that a version of Unicode that assigns an invisible character outside the reserved ranges is seen.
 The README of each port says why `repr`, `strconv.Quote` and `{:?}` are not the quotation: they
@@ -178,7 +178,7 @@ Rows beside the Java and the TypeScript of `docs/surface.md`. The names follow e
 - **Python**: the package `ltr8-unicode-units`, imported as `ltr8.unicode_units`, at Python 3.11,
   since it holds no Unicode data. A text is `str`, octets `bytes | bytearray | memoryview`, the one
   argument positional, `pos` and `endpos` by keyword.
-- **Go**: the module `github.com/ltr8-io/ltr8-unicode-units-go`, the package `units`. A text is a
+- **Go**: the module `ltr8.io/unicode-units`, the package `units`. A text is a
   `string`, with a method for `[]byte` beside each read of any length, as `unicode/utf8` has.
 - **Rust**: the crate `ltr8-unicode-units`, `ltr8_unicode_units`, `#![no_std]` with `alloc` for a
   quotation. A text is `&T where T: AsRef<[u8]> + ?Sized`, so one function reads a `&str` and
@@ -422,7 +422,7 @@ smallest, since its codecs answer almost all of it.
 | Language | How | What to watch |
 |---|---|---|
 | Rust | `ltr8-unicode-units = { git = "…/ltr8-unicode-units-rust", rev = "<sha>" }`, as ltr8-internet-rust takes ltr8-unicode-identifier-rust | crates.io refuses a crate with a `git` dependency, so the units crate is published first. Each `test-lowest.sh` and the "no dependency" tests change |
-| Go | `require github.com/ltr8-io/ltr8-unicode-units-go v0.0.0` with `replace … => ../ltr8-unicode-units-go`, and CI checks the sibling out at a pinned commit | A pseudo-version asks `proxy.golang.org`, which keeps the module for good before its first tag (`port-setup.md`, Go, Release). The surface tests that refuse a `require` change |
+| Go | `require ltr8.io/unicode-units` at a pseudo-version of its `main`, with `GOPRIVATE=github.com/ltr8-io/*,ltr8.io/*` | Without `GOPRIVATE`, a pseudo-version asks `proxy.golang.org`, which keeps the module for good before its first tag (`port-setup.md`, Go, Release). The surface tests that refuse a `require` change |
 | Python | `"ltr8-unicode-units @ git+https://github.com/ltr8-io/ltr8-unicode-units-python@<sha>"`, with hatchling's `allow-direct-references` | PyPI refuses a direct reference, and the `0.0.0.dev0` and `Private :: Do Not Upload` already refuse an upload |
 
 ltr8-internet already depends on ltr8-unicode-identifier this way in Rust. Its Go and Python are not
