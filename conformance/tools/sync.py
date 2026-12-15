@@ -24,6 +24,7 @@ HUBS = (
     "ltr8-jsonpointer",
     "ltr8-number",
     "ltr8-unicode-identifier",
+    "ltr8-unicode-units",
     "ltr8-uuid",
 )
 SHARED = ("ltr8cases.py", "ruff.toml")
