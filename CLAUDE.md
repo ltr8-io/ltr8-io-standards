@@ -32,23 +32,24 @@ libraries. Both are ways to manage a port's work, and the work decides which.
 
 | Project | Standard | Hub directory | Ports | State |
 |---|---|---|---|---|
-| ltr8-iregex | I-Regexp, RFC 9485 | `../ltr8-iregex` | Java, TypeScript, Python | 1.0.0 released by every port |
-| ltr8-unicode-identifier | UAX #31, UAX #15, UTS #39 | `../ltr8-unicode-identifier` | Java, TypeScript | 1.0.0 released by the Java; the TypeScript joins at 1.0.1 |
-| ltr8-uuid | UUIDs, RFC 9562 | `../ltr8-uuid` | Java, TypeScript | both ports hold a first implementation, assessed and merged; nothing released |
-| ltr8-bytes | Base encodings, RFC 4648 | `../ltr8-bytes` | Java, TypeScript | both ports hold a first implementation, assessed and merged; nothing released |
-| ltr8-datetime | Dates, times and durations, RFC 3339 | `../ltr8-datetime` | Java, TypeScript | both ports hold a first implementation, assessed and merged; nothing released |
-| ltr8-http | HTTP field values: the media type, RFC 6838, RFC 9110, RFC 6839 | `../ltr8-http` | Java, TypeScript | both ports hold a first implementation, assessed and merged; nothing released |
-| ltr8-internet | Network identifiers: RFC 3986, RFC 3987, RFC 4291, RFC 4632, RFC 9542, IDNA2008, RFC 5322 | `../ltr8-internet` | Java, TypeScript | both ports hold a first implementation, assessed and merged; nothing released |
+| ltr8-iregex | I-Regexp, RFC 9485 | `../ltr8-iregex` | Java, TypeScript, Python, Go, Rust | 1.0.0 released by the Java, the TypeScript and the Python; the Go and the Rust hold a first implementation, assessed and merged |
+| ltr8-unicode-identifier | UAX #31, UAX #15, UTS #39 | `../ltr8-unicode-identifier` | Java, TypeScript, Python, Go, Rust | 1.0.0 released by the Java; the TypeScript joins at 1.0.1; the Python, the Go and the Rust hold a first implementation, assessed and merged |
+| ltr8-uuid | UUIDs, RFC 9562 | `../ltr8-uuid` | Java, TypeScript, Python, Go, Rust | each port holds a first implementation, assessed and merged; nothing released |
+| ltr8-bytes | Base encodings, RFC 4648 | `../ltr8-bytes` | Java, TypeScript, Python, Go, Rust | each port holds a first implementation, assessed and merged; nothing released |
+| ltr8-datetime | Dates, times and durations, RFC 3339 | `../ltr8-datetime` | Java, TypeScript, Python, Go, Rust | each port holds a first implementation, assessed and merged; nothing released |
+| ltr8-http | HTTP field values: the media type, RFC 6838, RFC 9110, RFC 6839 | `../ltr8-http` | Java, TypeScript, Python, Go, Rust | each port holds a first implementation, assessed and merged; nothing released |
+| ltr8-internet | Network identifiers: RFC 3986, RFC 3987, RFC 4291, RFC 4632, RFC 9542, IDNA2008, RFC 5322 | `../ltr8-internet` | Java, TypeScript, Python, Go, Rust | each port holds a first implementation, assessed and merged; nothing released |
 | ltr8-number | A number's text: RFC 8259 and wider forms | `../ltr8-number` | Java, TypeScript, Rust, Go, Python | each port holds a first implementation, reviewed and merged; nothing released |
-| ltr8-jsonpointer | JSON Pointer, RFC 6901 | `../ltr8-jsonpointer` | Java, TypeScript | both ports hold a first implementation, assessed and merged; nothing released |
-| ltr8-unicode-units | Text in Unicode's units: code points, UTF-8 bytes, UTF-16 units, and the quotation of refused text | `../ltr8-unicode-units` | Java, TypeScript, Python, Go, Rust | the hub holds a suite of stated cases; the ports' repositories are stubs; nothing released |
+| ltr8-jsonpointer | JSON Pointer, RFC 6901 | `../ltr8-jsonpointer` | Java, TypeScript, Python, Go, Rust | each port holds a first implementation, assessed and merged; nothing released |
+| ltr8-unicode-units | Text in Unicode's units: code points, UTF-8 bytes, UTF-16 units, and the quotation of refused text | `../ltr8-unicode-units` | Java, TypeScript, Python, Go, Rust | the Java, the TypeScript and the Rust hold a first implementation, merged; the Go and the Python are in review; nothing released |
 
-The seven with nothing released were imported from the TSON implementations in December 2026, but
-for the Rust, the Go and the Python of ltr8-number, which were written from its hub
-(`docs/number-pilot.md`).
-The hub of the second project is `ltr8-unicode-identifier`, singular. A port's directory is
-`../<hub>-<language>`.
-The website is `../ltr8-io`, which another agent keeps from the hubs.
+The Java and the TypeScript of the seven with nothing released were imported from the TSON
+implementations in December 2026. Their Python, Go and Rust were written from each hub:
+ltr8-number's first (`docs/number-pilot.md`), then by 2026-12-15 the 23 of `docs/new-languages.md`,
+which are the Python, Go and Rust of the six others and of ltr8-unicode-identifier, and the Go and
+Rust of ltr8-iregex. The hub of the second project is `ltr8-unicode-identifier`, singular. A port's
+directory is `../<hub>-<language>`. The website is `../ltr8-io`, which another agent keeps from the
+hubs.
 
 ltr8-unicode-units was created on 2026-12-15 as ltr8-unicode-text and renamed the same day, on the
 owner's word; GitHub redirects the old names. It counts and judges text in Unicode's units and
@@ -62,9 +63,9 @@ session. The owner has decided these of it:
 - A negative limit is answered and not refused, a byte order mark is kept, and each ill-formed
   subpart of UTF-8 counts as one code point (Unicode section 3.9).
 
-The move to code points, and to its quotation, is one pass over the libraries that follows the
-first implementations of the 23 ports of Python, Go and Rust (`docs/new-languages.md`). Until then
-each library keeps its own helpers, and `docs/length-limits.md` counts in bytes.
+The move to code points, and to its quotation, is one pass over the libraries. It began on
+2026-12-15, when the 23 ports of Python, Go and Rust were merged (`docs/new-languages.md`). Until a
+library moves, it keeps its own helpers. `docs/length-limits.md` counts in code points.
 
 ## The notes
 
