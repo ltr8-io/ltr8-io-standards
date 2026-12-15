@@ -106,7 +106,7 @@ has what was found for the first of them.
 | Language | Repository | Package | In code |
 |---|---|---|---|
 | Rust | `ltr8-number-rust` | `ltr8-number` on crates.io | `use ltr8_number::NumberGrammar;` |
-| Go | `ltr8-number-go` | `github.com/ltr8-io/ltr8-number-go` | `import number "github.com/ltr8-io/ltr8-number-go"` |
+| Go | `ltr8-number-go` | `ltr8.io/number`, moved from `github.com/ltr8-io/ltr8-number-go` before any tag | `import "ltr8.io/number"` |
 | Python | `ltr8-number-python` | `ltr8-number` on PyPI | `from ltr8.number import NumberGrammar` |
 
 **Recommended as it stands.** Go's import path is the repository's address, and it is permanent.
