@@ -248,10 +248,16 @@ checks each before the pull request, in any language.
   descending order, is one such text. Escapes repeated, in place of one run of plain characters, is
   another, and so is a text of the one character that the port itself has to escape. The names
   are drawn from every character the grammar admits there: a port that drew them from `[a-z0-9]`
-  gave 29 times the octets, where all 51 of `tchar` folded give 32.7.
-- **Two parsers that admit the same texts are equal**, where a language compares parsers. A list of
-  names is held folded, without repeats and sorted, and an unset option at the value it stands for,
-  so that `["b", "a"]`, `["A", "a", "b"]` and a default given or left out make one parser.
+  gave 29 times the octets, where all 51 of `tchar` folded give 32.7. The search is a script that
+  tries each shape, of names and values of one to three characters, and counts on either side of
+  each growth of the host's containers, and asserts that nothing it tries is dearer: values of two
+  characters past 1,365 parameters, where a dictionary doubles, gave 34 times in Python.
+- **Two parsers made of the same options, once resolved, are equal**, where a language compares
+  parsers, and equal parsers answer every text alike. A list of names is held folded, without
+  repeats and sorted, and an option given at its default as one left out, so that `["b", "a"]`,
+  `["A", "a", "b"]` and a default given or left out make one parser. Two parsers may still admit
+  the same texts and be unequal: a least length of 3 refuses nothing that a media type can be, and
+  makes another parser.
 - **A float of 32 bits read through one of 64 is rounded twice**, and where it overflows moves: by
   2^74 below the halfway point, in one port. A sentence about where a bound falls is checked by
   exact arithmetic on each read.
@@ -554,8 +560,10 @@ cargo build --locked --target thumbv7m-none-eabi
 - A type that is read from a text has `FromStr`.
 - `Display` of a type that is a text goes through `f.pad`, so that a width and a precision act on it
   as on a `String`. To change it after 1.0.0 changes what callers print.
-- A text that is kept is made in one allocation of its size. One collected from an iterator grows by
-  doubling, and keeps up to twice what it needs. A test counts the allocations: `unsafe_code` is
+- A text that is kept holds no more than its size. One whose length is known first is made in one
+  allocation of it. One collected from an iterator grows by doubling, and keeps up to twice what it
+  needs, so it is shrunk with `shrink_to_fit` before it is kept: running the iterator twice, to
+  measure and then to fill, doubled the time of the dearest question. A test counts the allocations: `unsafe_code` is
   then `deny` in the manifest, the test's file allows it, and `src/lib.rs` has
   `#![forbid(unsafe_code)]`, which a test looks for.
 - `AsRef<str>` is left out where a function takes a list of `AsRef<str>`, since a whole value would
