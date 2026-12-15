@@ -246,7 +246,15 @@ checks each before the pull request, in any language.
 - **The README's cost is of the dearest text, and that text is looked for.** Three ports gave a
   figure as the worst that was not, one by ten times. Many members with names of one character, in
   descending order, is one such text. Escapes repeated, in place of one run of plain characters, is
-  another, and so is a text of the one character that the port itself has to escape.
+  another, and so is a text of the one character that the port itself has to escape. The names
+  are drawn from every character the grammar admits there: a port that drew them from `[a-z0-9]`
+  gave 29 times the octets, where all 51 of `tchar` folded give 32.7.
+- **Two parsers that admit the same texts are equal**, where a language compares parsers. A list of
+  names is held folded, without repeats and sorted, and an unset option at the value it stands for,
+  so that `["b", "a"]`, `["A", "a", "b"]` and a default given or left out make one parser.
+- **A float of 32 bits read through one of 64 is rounded twice**, and where it overflows moves: by
+  2^74 below the halfway point, in one port. A sentence about where a bound falls is checked by
+  exact arithmetic on each read.
 - **Allocations are counted on refused texts too**, one of each reason and each constraint, and the
   bytes are asserted with the count.
 - **A refusal keeps nothing of the text by any way round**, the exception or the error that caused
@@ -429,13 +437,19 @@ where the library uses `decimal`, `python -m build`, `twine check --strict dist/
   types, `Reason` and `Constraint`, are public, so that a caller can annotate what they keep.
 - An exception passes every argument of its constructor to `super().__init__`, or it does not
   pickle. No attribute of it holds the text.
-- An `index` is an `int` for every refusal of a text. Where there is no text, as for a token to
-  write, the error is a plain `ValueError`. An `int | None` makes every typed caller test for a
-  `None` that no read gives.
+- An `index` is an `int` for every refusal of a text that has a position, and the type is `int`
+  where every reason has one, so that no typed caller tests for a `None` that no read gives. A
+  reason that names no position, as ltr8-http's `NO_SLASH`, has `None`, and the type is
+  `int | None`: -1 is an index in Python, and `text[-1]` is the last character. Where there is no
+  text, as for a token to write, the error is a plain `ValueError`.
 - An option is made a plain `int` before it is compared, since a subclass may compare as it likes.
 - Two equal values answer alike. What a later answer depends on, such as the limit a form was read
   under, is a public field, in the equality and in the `repr`.
-- A class that the library alone makes raises a `TypeError` that says so, for any arguments.
+- A class that the library alone makes raises a `TypeError` that says so, for any arguments, and
+  so does its `__init_subclass__`: `@final` binds only a type checker, and a subclass could
+  otherwise override what a judgement reads, or make a value with no read.
+- An operator on a caller's `str` runs the caller's method: `"+" in name` calls a subclass's
+  `__contains__`. The plain `str` is taken first, and judged.
 - A parser holds its options as plain values of its own, and not the caller's objects. An `IntEnum`
   or a `str` enum is otherwise in its `repr` and its pickle.
 - A library whose name is a module of the standard library's shows its names imported, `from
@@ -709,8 +723,11 @@ GOARCH=386 go test ./...
 - A `*big.Int` is never shared with a caller, since either can change it.
 - **A struct with no exported field has `MarshalText` and `UnmarshalText`**, or `encoding/json`
   writes it as `{}` with no error, and to add them after a release changes what callers write. The
-  first refuses a zero value that is no value, and the second reads to the greatest length, so that
-  what is written is read again.
+  first refuses a zero value that is no value. The second reads to the default length, as a read
+  with no option does, and is judged before it copies anything; a value written longer is read
+  again by a parser of a larger maximum. `encoding/json/v2` answers otherwise than v1: a JSON null
+  sets the zero value and calls no method, text that is no UTF-8 is refused before the method sees
+  it, and the method's error is wrapped in a `*json.SemanticError`, which `errors.As` finds through.
 - A position that is none is -1, and the documentation says when.
 - A port declares what its hub's `docs/differences.md` says of a length of 0.
 - A nil pointer to a type of the library panics where it is used, as the standard library's do. One
