@@ -36,7 +36,7 @@ each other is the owner's to confirm. The alternative to each is named.
 |---|---|---|
 | The unit an index counts | Code points of the text; octets where the input is octets | UTF-8 octets, native to Go and Rust; UTF-16 units, native to Java and JavaScript; or every index stated in two units |
 | The unit a length counts | Code points, unless the hub's README says otherwise for a format | The port's native unit, which makes a text beyond ASCII answer differently by port |
-| The unit an option's length counts | For an option that bounds a value, the value's own, which the hub's README names for the option (octets for ltr8-bytes' `length`, `min_length` and `max_length`); for an option that bounds the text, the octets of its UTF-8, a lone surrogate counting three | The port's own unit, which refuses a text beyond ASCII in one port and reads it in another; or code points, of which one costs up to four octets |
+| The unit an option's length counts | For an option that bounds a value, the value's own, which the hub's README names for the option (octets for ltr8-bytes' `length`, `min_length` and `max_length`); for an option that bounds the text, its code points, a lone surrogate one and each maximal subpart of ill-formed octets one, by the owner's ruling of 2026-12-15 | The port's own unit, which refuses a text beyond ASCII in one port and reads it in another; or code points, of which one costs up to four octets |
 | The reads a case is asked of | With no `options`, every read the port has for the format, the plain ones and a parser made with no option; with `options`, the parser made with them alone | Every case asked of the plain reads too, which take no options |
 | A refused set of options | A verdict alone, `{"options": true}` | A reason for each way options admit nothing, which ports name in their own idiom |
 | A key held twice | Caught by the hub's checker; a reader is not asked to catch it | Every reader catches it, which a JSON parser that keeps the last key cannot |
@@ -217,9 +217,11 @@ unless this README says otherwise for the format. Most texts are ASCII, where ev
 length an option states of the value counts the value's own unit, which this README names for the
 option.
 
-A length an option states of the text is the number of octets of its UTF-8, in every port. A lone
-surrogate, which has no UTF-8, counts three, and a surrogate pair four. Where the input is `octets`,
-the length is their number.
+A length an option states of the text counts its code points too, in every port. A lone surrogate
+counts one, and so does a surrogate pair. Where the input is `octets`, each well-formed character of
+their UTF-8 counts one, and so does each maximal subpart of an ill-formed sequence (the Unicode
+Standard, section 3.9), the one U+FFFD a decoder puts in its place: `E2 82` is one, and `ED A0 80`,
+the octets of an encoded surrogate, three.
 
 ## Judging a case
 
@@ -275,7 +277,8 @@ case:
 
 What a read's refusal carries, by this contract, is its reason and its index, or its constraint, and
 the value of a format whose refusals carry one. Its message, the text it quotes, any other value it
-refused and its cause are each port's own, and no case states them. Raising anything else, a refusal
+refused and its cause are each port's own, and no case states them, but for a rule of them that
+this README states outside this contract, which every port keeps. Raising anything else, a refusal
 of another type or reason, or any abnormal end, fails the case. A case passes when all of this
 holds. Where this README allows a port another answer, a rule that names the port's entry in the
 hub's `docs/differences.md` and allows that and nothing wider, a reader holds the port to the rule.
