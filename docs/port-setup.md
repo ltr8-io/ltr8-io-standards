@@ -563,9 +563,9 @@ cargo build --locked --target thumbv7m-none-eabi
 - A text that is kept holds no more than its size. One whose length is known first is made in one
   allocation of it. One collected from an iterator grows by doubling, and keeps up to twice what it
   needs, so it is shrunk with `shrink_to_fit` before it is kept: running the iterator twice, to
-  measure and then to fill, doubled the time of the dearest question. A test counts the allocations: `unsafe_code` is
-  then `deny` in the manifest, the test's file allows it, and `src/lib.rs` has
-  `#![forbid(unsafe_code)]`, which a test looks for.
+  measure and then to fill, doubled the time of the dearest question. A test counts the
+  allocations: `unsafe_code` is then `deny` in the manifest, the test's file allows it, and
+  `src/lib.rs` has `#![forbid(unsafe_code)]`, which a test looks for.
 - `AsRef<str>` is left out where a function takes a list of `AsRef<str>`, since a whole value would
   then pass for one member.
 - `UnwindSafe` and `RefUnwindSafe` are decided, and tested. A field of `dyn Trait` takes both away
