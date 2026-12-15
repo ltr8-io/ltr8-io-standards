@@ -394,6 +394,7 @@ Two ports, `ltr8-iregex-python` and `ltr8-number-python`. The second, the last o
 | Layout | `src/ltr8/<project>/`, `ltr8` a namespace package with no `__init__.py`. Every module but `__init__.py` is private, prefixed `_`. `py.typed` marks it typed |
 | Metadata | `requires-python = ">=3.11"`, `license = "Apache-2.0"`, `license-files = ["LICENSE", "NOTICE"]`, `dependencies = []`, classifiers for 3.11 to 3.15 |
 | URLs | `Homepage` and `Repository` the port's; `Issues` the hub's; `Author` the company's site |
+| Authors | `authors = [{ name = "David Ryan", email = "oobles@users.noreply.github.com" }]`, by the owner's word of 2026-12-15, as every registry that takes an author is given it |
 | Dev tools | The `dev` dependency group, each pinned exactly: `pytest`, `ruff`, `mypy`, `build`, `twine` |
 | Lint and format | `ruff check`, `ruff format --check`, 100 columns, target `py311` |
 | Types | `mypy --strict` over `src` and `tests` |
@@ -537,6 +538,7 @@ library's own but its dependency and the cases it counts.
 | Dev dependencies | `serde_json`, which reads the suite |
 | Files packaged | `include` names `src/`, `CHANGELOG.md`, `LICENSE`, `NOTICE` and `README.md`. The tests stay out, since they need the suite |
 | Issues | `Cargo.toml` has no field for them, so the README alone names the hub's |
+| Authors | `authors = ["David Ryan <oobles@users.noreply.github.com>"]`, by the owner's word of 2026-12-15 |
 | Version on `main` | `0.0.0`, with `publish = false`, until the owner agrees one |
 
 **The checks**, which the port's `CLAUDE.md` lists as its Build, in the order of the CI job:
