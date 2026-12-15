@@ -110,6 +110,9 @@ work in the port, and the hub's does not restate it.
 - The conformance suite at project version `X.Y.Z` is the hub at the tag `vX.Y.Z`.
 - A prerelease is a port's own and claims no alignment. Its spelling is its ecosystem's:
   `1.0.1-SNAPSHOT` in Maven, `1.0.1-rc.0` on npm, `1.0.1rc1` and `1.0.1.dev0` on PyPI.
+- A minor version may add a member to a closed set: an encoding, a reason or a constraint, by the
+  owner's ruling of 2026-12-15. Every port says so where it lists the set, so that a caller who
+  matches every member keeps a default arm. Rust marks such an enum `#[non_exhaustive]`.
 - A new port joins at the current project version, once it passes the suite.
 - The hub's `README.md` table is the record of what each port has released.
 
