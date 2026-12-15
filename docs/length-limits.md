@@ -35,28 +35,30 @@ that stops and flags it.
 | I-Regexp pattern | 1,024 | 8,192 |
 | Unicode identifier, in the parser of one | 256 | 2,048 |
 
-A length is the number of octets of the text's UTF-8, in every language, so every port refuses the
-same texts. The limit protects memory and time, and octets measure them alike in every language. A
-lone surrogate, which has no UTF-8, counts three. Where the input is octets, the length is their
-number. ltr8-bytes counts the octets decoded.
+A length is the number of the text's code points, in every language, by the owner's ruling of
+2026-12-15, so every port refuses the same texts. A lone surrogate counts one, and so does a
+surrogate pair. Where the input is octets, each well-formed character counts one, and so does each
+maximal subpart of an ill-formed sequence (the Unicode Standard, section 3.9). ltr8-bytes counts the
+octets decoded. The standards' own limits stay in octets, as their RFCs give them: a label's 63, a
+name's 253 and a local part's 64.
 
-A port whose strings are not UTF-8 counts only where it has to, and encodes nothing:
+A port counts only where it has to, and encodes nothing:
 
-- A text of `n` UTF-16 units, as in Java and JavaScript, is of `n` to `3n` octets. So one of more
-  units than the maximum is refused, and one of at most a third of it passes, each by one
-  comparison.
-- A text of `n` code points, as in Python, is of `n` to `4n` octets, and a quarter stands for the
-  third.
+- A text of `n` UTF-16 units, as in Java and JavaScript, is of `n/2` to `n` code points. So one of
+  at most the maximum passes, and one of more than twice it is refused, each by one comparison.
+- A text of `n` octets, as in Go and Rust, is of `n/4` to `n` code points, and four times stands for
+  twice.
 - Only a text between is counted, and no further than the maximum.
-- A text of as many units as the `minLength` meets it, and one of fewer than a third of it, or a
-  quarter, does not.
+- A text of fewer units than the `minLength` does not meet it, and one of at least twice it, or four
+  times in octets, does.
 
-Every port whose strings are not UTF-8 has the same two checks, in a file of their own and not
-public: `isLongerThan(text, from, to, maxBytes)` and `isShorterThan(text, from, to, minBytes)`,
-named in the language's casing. Each answers yes or no, and stops as soon as the characters left can
-change nothing. Neither is made from the other, and nothing answers the length itself. A format
-whose every text is ASCII may compare the units first, and ask the two only of a text it is about to
-refuse.
+The two checks are ltr8-unicode-units', `is_longer_than_code_points` and
+`is_shorter_than_code_points`, named in the language's casing (`docs/unicode-units-ports.md`). Each
+answers yes or no, and stops as soon as the characters left can change nothing. A format whose every
+text is ASCII may compare the units first, and ask the two only of a text it is about to refuse.
+Until a library moves onto ltr8-unicode-units, its own helpers stand. What a limit of code points
+does to the upper bound in octets, up to 32 times a default, is the owner's to review as the
+libraries take the dependency.
 
 A host name and any other mailbox are bounded by their standards, and a date, a time, an address, a
 network, an EUI and a UUID by their own form. None has an option. Two more have none:
@@ -64,18 +66,20 @@ network, an EUI and a UUID by their own form. None has an option. Two more have 
 - **A host and port** is bounded by its standards in its host alone. RFC 3986 lets the port be any
   digits, so nothing bounds its leading zeros. They take time in line with their number, and nothing
   is held of them.
-- **Punycode by itself** is held to 256 octets, both read and written. The limit is the library's,
-  where RFC 3492 has none, and is above the 59 that a label's 63 leave after `xn--`. A read and a
-  write each take time that grows with the square of the text, and a write is refused before it
-  encodes a text of more than 256 code points. The refusal has a reason of its own, as a fault of
+- **Punycode by itself** is held to 256 code points, both read and written. The limit is the
+  library's, where RFC 3492 has none, and is above the 59 that a label's 63 leave after `xn--`.
+  Punycode is ASCII, so for every text that is Punycode its code points and its octets agree. A read
+  and a write each take time that grows with the square of the text, and a write is refused before
+  it encodes a text of more than 256 code points. The refusal has a reason of its own, as a fault of
   the text has, since there is no option to name.
 
 A number has 128 because the longest form of each type in common use fits, an unsigned 256-bit
 integer with separators the longest, at 103. A binary64 written out with no exponent, to 309 digits,
 and an RSA modulus in decimal, 617 digits at 2,048 bits, take a choice. The limit bounds the work
 and not the value: `1e12` is four octets, and a caller who wants no large value sets `max`. A URI
-has the 8,000 octets that RFC 9110 section 4.1 recommends. An identifier has 256 because many
-languages take three octets of UTF-8 a character.
+has the 8,000 octets that RFC 9110 section 4.1 recommends. An identifier has 256, set when a length
+counted octets, because many languages take three octets of UTF-8 a character. Counted in code
+points it is unchanged, by the owner's ruling, so that no identifier accepted before is refused.
 
 A number read to an exact value, an integer or a decimal, is held to the same limit a second time,
 on the digits it has when written out with no exponent. `1e-20000000` is eleven octets, and 1 added
@@ -86,9 +90,9 @@ size.
 
 Each port's `README.md` documents its limits where it says what the library refuses. It gives:
 
-- each limit, as a table of the type, the default and the upper bound, in octets of UTF-8;
+- each limit, as a table of the type, the default and the upper bound, in code points;
 - that they are the library's and not the standard's, or that they are the standard's;
-- how a text past a limit is refused, with a message that says octets of UTF-8, and how that is told
+- how a text past a limit is refused, with a message that says code points, and how that is told
   from a text that is malformed;
 - an example that raises the default, one a developer can paste;
 - that the library does not read a text past the upper bound, which takes a parser of one's own;

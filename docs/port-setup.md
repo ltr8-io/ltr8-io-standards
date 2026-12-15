@@ -165,8 +165,8 @@ required and administrators held to the rule.
 
 ## What a first implementation is checked for
 
-Independent reviews of the first ports in Go and in Rust found these, in either or in both. A writer
-checks each before the pull request, in any language.
+Independent reviews of the first ports in Go, Rust and Python found these, in one or in several. A
+writer checks each before the pull request, in any language.
 
 - **The cost of a step is bounded, and not the number of steps alone.** Give the library the largest
   text its default options admit, against a short input, and divide the time by the input's length.
@@ -279,6 +279,31 @@ checks each before the pull request, in any language.
   not begin a hexadecimal number compared 9.6 million texts, accepted none, and held nothing.
 - **A test that holds "at most" lets a smaller figure go stale.** A size that the README states is
   asserted equal.
+- **A test that reads a clock is gated**, by an environment variable such as `LTR8_COST`, and run
+  by hand. Without it the test asserts what is exact, as a ceiling of bytes, and reads no clock.
+  ltr8-internet's Go failed a bound of 2,000 ns an octet under a busy machine.
+- **A child process that a test starts asserts that it ran**, as a guard page's child does, by a
+  line it writes. One that failed to start passed as one that read nothing.
+- **A copy that a break is planted in has fresh times on its files**, so that the build sees the
+  change. A copy that kept the times of the source built the source.
+- **The suite is fetched before the tests run**, by the port's own script, in CI and by hand. A test
+  that skips where the suite is missing hides that it never ran.
+- **A table in the code is narrowed to what the host can hold.** A Go `string` holds no lone
+  surrogate, so a table row for one is dead, and a test of every row then fails to reach it.
+- **A rule of comparison pins both of its sides.** A test that an answer equals the host's holds
+  nothing if a break changes both.
+- **No value a caller can reach is shared and mutable.** An exported Go `var` can be assigned, and
+  then every caller's `errors.Is` is false: ltr8-unicode-units' Go made its error a constant.
+- **Text cut for a normalizer is cut where nothing composes backward.** Go's `golang.org/x/text`
+  passed a mark after an octet from F0 to F7 that begins no character, and answered `IsNormalized`
+  true; ltr8-unicode-identifier's Go now normalizes each run of UTF-8 for itself.
+- **The host's own answer is used where it is faster**, as the hub's `docs/surface.md` says. The
+  library's own scan answers why a text is refused, and a test holds how far the host reads past
+  the fault.
+- **A `compile_fail` doctest has a twin that compiles**, the same code but for the one line, so that
+  it fails for the reason it names and not for another.
+- **A case's id is never renumbered.** A case added in a group takes the next free number, after the
+  last, and a script compares every id of the ports' pin with the new head.
 
 ## Java
 
