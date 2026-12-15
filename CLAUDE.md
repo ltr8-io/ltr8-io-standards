@@ -41,6 +41,7 @@ libraries. Both are ways to manage a port's work, and the work decides which.
 | ltr8-internet | Network identifiers: RFC 3986, RFC 3987, RFC 4291, RFC 4632, RFC 9542, IDNA2008, RFC 5322 | `../ltr8-internet` | Java, TypeScript | both ports hold a first implementation, assessed and merged; nothing released |
 | ltr8-number | A number's text: RFC 8259 and wider forms | `../ltr8-number` | Java, TypeScript, Rust, Go, Python | each port holds a first implementation, reviewed and merged; nothing released |
 | ltr8-jsonpointer | JSON Pointer, RFC 6901 | `../ltr8-jsonpointer` | Java, TypeScript | both ports hold a first implementation, assessed and merged; nothing released |
+| ltr8-unicode-units | Text in Unicode's units: code points, UTF-8 bytes, UTF-16 units, and the quotation of refused text | `../ltr8-unicode-units` | Java, TypeScript, Python, Go, Rust | the hub holds a suite of stated cases; the ports' repositories are stubs; nothing released |
 
 The seven with nothing released were imported from the TSON implementations in December 2026, but
 for the Rust, the Go and the Python of ltr8-number, which were written from its hub
@@ -48,6 +49,22 @@ for the Rust, the Go and the Python of ltr8-number, which were written from its 
 The hub of the second project is `ltr8-unicode-identifier`, singular. A port's directory is
 `../<hub>-<language>`.
 The website is `../ltr8-io`, which another agent keeps from the hubs.
+
+ltr8-unicode-units was created on 2026-12-15 as ltr8-unicode-text and renamed the same day, on the
+owner's word; GitHub redirects the old names. It counts and judges text in Unicode's units and
+quotes refused text for a message. It holds no Unicode data that changes between versions:
+graphemes, normalization and case are ltr8-unicode-identifier's. Its hub is managed by another
+session. The owner has decided these of it:
+
+- The ltr8 libraries count a text's length in code points, through this library.
+- A refusal's quotation of the text is this library's, with one set of escapes, the same in every
+  port at one version; a minor release may change it.
+- A negative limit is answered and not refused, a byte order mark is kept, and each ill-formed
+  subpart of UTF-8 counts as one code point (Unicode section 3.9).
+
+The move to code points, and to its quotation, is one pass over the libraries that follows the
+first implementations of the 23 ports of Python, Go and Rust (`docs/new-languages.md`). Until then
+each library keeps its own helpers, and `docs/length-limits.md` counts in bytes.
 
 ## The notes
 
