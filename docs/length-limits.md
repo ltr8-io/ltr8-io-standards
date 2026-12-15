@@ -48,7 +48,10 @@ A port counts only where it has to, and encodes nothing:
   at most the maximum passes, and one of more than twice it is refused, each by one comparison.
 - A text of `n` octets, as in Go and Rust, is of `n/4` to `n` code points, and four times stands for
   twice.
-- Only a text between is counted, and no further than the maximum.
+- Only a text between is counted, and no further than the maximum, to judge it. A refusal that
+  states the text's length counts it to the end, once it is refused: ltr8-bytes' refusal by an
+  option states the exact count, in every port. A check that answers yes or no states nothing, and
+  counts no further than the judgement needs.
 - A text of fewer units than the `minLength` does not meet it, and one of at least twice it, or four
   times in octets, does.
 
