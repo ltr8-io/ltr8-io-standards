@@ -41,7 +41,7 @@ libraries. Both are ways to manage a port's work, and the work decides which.
 | ltr8-internet | Network identifiers: RFC 3986, RFC 3987, RFC 4291, RFC 4632, RFC 9542, IDNA2008, RFC 5322 | `../ltr8-internet` | Java, TypeScript, Python, Go, Rust | each port holds a first implementation, assessed and merged; nothing released |
 | ltr8-number | A number's text: RFC 8259 and wider forms | `../ltr8-number` | Java, TypeScript, Rust, Go, Python | each port holds a first implementation, reviewed and merged; nothing released |
 | ltr8-jsonpointer | JSON Pointer, RFC 6901 | `../ltr8-jsonpointer` | Java, TypeScript, Python, Go, Rust | each port holds a first implementation, assessed and merged; nothing released |
-| ltr8-unicode-units | Text in Unicode's units: code points, UTF-8 bytes, UTF-16 units, and a quotation for a caller's message | `../ltr8-unicode-units` | Java, TypeScript, Python, Go, Rust | 1.0.0 released by the TypeScript; the Java's 1.0.0 is being published; the Python, the Go and the Rust hold a first implementation, merged, and are ready for release |
+| ltr8-unicode-units | Text in Unicode's units: code points, UTF-8 bytes, UTF-16 units, and a quotation for a caller's message | `../ltr8-unicode-units` | Java, TypeScript, Python, Go, Rust | 1.0.0 released by all five, on 2026-12-15 and 2026-12-16 |
 
 The Java and the TypeScript of the seven with nothing released were imported from the TSON
 implementations in December 2026. Their Python, Go and Rust were written from each hub:
