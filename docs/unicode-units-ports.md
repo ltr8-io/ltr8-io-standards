@@ -500,19 +500,13 @@ On 2026-12-15 the owner settled the questions above:
 4. The hub has the three capabilities: the steps over UTF-16 indexes, the first lone surrogate of
    a text that cannot hold one, and an option below zero.
 5. A surface row may name the host's own expression.
-6. A refusal quotes the text by this library's quotation, unless the text is commonly secret. The
-   lesson that a refusal holds nothing of the text is restated in that pass. Later the same day the
-   owner set what each library quotes, which its hub's contract states:
-   - ltr8-bytes quotes nothing. Its refusal holds nothing of the text and is safe to log, as its
-     Go, Rust and Python ports already promise.
-   - ltr8-internet masks a URI's userinfo after its first `:`, up to the `@`, as `***` before it
-     quotes (RFC 3986 section 3.2.1). The mask is lexical, so it holds for a text refused before
-     its userinfo is read.
-   - ltr8-iregex quotes a window of at most 40 code points of the pattern about the position, with
-     this library's escapes and `...` at an end that is cut. It quotes the pattern alone, and never
-     a text matched.
-   - ltr8-datetime, ltr8-http, ltr8-jsonpointer, ltr8-number, ltr8-uuid and
-     ltr8-unicode-identifier quote by this library's quotation.
+6. A refusal holds nothing of the input, in every ltr8 library, an I-Regexp pattern among them: no
+   quotation, no field of the text and no cause from the host; a reason, an index and a length or
+   count alone. The owner ruled so later on 2026-12-15, in place of a first ruling of that day that
+   a refusal quote the text by this library's quotation unless the text were commonly secret.
+   `quote` stays the caller's tool, and no refusal uses it. ltr8-unicode-units moved first: its
+   hub's cases README states the rule (What a refusal holds, ltr8-unicode-units#21), and its Java,
+   TypeScript and Rust meet it.
 7. Python answers two surrogates as its own two code points, and the hub's `docs/differences.md`
    says so.
 8. No library is released, and no version set, until the owner says so.
