@@ -93,10 +93,11 @@ public sealed abstract class MediaTypeParserException extends IllegalArgumentExc
 - **A library with a limit adds `XLimitException`,** with an enum of its limits and the figure as
   data: number, datetime, iregex and internet. The six others add no empty class. In those four,
   the refusal function a caller gives a parser's builder gains `limit(text, from, to, limit,
-  bound)`.
-- **The figure is `bound()`,** by the owner's ruling: on a constraint refusal, the figure the text
-  was held to, or -1 where the constraint has none, as `index()` answers where it names no
-  position. The refusal functions name the parameter `bound`. Each port uses its own idiom's
+  bound, index)`. A limit refusal carries its index, as the cases state one.
+- **The figure is `bound()`,** by the owner's ruling: on a constraint refusal, the length the text
+  was held to, by `min_length` or `max_length`, and -1 for every other constraint, as `index()`
+  answers where it names no position. A value's bound, a port, a prefix or a template's level
+  answers -1. On a limit refusal it is the limit's figure. The refusal functions name the parameter `bound`. Each port uses its own idiom's
   none: `None` in Python and Rust, -1 in Go to match its index.
 - **A new kind is a change a caller sees.** A library that gains its first limit, or any new kind,
   breaks a switch checked for completeness. Each library's rule that a minor version may add a
