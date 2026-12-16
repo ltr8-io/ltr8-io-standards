@@ -178,7 +178,7 @@ The Java session counts the hub cases a split of `max_length` would touch: about
    `FRACTION_LENGTH`, `MAGNITUDE` and `MONTHS_RANGE`, number's `refuse_overflow` and Punycode's
    `OVERFLOW`.
 4. Whether a limit is a kind of its own or a marker on the constraint refusal. The recommendation is
-   a kind of its own in the six unreleased libraries with a limit. In iregex and unicode-identifier, it is a
-   subtype of the refusal it was, so that no 1.x caller breaks.
+   a kind of its own in the six unreleased libraries with a limit. In iregex and
+   unicode-identifier, it is a subtype of the refusal it was, so that no 1.x caller breaks.
 5. Whether the case format stays at version 2, with a README list, or goes to version 3.
 6. Whether the order above is pinned in every hub.
