@@ -103,8 +103,13 @@ it is an open issue at that project's hub (`docs/inconsistencies.md`, Raised as 
 - **A port uses its host language's built-in type for the value, where there is one**, preferably
   an immutable one, over defining a new type. The port parses strictly itself, answers with the
   host's type, and adds what the type lacks as functions over it. Where the host has no such
-  type, or its type cannot hold the standard's value exactly, the port defines its own. The ports
-  agree in their answers, not in their types.
+  type, or its type cannot hold the standard's value exactly, the port defines its own. The family
+  chooses how the standard is read, and the rule is the same in every port; the host chooses
+  whether its type can hold all of it. Where the host's type holds the value but not all that the
+  library makes of it, the port may answer with the host's type and lose the rest, so long as the
+  hub's `docs/differences.md` states what is lost and how a caller keeps it (the owner, 2026-12-16,
+  of the JDK's `OffsetDateTime`, which holds no mark of an unknown offset). The ports agree in their
+  answers, not in their types.
 - **A library's runtime dependencies are of the ltr8 family alone.** It may depend on another
   ltr8 library, and on nothing outside the family. Rust is the exception: a library there may depend
   on a crate for a value the language has no type for (`docs/number-pilot.md`). For normalization,
