@@ -84,8 +84,9 @@ public sealed abstract class MediaTypeParserException extends IllegalArgumentExc
   `UuidParserException`, `NumberParserException`, `IRegexParserException` and
   `IdentifierParserException`. A library with several families has a base for each family that
   shares a syntax exception, named after its parser, or after the family where two parsers share
-  one. ltr8-datetime keeps `DateTimeException` over its date, time and date-time refusals, for its
-  clash with `java.time`, and has `SpanParserException` over its duration and period refusals.
+  one. ltr8-datetime has `DateTimeParserException` over its date, time and date-time refusals, its
+  near-clash with `java.time.format.DateTimeParseException` accepted, and `SpanParserException`
+  over its duration and period refusals.
 - **No kind is renamed.** `XSyntaxException` and `XConstraintException` keep their names, and a
   superclass put between them and `IllegalArgumentException` breaks no source and no binary.
   "Constraint" keeps one meaning: an option the caller can move.
@@ -174,8 +175,8 @@ The owner ruled each part on 2026-12-16:
 - the nine limits above, which implementers question where they find one wrong or one missing;
 - `refuse_overflow` a constraint of its own name, and `RANGE` for an `int64` a limit;
 - a sealed base for each library, and a limit kind in the four that have a limit;
-- the base named `XParserException`, after its parser, with `DateTimeException` kept, one base for
-  each family that shares a syntax exception, and none where there is one kind;
+- the base named `XParserException`, after its parser, in every library, one base for each family
+  that shares a syntax exception, and none where there is one kind;
 - the figure's accessor `bound()`, -1 where there is none;
 - ltr8-iregex's limits moved at 1.1;
 - the order not pinned, with a port pushing back on a case that states the harder refusal;
