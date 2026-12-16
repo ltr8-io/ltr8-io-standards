@@ -59,8 +59,12 @@ Both projects hold these, each in its own words:
   the port defines no new type beside it: the Java port of ltr8-uuid answers with
   `java.util.UUID` and adds a class of static members, `Uuids`. Where the host has none, as
   JavaScript has no UUID type, or its type cannot hold the standard's value exactly, as
-  `java.net.URI` implements RFC 2396 and not RFC 3986, the port defines its own. The ports agree
-  in their answers, not in their types.
+  `java.net.URI` implements RFC 2396 and not RFC 3986, the port defines its own. Where the host's
+  type holds the value but not all that the library makes of it, as the JDK's `OffsetDateTime`
+  holds no mark that a time's local offset is not known, the port may answer with the host's type
+  and lose the rest, so long as the hub's `docs/differences.md` states what is lost and how a
+  caller keeps it. The family chooses how the standard is read; the host chooses whether its type
+  can hold all of it (the owner, 2026-12-16). The ports agree in their answers, not in their types.
 - **It knows nothing of TSON.** Each was written inside a TSON implementation and moved out with
   its history; an imported commit carries an `Imported-from:` trailer. That holds for sources,
   tests and API documentation. A port's README links back to TSON in its Origin section, which
