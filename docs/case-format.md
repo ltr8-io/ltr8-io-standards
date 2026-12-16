@@ -59,6 +59,7 @@ each other is the owner's to confirm. The alternative to each is named.
 | An option's default | Stated by the hub's README, and what a case that does not name the option is asked under | Every case names the option, so that none states what a plain read answers |
 | A text refused for a constraint on the text | The constraint refusal, naming the option and no index; the hub's README says which constraints are on the text, and the judgement of a value is not asked of one | A syntax reason, which calls a text malformed that may be of the format; or a fourth kind of refusal, which changes every reader |
 | The version that holds a default and a constraint on the text | 2: a reader of version 2 that knows neither of them reports a fault of each case refused for one, and misreads none | 3, for which the reader of every port of the seven refuses the whole suite until it is changed |
+| A limit: a refusal no option moves | Listed in the hub's README under `## The limits`, and refused as any other: by its reason or its constraint. The version stays 2 | A refusal key of its own, at version 3, which every reader of the seven would refuse the suite for until it is changed |
 | A constraint's name | The option's name, which a port's refusal gives in its own casing | A name of the refusal's own, which each port chooses and a reader maps |
 | An empty list | The set it holds: a list that admits admits nothing, and builds no parser; one that excludes excludes nothing | The option unset, which makes an empty list and no list one answer |
 | A refusal whose index is into a text that the read made of the input, as by normalizing it | Superseded on 2026-12-15 by the owner's rule that a refusal holds nothing of the input: the index is into the caller's own text. The optional `value` stays, for a format whose README declares one, and holds nothing made of the input. The version stays 2: a reader that does not know the key reports a fault, and misreads nothing | The index alone, with the reader left to normalize and so to judge the port by its own host; or an index into the input, where often there is no such place |
@@ -306,6 +307,23 @@ of cases it marks. A port declares each capability it lacks, and the hub's `docs
 states each port's declarations. A reader is given its port's declarations. It skips exactly the
 cases a declaration marks, and judges every other. A declaration that marks no case of the suite
 fails the reader, and so does a skip that no declaration marks. No other case is skipped.
+
+## A limit
+
+A limit is a refusal that no option moves (`docs/limits.md` of ltr8-io-standards): its receiver
+must store the value another way, or use another reader. The case format has no kind of refusal for
+it.
+
+- The hub's README lists its limits under `## The limits`, before this contract. A table of
+  `Refusal`, `Reads`, `What it holds` and `Bound` has a row for each: the reason or constraint in
+  backquotes, and the formats it applies to. A hub with no limit says `No refusal of this library
+  is a limit.` in its place. A second table, of `` `max_length` of ``, `Default` and `Ceiling`,
+  gives the ceiling of each format that holds a `max_length`, eight times its default.
+- A case refused for a limit states its refusal as any other: a `reason`, or a `constraint`.
+- A reader maps the list onto its port's kind of refusal, and the cases need no other key.
+- The hub's checker holds the list to the suite: each reason or constraint is one of each format
+  the row reads, and a case of each format is refused with it; each ceiling is eight times its
+  default; and each format with a `max_length` has a row.
 
 ## Families
 
