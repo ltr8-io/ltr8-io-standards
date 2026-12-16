@@ -123,8 +123,9 @@ work in the port, and the hub's does not restate it.
 - A minor version may add a member to a closed set: an encoding, a reason or a constraint, by the
   owner's ruling of 2026-12-15. Every port says so where it lists the set, so that a caller who
   matches every member keeps a default arm. Rust marks such an enum `#[non_exhaustive]`.
-- A new port joins at the current project version, as its own `MAJOR.MINOR.0`, once it passes
-  the suite.
+- A new port joins at the current project version, at a patch of its own, once it passes the
+  suite: `.0`, or the next its registry admits where that number is taken. ltr8-unicode-identifier's
+  TypeScript joined `1.0` as 1.0.1, which npm holds.
 - The hub's `README.md` table is the record of what each port has released.
 
 ## A change, from issue to release
