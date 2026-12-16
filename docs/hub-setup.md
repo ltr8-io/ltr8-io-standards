@@ -129,7 +129,9 @@ others. `ltr8-unicode-identifier` also still has GitHub's nine default labels.
 
 ## Milestones and tags
 
-- A milestone a project version, titled `X.Y.Z`. iregex has `1.0.0` (closed) and `1.0.1` (open);
+- A milestone a minor or major version, titled `MAJOR.MINOR.0`. An issue that a patch of one port
+  fixes sits in no milestone, and closes when that port releases the patch. A milestone made before
+  the rule of 2026-12-16 keeps its name. iregex has `1.0.0` (closed) and `1.0.1` (open);
   unicode-identifier has `1.0.1` (open).
 - The hub is tagged `vMAJOR.MINOR.0` when every port has released a minor or major version. A
   port's patch moves no hub tag. `ltr8-iregex` has

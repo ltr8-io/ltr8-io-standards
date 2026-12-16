@@ -86,8 +86,9 @@ work in the port, and the hub's does not restate it.
 
 - Issues live in the hub only. A report about any port, or the project, is filed at
   `https://github.com/ltr8-io/ltr8-<project>/issues`.
-- A hub issue is labelled with the ports it affects, sits in the milestone of the version that
-  will ship it, and links the pull request that fixes it in each port.
+- A hub issue is labelled with the ports it affects, sits in the milestone of the minor or major
+  version that will ship it, or in none where a patch of one port fixes it, and links the pull
+  request that fixes it in each port.
 - Labels: `port: <language>` for each port, `all ports`, `conformance`, `hub`, `new port`.
   `all ports` stands in place of the per-port labels and includes a port added meanwhile.
 - A port's commits and pull requests name the hub issue as `Refs ltr8-io/ltr8-<project>#N`,
