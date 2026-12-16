@@ -81,6 +81,7 @@ released. `docs/length-limits.md` counts in code points.
 | [`docs/inconsistencies.md`](docs/inconsistencies.md) | Where the two projects differ from each other, and what a new project has to choose between |
 | [`docs/new-project-checklist.md`](docs/new-project-checklist.md) | The steps to stand up a new project, derived from the two, with the decisions that are the owner's |
 | [`docs/length-limits.md`](docs/length-limits.md) | The default maximum length of each type, its upper bound, and the rule that sets them |
+| [`docs/limits.md`](docs/limits.md) | A limit, which no option moves, as a kind of refusal of its own beside syntax and constraints: the nine limits, the shape, the cases |
 | [`docs/unicode-identifier-ports.md`](docs/unicode-identifier-ports.md) | What Python, Go and Rust answer for ltr8-unicode-identifier, their Unicode versions, and what the owner decided |
 | [`docs/unicode-units-ports.md`](docs/unicode-units-ports.md) | What Python, Go and Rust answer for ltr8-unicode-units, the surface proposed, what each port would replace, and what the owner decided |
 | [`docs/new-languages.md`](docs/new-languages.md) | The other libraries in Python, Go and Rust: who writes and reviews them, their order and their types |
@@ -113,6 +114,11 @@ it is an open issue at that project's hub (`docs/inconsistencies.md`, Raised as 
   index, as ltr8-uuid's does, and nothing returns null. The refusal holds nothing of the input, and
   is safe to log. A check that answers a boolean, with no
   exception, may be needed beside it: ltr8-io/ltr8-uuid#3 is the case for one.
+- **A limit is its own kind of refusal, beside syntax and a constraint.** A constraint is what a
+  caller can move by an option, and a limit is what no option moves, so that the value needs
+  another type or another reader. Each library has a sealed base for its refusals, and a library
+  with a limit a limit kind; every limit and every `max_length` refusal carries its figure as data
+  ([`docs/limits.md`](docs/limits.md)).
 - **Every type of a variable length has a maximum length by default, which a caller can raise to an
   upper bound of eight times it**, by the 80/18/2 rule: the default covers the usual 80%, the next
   18% takes a developer's explicit choice, and the last 2% is work for a parser of one's own. The

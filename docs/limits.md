@@ -1,0 +1,165 @@
+# A limit is its own kind of refusal
+
+The owner's rule, of 2026-12-16. He asked for it through the Java session, so that TSON can
+report a limit as Part 1 section 9.1's `LIMIT_EXCEEDED` and never as an invalid text, and ruled
+each part of it that day. It rests on a survey of every hub and of the TypeScript, Python, Go and
+Rust ports at their `main` of 2026-12-16, and on the Java session's review of the Java ports at
+theirs.
+
+## The test
+
+The owner's test asks what the one who receives a refusal must do: "can they move the constraint
+to fit the value or do they need a different way to store the value. A constraint is movable and a
+limit is not."
+
+| What the receiver must do | Kind |
+|---|---|
+| Change the text: no option and no storage admits it | Syntax |
+| Move an option the caller can set | Constraint |
+| Store the value another way, or use another reader | Limit |
+
+A standard's own bound is syntax, or a constraint as its hub has it, since no conforming reader
+admits a text past it: a DNS label's 63 octets, a host name's 253, a local part's 64, a media
+type's `TYPE_LENGTH` of 127, a UUID's 36 characters, and Punycode's `OVERFLOW`, which RFC 3492
+sets.
+
+The test depends on who receives the refusal, and each layer applies it from where it stands. TSON
+sets number's `max_length` from its own policy, so to TSON a refusal for it is a constraint that it
+chose and can move. A document's author cannot move it, so TSON reports it to the author as
+`LIMIT_EXCEEDED`. TSON tells which of its own settings refused a text by the figure the refusal
+carries. Where a schema's facet and TSON's policy feed one option, as in ltr8-bytes, it compares
+the figure with both. So every port carries the figure as data.
+
+## The limits
+
+A bound no option moves is a limit. These nine are the limits, by the owner's ruling. A port that
+finds one of them wrong, or a limit missing, says so to its hub.
+
+| Hub | Limit | It holds | Bound | Reported today as | Cases |
+|---|---|---|---|---|---:|
+| number | `exponent` | a decimal's leading digit's exponent, decimal128's | -6,176..6,144 | constraint | 78 |
+| number | `RANGE` | an `int64` | -2^63..2^63 - 1 | syntax | 52 |
+| datetime | `MAGNITUDE` | a duration's nanoseconds in a signed 64-bit count | 2^63 - 1 | syntax | 21 |
+| datetime | `MONTHS_RANGE` | a period's months in a signed 32-bit count | 2^31 - 1 | syntax | 14 |
+| datetime | `FRACTION_LENGTH` | a fraction of a second in nanoseconds | nine digits | syntax | 25 |
+| iregex | expansion | what a pattern expands to | 200,000 instructions | syntax | 449 |
+| iregex | nesting | groups open at once | 1,000 | syntax | 35 |
+| iregex | a quantifier's count | its figure | 2^31 - 1 | syntax | 33 |
+| internet | Punycode | a text read or written | 256 code points | syntax, `TOO_LONG` | 21 |
+
+The cases are those of each hub's `main` of 2026-12-16 whose refusal is the limit's, 728 in all.
+
+`refuse_overflow` is a constraint, by the owner's ruling: the caller turns it off, and the float
+read answers an infinity. Today its refusal is `RANGE`, the limit's reason, in 109 cases. By the
+owner's ruling it is refused as the constraint `refuse_overflow`, as every other constraint is
+named for its option, so that `RANGE` is the limit alone; the 109 cases are rewritten.
+
+ltr8-uuid and ltr8-unicode-units have no limit. ltr8-jsonpointer's array index past 2^53 - 1 is no
+refusal: the token is read, with no value.
+
+`max_length` is a constraint, as every port reports it today. A caller raises it up to its
+ceiling, eight times the default (`docs/length-limits.md`), and a ceiling past that is refused when
+the parser is built, as `{"options": true}`. A text over a `max_length` set at the ceiling can be
+moved no further, and to its receiver is a limit. The refusal does not say so. A receiver tells it
+by the figure, which equals the ceiling the hub's README states.
+
+## What a port answers
+
+The owner's direction for the shape, of 2026-12-16, in the Java:
+
+```java
+public sealed abstract class MediaTypeException extends IllegalArgumentException
+        permits MediaTypeSyntaxException, MediaTypeConstraintException { … }
+```
+
+- **Each library has a sealed base,** which permits only the kinds it throws. A caller catches the
+  base and switches over it, checked for completeness with no `default`, or catches
+  `IllegalArgumentException` as today.
+- **No kind is renamed.** `XSyntaxException` and `XConstraintException` keep their names, and a
+  superclass put between them and `IllegalArgumentException` breaks no source and no binary.
+  "Constraint" keeps one meaning: an option the caller can move.
+- **A library with a limit adds `XLimitException`,** with an enum of its limits and the figure as
+  data: number, datetime, iregex and internet. The six others add no empty class. In those four,
+  the refusal function a caller gives a parser's builder gains `limit(text, from, to, limit,
+  figure)`.
+- **A new kind is a change a caller sees.** A library that gains its first limit, or any new kind,
+  breaks a switch checked for completeness. Each library's rule that a minor version may add a
+  reason, and that a caller keeps a default arm, gains a sentence saying so.
+- **ltr8-iregex moves its limits at 1.1,** by the owner's ruling: "we release 1.1 with the changes.
+  I know of no users of the library so far so I'm happy making a few breaking changes in a minor
+  release." Its expansion, nesting and quantity limits move from syntax to its limit kind, with no
+  subtype of syntax between. ltr8-unicode-identifier has no limit, and gains its sealed base alone.
+- **Every port has the same kinds in its own idiom:** an exception hierarchy in Python and in
+  TypeScript, the targets of `errors.As` in Go, an enum with a variant for each kind in Rust.
+- **Every limit and every `max_length` refusal carries its figure as data.** The figure is the
+  bound, not anything of the input, by the rule of 2026-12-15. ltr8-bytes' `count` stays. Each
+  hub's `docs/surface.md` names each port's shape.
+
+Today the figure is carried unevenly. By the survey and the Java session's review:
+
+- **As typed data:**
+  - number's Go and Rust;
+  - iregex's Rust;
+  - unicode-identifier's Python and Go;
+  - four of the Java ports;
+  - ltr8-bytes' `count` in every port, and its limit in the Java.
+- **In the message alone:**
+  - the TypeScript and Python of most hubs;
+  - Go's unexported field in datetime, http, jsonpointer and internet;
+  - number's and iregex's Java.
+- **Nowhere:**
+  - the Rust of datetime, http, jsonpointer, internet and unicode-identifier;
+  - number's Python;
+  - unicode-identifier's Java.
+
+iregex's limits have no reason code in its TypeScript, Python, Go or Java, which tell them by their
+description alone. Its Rust has `TooManyStates`, `NestedTooDeeply` and `QuantityTooLarge`.
+Internet's Punycode, written, is an empty answer in the Java and the TypeScript and a plain
+`ValueError` in the Python.
+
+## The order
+
+The order is not pinned, by the owner's ruling: a port judges whatever it can judge first. Every
+read answers its first refusal and no other, and none collects them. A port never reads past a
+limit to find a verdict.
+
+The ports still give the same reason and index for the same text, and where a text has more than
+one fault, the hub's case states which. A port that finds the stated refusal harder or slower to
+reach than another pushes back, by the owner's ruling, and the hub changes the case where the
+port is right. Every port judges `max_length` first today, since it is the cheapest judgement, and
+ltr8-number#55's cases, which every port passes, stay.
+
+## The cases
+
+By the owner's ruling, the case format stays at version 2, and no case changes but the 109 of
+`refuse_overflow`. The limits are the same in every port, since each library sets them and none
+follows the host. A limit's case keeps its refusal as it is, a reason or a constraint. Each hub's
+README gains a section, `## The limits`, which lists each reason or constraint that is a limit, what
+it holds and its bound, and the ceiling of each `max_length`; the checker holds the list to the
+suite. A reader maps the list onto its port's kind of refusal. A version 3, with a key of the
+limit's own, would have every reader of every port refuse the suite until it is changed, and says
+nothing the list does not.
+
+## What would change
+
+- The 728 cases above become limits by their hub's list, and none of them is rewritten.
+- number's 109 cases of `refuse_overflow` are refused as that constraint.
+- Every port of every library gains its sealed base, or its idiom's like.
+- The ports of number, datetime, iregex and internet give each limit its kind and its figure.
+- Every port carries the figure of a `max_length` refusal as data, where today it does not.
+- Each hub's README lists its limits, and `docs/surface.md` names each port's shape.
+- `docs/length-limits.md` points here.
+
+A caller sees each change, so each is a minor version, in every port together.
+
+## The rulings
+
+The owner ruled each part on 2026-12-16:
+
+- the test, by the remedy its receiver needs;
+- the nine limits above, which implementers question where they find one wrong or one missing;
+- `refuse_overflow` a constraint of its own name, and `RANGE` for an `int64` a limit;
+- a sealed base for each library, and a limit kind in the four that have a limit;
+- ltr8-iregex's limits moved at 1.1;
+- the order not pinned, with a port pushing back on a case that states the harder refusal;
+- the case format at version 2, with each hub's README listing its limits.
