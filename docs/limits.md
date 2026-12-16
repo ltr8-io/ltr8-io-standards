@@ -96,7 +96,11 @@ public sealed abstract class MediaTypeParserException extends IllegalArgumentExc
   near-clash with `java.time.format.DateTimeParseException` accepted, and `SpanParserException`
   over its duration and period refusals.
 - **No kind is renamed.** `XSyntaxException` and `XConstraintException` keep their names, and a
-  superclass put between them and `IllegalArgumentException` breaks no source and no binary.
+  superclass put between them and `IllegalArgumentException` breaks no source and no binary where
+  the kind already extended `IllegalArgumentException`. ltr8-iregex's `IRegexSyntaxException`
+  extended `RuntimeException` at 1.0.0, so its move under `IllegalArgumentException` at 1.1 stops
+  two catches from compiling: a `catch (IllegalArgumentException)` before a
+  `catch (IRegexSyntaxException)`, and a multi-catch of the two. Its `CHANGELOG.md` says so.
   "Constraint" keeps one meaning: an option the caller can move.
 - **A library with a limit adds `XLimitException`,** with an enum of its limits and the figure as
   data: number, datetime, iregex, internet and unicode-identifier. The five others add no empty
