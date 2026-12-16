@@ -39,6 +39,8 @@ TOTAL = re.compile(r"^\| Total \| ([0-9,]+) \|")
 CAPABILITY = re.compile(r"^\| `([^`]+)` \| ([0-9,]+) \|")
 CAPABILITIES = "## The capabilities"
 CHOICES = "## The choices"
+FIGURE = re.compile(r"([0-9]+(?:,[0-9]{3})*)(?: ([KM]iB))?")
+UNITS = {None: 1, "KiB": 1024, "MiB": 1024 * 1024}
 LIMITS = "## The limits"
 NO_LIMIT = "No refusal of this library is a limit."
 VERSION_LINE = re.compile(r"^The cases are written to version ([0-9]+) of the case format\.$")
@@ -686,6 +688,20 @@ def names_in(cell: str) -> list[str]:
     return re.findall(r"`([^`]+)`", cell)
 
 
+def leading_names(cell: str) -> list[str]:
+    """The name in backquotes that leads each ``, ``-separated item of a cell: what follows it,
+    as ``with`` and an option's name, or a note, is no name of a format."""
+    found = (re.match(r"`([^`]+)`", item) for item in cell.split(", "))
+    return [m[1] for m in found if m]
+
+
+def figure(cell: str) -> int | None:
+    """A length as the README writes it, ``N`` or ``N,NNN`` with an optional `` KiB`` or
+    `` MiB``, in octets; None where it is none."""
+    m = FIGURE.fullmatch(cell)
+    return int(m[1].replace(",", "")) * UNITS[m[2]] if m else None
+
+
 def check_limits(
     lines: list[str], spec: Spec, refusals: set[tuple[str, str]], faults: list[str]
 ) -> None:
@@ -712,7 +728,7 @@ def check_limits(
             faults.append(f"README.md: a limit's row {cells[:1]} names no one refusal")
             continue
         refusal = names_in(cells[0])[0]
-        formats = names_in(cells[1])
+        formats = leading_names(cells[1])
         if not formats:
             faults.append(f"README.md: the limit {refusal} reads no format")
         for name in formats:
@@ -736,13 +752,12 @@ def check_ceilings(section: list[str], spec: Spec, faults: list[str]) -> None:
         return
     listed: set[str] = set()
     for cells in rows or []:
-        formats = names_in(cells[0])
+        formats = leading_names(cells[0])
         if len(cells) != 3 or not formats:
             faults.append(f"README.md: a max_length row {cells[:1]} names no format or a figure")
             continue
-        try:
-            default, ceiling = (int(c.replace(",", "")) for c in cells[1:])
-        except ValueError:
+        default, ceiling = figure(cells[1]), figure(cells[2])
+        if default is None or ceiling is None:
             faults.append(f"README.md: the max_length row of {formats} has no figures")
             continue
         for name in formats:
@@ -753,8 +768,8 @@ def check_ceilings(section: list[str], spec: Spec, faults: list[str]) -> None:
             listed.add(name)
         if ceiling != 8 * default:
             faults.append(
-                f"README.md: the max_length ceiling of {formats} is {ceiling:,}, not eight times"
-                f" its default {default:,}"
+                f"README.md: the max_length ceiling of {formats} is {cells[2]}, not eight times"
+                f" its default {cells[1]}"
             )
     for name in sorted(having - listed):
         faults.append(f"README.md: no max_length row for {name}")

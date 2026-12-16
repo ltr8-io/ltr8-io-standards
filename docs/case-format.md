@@ -314,7 +314,7 @@ A limit is a refusal that no option moves (`docs/limits.md` of ltr8-io-standards
 must store the value another way, or use another reader. The case format has no kind of refusal for
 it.
 
-- The hub's README lists its limits under `## The limits`, before this contract. A table of
+- The hub's README lists its limits under `## The limits`, outside this contract. A table of
   `Refusal`, `Reads`, `What it holds` and `Bound` has a row for each: the reason or constraint in
   backquotes, and the formats it applies to. A hub with no limit says `No refusal of this library
   is a limit.` in its place. A second table, of `` `max_length` of ``, `Default` and `Ceiling`,
