@@ -2,7 +2,8 @@
 
 A proposal, not yet the owner's ruling. The owner asked for it on 2026-12-16, through the Java
 session, so that TSON can report a limit as Part 1 section 9.1's `LIMIT_EXCEEDED` and never as an
-invalid text. The test of a limit is the owner's, of the same day. The rest rests on a survey of
+invalid text. The test of a limit is the owner's, of the same day, and so are the rulings marked
+as his below. The rest rests on a survey of
 every hub and of the TypeScript, Python, Go and Rust ports at their `main` of 2026-12-16, and on
 the Java session's review of the Java ports at theirs. Where it says "the owner decides", it
 proposes and does not rule.
@@ -38,7 +39,7 @@ A bound no option moves is a limit. By the survey:
 | Hub | Limit | It holds | Bound | Reported today as | Cases |
 |---|---|---|---|---|---:|
 | number | `exponent` | a decimal's leading digit's exponent, decimal128's | -6,176..6,144 | constraint | 78 |
-| number | `RANGE` | an `int64`; with `refuse_overflow`, a finite binary64 | the type's | syntax | 161 |
+| number | `RANGE` | an `int64` | -2^63..2^63 - 1 | syntax | 52 |
 | datetime | `MAGNITUDE` | a duration's nanoseconds in a signed 64-bit count | 2^63 - 1 | syntax | 21 |
 | datetime | `MONTHS_RANGE` | a period's months in a signed 32-bit count | 2^31 - 1 | syntax | 14 |
 | datetime | `FRACTION_LENGTH` | a fraction of a second in nanoseconds | nine digits | syntax | 25 |
@@ -47,12 +48,14 @@ A bound no option moves is a limit. By the survey:
 | iregex | a quantifier's count | its figure | 2^31 - 1 | syntax | 33 |
 | internet | Punycode | a text read or written | 256 code points | syntax, `TOO_LONG` | 21 |
 
-The cases are those of each hub's `main` of 2026-12-16 whose refusal is the limit's, 837 in all.
+The cases are those of each hub's `main` of 2026-12-16 whose refusal is the limit's, 728 in all.
 
-`refuse_overflow` is a switch, and a text that rounds to an infinity is refused only with it on.
-Turning it off answers an infinity, which is no remedy for a caller that wants the value, so the
-refusal is a limit: the value needs a decimal. ltr8-uuid and ltr8-unicode-units have no limit.
-ltr8-jsonpointer's array index past 2^53 - 1 is no refusal: the token is read, with no value.
+`refuse_overflow` is a constraint, by the owner's ruling: the caller turns it off, and the float
+read answers an infinity. Today its refusal is `RANGE`, the limit's reason, in 109 cases. It is
+proposed that it be refused as the constraint `refuse_overflow`, as every other constraint is
+named for its option, so that `RANGE` is the limit alone; the 109 cases are rewritten.
+
+ltr8-uuid and ltr8-unicode-units have no limit. ltr8-jsonpointer's array index past 2^53 - 1 is no refusal: the token is read, with no value.
 
 `max_length` is a constraint, as every port reports it today. A caller raises it up to its
 ceiling, eight times the default (`docs/length-limits.md`), and a ceiling past that is refused when
@@ -62,16 +65,35 @@ by the figure, which equals the ceiling the hub's README states.
 
 ## What a port answers
 
-- **A limit is a kind of its own,** told from syntax and from a constraint without reading the
-  message. In number, datetime and internet, which are unreleased, it is a kind of its own. In
-  ltr8-iregex, released at 1.0.0 in Java, TypeScript and Python, it is a subtype of the syntax
-  refusal it was, so that no 1.x caller breaks.
+The owner's direction for the shape, of 2026-12-16, in the Java:
+
+```java
+public sealed abstract class MediaTypeException extends IllegalArgumentException
+        permits MediaTypeSyntaxException, MediaTypeConstraintException { … }
+```
+
+- **Each library has a sealed base,** which permits only the kinds it throws. A caller catches the
+  base and switches over it, checked for completeness with no `default`, or catches
+  `IllegalArgumentException` as today.
+- **No kind is renamed.** `XSyntaxException` and `XConstraintException` keep their names, and a
+  superclass put between them and `IllegalArgumentException` breaks no source and no binary.
+  "Constraint" keeps one meaning: an option the caller can move.
+- **A library with a limit adds `XLimitException`,** with an enum of its limits and the figure as
+  data: number, datetime, iregex and internet. The six others add no empty class. In those four,
+  the refusal function a caller gives a parser's builder gains `limit(text, from, to, limit,
+  figure)`.
+- **A new kind is a change a caller sees.** A library that gains its first limit, or any new kind,
+  breaks a switch checked for completeness. Each library's rule that a minor version may add a
+  reason, and that a caller keeps a default arm, gains a sentence saying so.
+- **ltr8-iregex moves its limits at 1.1,** by the owner's ruling: "we release 1.1 with the changes.
+  I know of no users of the library so far so I'm happy making a few breaking changes in a minor
+  release." Its expansion, nesting and quantity limits move from syntax to its limit kind, with no
+  subtype of syntax between. ltr8-unicode-identifier has no limit, and gains its sealed base alone.
+- **Every port has the same kinds in its own idiom:** an exception hierarchy in Python and in
+  TypeScript, the targets of `errors.As` in Go, an enum with a variant for each kind in Rust.
 - **Every limit and every `max_length` refusal carries its figure as data.** The figure is the
-  bound, not anything of the input, by the rule of 2026-12-15. ltr8-bytes' `count` stays.
-- **The shape is each port's,** in its own idiom: a class or a kind in Java and TypeScript, an
-  exception class in Python, a type or a field that `errors.As` finds in Go, an enum variant in
-  Rust. The Java's builder is the Java's alone, by the owner's word. Each hub's `docs/surface.md`
-  names the shape.
+  bound, not anything of the input, by the rule of 2026-12-15. ltr8-bytes' `count` stays. Each
+  hub's `docs/surface.md` names each port's shape.
 
 Today the figure is carried unevenly. By the survey and the Java session's review:
 
@@ -97,29 +119,31 @@ Internet's Punycode, written, is an empty answer in the Java and the TypeScript 
 
 ## The order
 
-A port judges a limit as soon as the reader can know it, and never reads past a limit to find a
-verdict. Every library is given the whole text, so its length is known first:
+The order is not pinned, by the owner's ruling: a port judges whatever it can judge first. Every
+read answers its first refusal and no other, and none collects them. A port never reads past a
+limit to find a verdict.
 
-1. `max_length`, before any character is read.
-2. The syntax, with a limit met while reading, such as nesting, in the order the text is read.
-3. A limit that needs the text read, such as number's `exponent` or iregex's expansion.
-4. The other constraints.
-
-The ports give the same reason and index for the same text, by the owner's rule, so a hub pins the
-order with cases and does not let a port choose it. ltr8-number#55 pins it for number.
+This meets the owner's rule that the ports give the same reason and index for the same text, where
+a text has more than one fault: a text both too long and malformed may be refused for either. It is
+proposed that the rule hold for a text with one fault, and that a hub state no case of two faults
+unless every port already gives one answer. Every port judges `max_length` first today, since it is
+the cheapest judgement, and ltr8-number#55's cases, which every port passes, stay.
 
 ## The cases
 
-The case format stays at version 2, and no case changes. A limit's case keeps its refusal as it is,
-a reason or a constraint. Each hub's README gains a section, `## The limits`, which lists each
-reason or constraint that is a limit, what it holds and its bound, and the ceiling of each
-`max_length`; the checker holds the list to the suite. A reader maps the list onto its port's kind
-of refusal. A version 3, with a key of the limit's own, would have every reader of every port
+Proposed: the case format stays at version 2, and no case changes but the 109 of `refuse_overflow`.
+The limits are the same in every port, since each library sets them and none follows the host.
+A limit's case keeps its refusal as it is, a reason or a constraint. Each hub's README gains a
+section, `## The limits`, which lists each reason or constraint that is a limit, what it holds and
+its bound, and the ceiling of each `max_length`; the checker holds the list to the suite. A reader
+maps the list onto its port's kind of refusal. A version 3, with a key of the limit's own, would have every reader of every port
 refuse the suite until it is changed, and says nothing the list does not.
 
 ## What would change
 
-- The 837 cases above become limits by their hub's list, and none of them is rewritten.
+- The 728 cases above become limits by their hub's list, and none of them is rewritten.
+- number's 109 cases of `refuse_overflow` are refused as that constraint.
+- Every port of every library gains its sealed base, or its idiom's like.
 - The ports of number, datetime, iregex and internet give each limit its kind and its figure.
 - Every port carries the figure of a `max_length` refusal as data, where today it does not.
 - Each hub's README lists its limits, and `docs/surface.md` names each port's shape.
@@ -129,9 +153,11 @@ A caller sees each change, so each is a minor version, in every port together.
 
 ## For the owner
 
-1. Whether the test above stands, and with it the table of limits.
-2. Whether `refuse_overflow`'s refusal and number's `RANGE` for an `int64` are limits.
-3. Whether a limit is a kind of its own in number, datetime and internet, and a subtype of the
-   syntax refusal in ltr8-iregex.
-4. Whether the case format stays at version 2, with a README list.
-5. Whether the order above is pinned in every hub.
+Ruled: the test; `refuse_overflow` a constraint and `RANGE` for an `int64` a limit; a sealed base
+for each library, with a limit kind in the four that have one; ltr8-iregex at 1.1; and the order not
+pinned. Still to rule:
+
+1. Whether the table of limits stands.
+2. Whether `refuse_overflow` is refused as the constraint of its own name, rewriting 109 cases.
+3. Whether the case format stays at version 2, with a README list.
+4. Whether the same reason and index are asked only of a text with one fault.
