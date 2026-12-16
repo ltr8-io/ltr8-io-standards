@@ -72,9 +72,9 @@ their upper bounds, and how to raise the one to the other, as
 The three closing sections are the template:
 
 - **Issues and contributions**: that this is a port of the project and where its hub is; that the
-  same version number means the same behaviour in each port; the ltr8.io line; that a problem is
-  reported at the hub's issues; that pull requests are not accepted and why; a link to the hub's
-  `CONTRIBUTING.md`.
+  same `MAJOR.MINOR` means the same behaviour in each port, and the patch is the port's own; the
+  ltr8.io line; that a problem is reported at the hub's issues; that pull requests are not accepted
+  and why; a link to the hub's `CONTRIBUTING.md`.
 - **Origin**: written for TSON, developed inside a TSON implementation, moved out with its
   history because it knows nothing of TSON and is useful without it.
 - **Licence**: `Copyright (c) 2026, [Litterat Pty Ltd](https://litterat.io).`, then
@@ -119,7 +119,8 @@ One in each port, for the people who use the library. No repository had one befo
 - An entry says what a user of the library sees: what was added, what changed, what was fixed. It
   names its hub issue. A change to the tests, the build or the documents alone has no entry.
 - **What breaks comes first**, with what the user has to do about it, such as compiling again.
-- A port with nothing to change still releases the project version, and its section says so.
+- A port with nothing to change still releases a minor or major version, and its section says so.
+  A patch of another port has no section in it.
 - A pull request that changes what a user sees adds its entry. The one that sets the version to the
   release gives the section its version and day, and the day is corrected where the registry's is
   another.

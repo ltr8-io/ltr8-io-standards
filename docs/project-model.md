@@ -86,8 +86,8 @@ work in the port, and the hub's does not restate it.
 
 - Issues live in the hub only. A report about any port, or the project, is filed at
   `https://github.com/ltr8-io/ltr8-<project>/issues`.
-- A hub issue is labelled with the ports it affects, sits in the milestone of the project version
-  that will ship it, and links the pull request that fixes it in each port.
+- A hub issue is labelled with the ports it affects, sits in the milestone of the version that
+  will ship it, and links the pull request that fixes it in each port.
 - Labels: `port: <language>` for each port, `all ports`, `conformance`, `hub`, `new port`.
   `all ports` stands in place of the per-port labels and includes a port added meanwhile.
 - A port's commits and pull requests name the hub issue as `Refs ltr8-io/ltr8-<project>#N`,
@@ -101,19 +101,30 @@ work in the port, and the hub's does not restate it.
 
 ## Versions
 
-- There is one project version, `X.Y.Z`. The same number means the same behaviour in every port,
-  and a conformance run that passed between the commits released.
-- A release is cut across all ports together. A port with nothing to change still releases the
-  number, and a fix that touches one port alone still moves the project version.
-- A Go port is tagged only when every port of the project is ready to release that version. In Go
-  the tag is the release, and it cannot be taken back.
-- The conformance suite at project version `X.Y.Z` is the hub at the tag `vX.Y.Z`.
+- The ports agree on `MAJOR.MINOR`, and the patch is each port's own, by the owner's ruling of
+  2026-12-16. Every port at `1.0.x` has the same surface and gives the answers of the conformance
+  suite at `1.0`, and a conformance run passed between the commits released. The project version
+  is that `MAJOR.MINOR`.
+- A minor version changes what a caller sees: a feature, a member of a closed set, or an answer the
+  suite asks for. It is released in every port together, and a port with nothing to change still
+  releases the number. A major version is released the same way.
+- A patch is one port's: a fix to a defect against the suite, to the cost, or to the build, or what
+  its language alone needs for its packaging and that breaks no dependent, such as a Cargo feature
+  that is on by default. It changes nothing of the surface and no answer the suite asks for. It is
+  released in that port alone, and moves no other port's number.
+- A Go port is tagged with a minor or major version only when every port of the project is ready to
+  release it, and with a patch when it is ready itself. In Go the tag is the release, and it cannot
+  be taken back.
+- The conformance suite at project version `MAJOR.MINOR` is the hub at the tag `vMAJOR.MINOR.0`.
+  The hub's own patch stays 0: a fix to the suite that changes no answer needs no release, and one
+  that changes an answer is a minor version.
 - A prerelease is a port's own and claims no alignment. Its spelling is its ecosystem's:
   `1.0.1-SNAPSHOT` in Maven, `1.0.1-rc.0` on npm, `1.0.1rc1` and `1.0.1.dev0` on PyPI.
 - A minor version may add a member to a closed set: an encoding, a reason or a constraint, by the
   owner's ruling of 2026-12-15. Every port says so where it lists the set, so that a caller who
   matches every member keeps a default arm. Rust marks such an enum `#[non_exhaustive]`.
-- A new port joins at the current project version, once it passes the suite.
+- A new port joins at the current project version, as its own `MAJOR.MINOR.0`, once it passes
+  the suite.
 - The hub's `README.md` table is the record of what each port has released.
 
 ## A change, from issue to release
@@ -125,9 +136,10 @@ work in the port, and the hub's does not restate it.
    the hub issue, and the hub issue links each.
 4. All ports green, and the conformance run passing. Each pull request merges on the owner's word
    for that pull request, as a merge commit (`gh pr merge <n> --merge`).
-5. The release of the project version in every port, each by its own Releasing section, on the
-   owner's word for that version of that port.
-6. The hub's README names the version each port has released, and the hub is tagged `vX.Y.Z`.
+5. The release: of a minor or major version in every port, and of a patch in the port it fixes,
+   each by its own Releasing section, on the owner's word for that version of that port.
+6. The hub's README names the version each port has released. The hub is tagged `vMAJOR.MINOR.0`
+   when every port has released a minor or major version; a patch moves no hub tag.
 
 A change of prose alone in a port (its README, its `CLAUDE.md`, a comment) needs no hub issue,
 does not move the project version, and commits to `main` when the owner says to commit. A change

@@ -131,7 +131,8 @@ others. `ltr8-unicode-identifier` also still has GitHub's nine default labels.
 
 - A milestone a project version, titled `X.Y.Z`. iregex has `1.0.0` (closed) and `1.0.1` (open);
   unicode-identifier has `1.0.1` (open).
-- The hub is tagged `vX.Y.Z` when every port has released the version. `ltr8-iregex` has
+- The hub is tagged `vMAJOR.MINOR.0` when every port has released a minor or major version. A
+  port's patch moves no hub tag. `ltr8-iregex` has
   `v1.0.0`. `ltr8-unicode-identifier` has no tag: its hub was made after the Java's 1.0.0.
 - Neither hub has a GitHub release.
 

@@ -60,8 +60,8 @@ session. The owner has decided these of it:
 - The ltr8 libraries count a text's length in code points, through this library.
 - A refusal holds nothing of the input, in every ltr8 library: no quotation, no field of the text
   and no cause from the host, but a reason, an index and a length or count. This library's
-  quotation, one set of escapes the same in every port at one version, is a caller's tool; a minor
-  release may change it.
+  quotation, one set of escapes the same in every port at one minor version, is a caller's tool; a
+  minor release may change it.
 - A negative limit is answered and not refused, a byte order mark is kept, and each ill-formed
   subpart of UTF-8 counts as one code point (Unicode section 3.9).
 
@@ -134,7 +134,11 @@ it is an open issue at that project's hub (`docs/inconsistencies.md`, Raised as 
 - **Only a release waits for the owner's word**: its version, its tag, and its publishing, which is
   the owner's own act. No new version is set anywhere, in a manifest or a document, until the owner
   has agreed that it is ready to be released. A commit to a branch waits for nothing. In Go a tag is
-  itself the release, so a Go port is tagged only when every port of the project is ready.
+  itself the release, so a Go port is tagged with a minor version only when every port of the
+  project is ready, and with a patch when it is ready itself.
+- **The ports of a project agree on `MAJOR.MINOR`, and the patch is each port's own.** A minor
+  version changes what a caller sees and is released in every port together; a patch fixes one
+  port and is released in that port alone (`docs/project-model.md`, Versions).
 - **An issue of documentation or configuration is closed as soon as its change is done.** Only an
   issue of code waits for a release. A README, another document or a configuration change is
   closed when it is on `main` in every repository it names.
