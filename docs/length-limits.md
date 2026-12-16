@@ -82,7 +82,9 @@ and an RSA modulus in decimal, 617 digits at 2,048 bits, take a choice. The limi
 and not the value: `1e12` is four octets, and a caller who wants no large value sets `max`. A URI
 has the 8,000 octets that RFC 9110 section 4.1 recommends. An identifier has 256, set when a length
 counted octets, because many languages take three octets of UTF-8 a character. Counted in code
-points it is unchanged, by the owner's ruling, so that no identifier accepted before is refused.
+points it is unchanged, by the owner's ruling. It counts the value after its normalization form, by
+a later ruling, and a text over 8,192 code points before the form is refused as a limit
+([`limits.md`](limits.md)).
 
 A number read to an exact value, an integer or a decimal, is held to the same limit a second time,
 on the digits it has when written out with no exponent. `1e-20000000` is eleven octets, and 1 added
