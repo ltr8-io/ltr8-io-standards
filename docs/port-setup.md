@@ -280,7 +280,10 @@ writer checks each before the pull request, in any language.
 - **A test over every short text counts those that are accepted.** One over an alphabet that could
   not begin a hexadecimal number compared 9.6 million texts, accepted none, and held nothing.
 - **A test that holds "at most" lets a smaller figure go stale.** A size that the README states is
-  asserted equal.
+  asserted equal, but for what a call allocates. By the owner's ruling of 2026-12-16 an allocation
+  test fails only when a call allocates more than its figure, never less, so that a host whose
+  runtime allocates less passes: the figure is a ceiling, and a call that allocates nothing is held
+  to exactly zero.
 - **A test that reads a clock is gated**, by an environment variable such as `LTR8_COST`, and run
   by hand. Without it the test asserts what is exact, as a ceiling of bytes, and reads no clock.
   ltr8-internet's Go failed a bound of 2,000 ns an octet under a busy machine.
