@@ -1,12 +1,10 @@
 # A limit is its own kind of refusal
 
-A proposal, not yet the owner's ruling. The owner asked for it on 2026-12-16, through the Java
-session, so that TSON can report a limit as Part 1 section 9.1's `LIMIT_EXCEEDED` and never as an
-invalid text. The test of a limit is the owner's, of the same day, and so are the rulings marked
-as his below. The rest rests on a survey of
-every hub and of the TypeScript, Python, Go and Rust ports at their `main` of 2026-12-16, and on
-the Java session's review of the Java ports at theirs. Where it says "the owner decides", it
-proposes and does not rule.
+The owner's rule, of 2026-12-16. He asked for it through the Java session, so that TSON can
+report a limit as Part 1 section 9.1's `LIMIT_EXCEEDED` and never as an invalid text, and ruled
+each part of it that day. It rests on a survey of every hub and of the TypeScript, Python, Go and
+Rust ports at their `main` of 2026-12-16, and on the Java session's review of the Java ports at
+theirs.
 
 ## The test
 
@@ -34,7 +32,8 @@ the figure with both. So every port carries the figure as data.
 
 ## The limits
 
-A bound no option moves is a limit. By the survey:
+A bound no option moves is a limit. These nine are the limits, by the owner's ruling. A port that
+finds one of them wrong, or a limit missing, says so to its hub.
 
 | Hub | Limit | It holds | Bound | Reported today as | Cases |
 |---|---|---|---|---|---:|
@@ -153,11 +152,14 @@ nothing the list does not.
 
 A caller sees each change, so each is a minor version, in every port together.
 
-## For the owner
+## The rulings
 
-Ruled: the test; `refuse_overflow` a constraint of its own name and `RANGE` for an `int64` a limit;
-a sealed base for each library, with a limit kind in the four that have one; ltr8-iregex at 1.1;
-the order not pinned, a port pushing back on a case that states the harder refusal; and the case
-format at version 2 with a README list. Still to rule:
+The owner ruled each part on 2026-12-16:
 
-1. Whether the table of limits stands.
+- the test, by the remedy its receiver needs;
+- the nine limits above, which implementers question where they find one wrong or one missing;
+- `refuse_overflow` a constraint of its own name, and `RANGE` for an `int64` a limit;
+- a sealed base for each library, and a limit kind in the four that have a limit;
+- ltr8-iregex's limits moved at 1.1;
+- the order not pinned, with a port pushing back on a case that states the harder refusal;
+- the case format at version 2, with each hub's README listing its limits.
