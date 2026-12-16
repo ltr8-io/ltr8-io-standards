@@ -125,7 +125,10 @@ it is an open issue at that project's hub (`docs/inconsistencies.md`, Raised as 
   sizes are in [`docs/length-limits.md`](docs/length-limits.md).
 - **No class of a Java library implements `Serializable`**, and none uses any other part of Java's
   serialization: it is old, and advised against. An exception inherits it from `Throwable`. Its
-  serialized form is no part of what a library promises, and no test holds it.
+  serialized form is no part of what a library promises, and no test holds it. No class declares a
+  `serialVersionUID`, each build passes `-Xlint:-serial`, no field is typed for serialization's
+  sake, and each library states that its refusals are not meant to be serialized and that no
+  serialized form is kept between versions (the owner, 2026-12-16).
 - **The ports give the same reason and index for the same text**, and not the same verdict alone,
   since more languages are to follow. A difference on purpose is in the hub's `docs/differences.md`.
 - **What turns on Unicode follows the host's version**, and no version is fixed for the family. Two
