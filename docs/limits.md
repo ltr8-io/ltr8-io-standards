@@ -59,7 +59,7 @@ Three of ltr8-datetime's reasons are bounds the library chose for the value it h
 
 - `FRACTION_LENGTH`, ten fraction digits or more, where RFC 3339 sets no count;
 - `MAGNITUDE`, a duration past 2^63 - 1 nanoseconds;
-- `MONTHS_RANGE`.
+- `MONTHS_RANGE`, a period's months past a signed 32-bit count, the library's range for a period.
 
 The owner decides whether a bound of the value held is a limit, as a bound of the text read is.
 
@@ -178,7 +178,7 @@ The Java session counts the hub cases a split of `max_length` would touch: about
    `FRACTION_LENGTH`, `MAGNITUDE` and `MONTHS_RANGE`, number's `refuse_overflow` and Punycode's
    `OVERFLOW`.
 4. Whether a limit is a kind of its own or a marker on the constraint refusal. The recommendation is
-   a kind of its own in the seven unreleased libraries. In iregex and unicode-identifier, it is a
+   a kind of its own in the six unreleased libraries with a limit. In iregex and unicode-identifier, it is a
    subtype of the refusal it was, so that no 1.x caller breaks.
 5. Whether the case format stays at version 2, with a README list, or goes to version 3.
 6. Whether the order above is pinned in every hub.
