@@ -128,7 +128,8 @@ One in each port, for the people who use the library. No repository had one befo
 ```markdown
 # Changelog
 
-What each version of `<package>` changed. The versions are the project's, the same in every port.
+What each version of `<package>` changed. Its `MAJOR.MINOR` is the project's, the same in every
+port; its patch is this port's own.
 
 ## Unreleased
 
