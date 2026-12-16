@@ -32,7 +32,7 @@ the figure with both. So every port carries the figure as data.
 
 ## The limits
 
-A bound no option moves is a limit. These ten are the limits, by the owner's rulings. A port that
+A bound no option moves is a limit. These eleven are the limits, by the owner's rulings. A port that
 finds one of them wrong, or a limit missing, says so to its hub.
 
 | Hub | Limit | It holds | Bound | Reported today as | Cases |
@@ -46,12 +46,16 @@ finds one of them wrong, or a limit missing, says so to its hub.
 | iregex | nesting | groups open at once | 1,000 | syntax | 35 |
 | iregex | a quantifier's count | its figure | 2^31 - 1 | syntax | 33 |
 | internet | Punycode | a text read or written | 256 code points | syntax, `TOO_LONG` | 21 |
-| unicode-identifier | `INPUT_LENGTH` | a text before its form, the input ceiling | 8,192 code points | none: a new rule | 25 |
+| unicode-identifier | `INPUT_LENGTH` | a text before its form, the input ceiling | 8,192 code points | none: a new rule | 32 |
+| unicode-identifier | `MARKS_IN_A_ROW` | marks in a row, counted in the text as written, before its form | 30 | none: a new rule | 105 |
 
 The cases are those of each hub's `main` of 2026-12-16 whose refusal is the limit's. The first nine
 hold 728. The tenth came with its rule, the owner's of the same day, that a parser of identifiers
 counts `min_length` and `max_length` on the value after its form, and refuses a text over 8,192 code
-points before the form is put on it.
+points before the form is put on it. The eleventh came with the owner's ruling of the same day that
+a parser of identifiers refuses more than 30 marks in a row, as written, before the form, so that
+the form's reordering is bounded (ltr8-io/ltr8-unicode-identifier#34, #75). Their cases are those
+of the hub's `main` after #75.
 
 `refuse_overflow` is a constraint, by the owner's ruling: the caller turns it off, and the float
 read answers an infinity. Today its refusal is `RANGE`, the limit's reason, in 109 cases. By the
@@ -181,7 +185,7 @@ The owner ruled each part on 2026-12-16:
 
 - the test, by the remedy its receiver needs;
 - the nine limits above, which implementers question where they find one wrong or one missing, and
-  the tenth, unicode-identifier's input ceiling;
+  the tenth, unicode-identifier's input ceiling, and the eleventh, its marks in a row;
 - `refuse_overflow` a constraint of its own name, and `RANGE` for an `int64` a limit;
 - a sealed base for each library, and a limit kind in each that has a limit;
 - the base named `XParserException`, after its parser, in every library, one base for each family
