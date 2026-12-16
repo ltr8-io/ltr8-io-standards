@@ -68,26 +68,36 @@ by the figure, which equals the ceiling the hub's README states.
 The owner's direction for the shape, of 2026-12-16, in the Java:
 
 ```java
-public sealed abstract class MediaTypeException extends IllegalArgumentException
+public sealed abstract class MediaTypeParserException extends IllegalArgumentException
         permits MediaTypeSyntaxException, MediaTypeConstraintException { … }
 ```
 
 - **Each library has a sealed base,** which permits only the kinds it throws. A caller catches the
   base and switches over it, checked for completeness with no `default`, or catches
   `IllegalArgumentException` as today.
+- **The base is named after the parser that throws it,** `XParserException`, by the owner's ruling:
+  `BytesParserException`, `MediaTypeParserException`, `JsonPointerParserException`,
+  `UuidParserException`, `NumberParserException`, `IRegexParserException` and
+  `IdentifierParserException`. A library with several families has a base for each family that
+  shares a syntax exception, named after its parser, or after the family where two parsers share
+  one. Two keep a name of their own: ltr8-unicode-units' `Utf8Exception`, since it has no parser
+  class, and ltr8-datetime's `DateTimeException` over its date, time and date-time refusals.
 - **No kind is renamed.** `XSyntaxException` and `XConstraintException` keep their names, and a
   superclass put between them and `IllegalArgumentException` breaks no source and no binary.
   "Constraint" keeps one meaning: an option the caller can move.
 - **A library with a limit adds `XLimitException`,** with an enum of its limits and the figure as
   data: number, datetime, iregex and internet. The six others add no empty class. In those four,
   the refusal function a caller gives a parser's builder gains `limit(text, from, to, limit,
-  figure)`.
+  bound)`.
+- **The figure is `bound()`,** by the owner's ruling: on a constraint refusal, the figure the text
+  was held to, or -1 where the constraint has none, as `index()` answers where it names no
+  position. The refusal functions name the parameter `bound`. Each port uses its own idiom's
+  none: `None` in Python and Rust, -1 in Go to match its index.
 - **A new kind is a change a caller sees.** A library that gains its first limit, or any new kind,
   breaks a switch checked for completeness. Each library's rule that a minor version may add a
   reason, and that a caller keeps a default arm, gains a sentence saying so.
-- **ltr8-iregex moves its limits at 1.1,** by the owner's ruling: "we release 1.1 with the changes.
-  I know of no users of the library so far so I'm happy making a few breaking changes in a minor
-  release." Its expansion, nesting and quantity limits move from syntax to its limit kind, with no
+- **ltr8-iregex moves its limits at 1.1,** by the owner's ruling, a minor version with a break he
+  accepts. Its expansion, nesting and quantity limits move from syntax to its limit kind, with no
   subtype of syntax between. ltr8-unicode-identifier has no limit, and gains its sealed base alone.
 - **Every port has the same kinds in its own idiom:** an exception hierarchy in Python and in
   TypeScript, the targets of `errors.As` in Go, an enum with a variant for each kind in Rust.
@@ -160,6 +170,9 @@ The owner ruled each part on 2026-12-16:
 - the nine limits above, which implementers question where they find one wrong or one missing;
 - `refuse_overflow` a constraint of its own name, and `RANGE` for an `int64` a limit;
 - a sealed base for each library, and a limit kind in the four that have a limit;
+- the base named `XParserException`, after its parser, with `Utf8Exception` and `DateTimeException`
+  kept, and one base for each family that shares a syntax exception;
+- the figure's accessor `bound()`, -1 where there is none;
 - ltr8-iregex's limits moved at 1.1;
 - the order not pinned, with a port pushing back on a case that states the harder refusal;
 - the case format at version 2, with each hub's README listing its limits.
