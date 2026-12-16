@@ -63,9 +63,9 @@ by the figure, which equals the ceiling the hub's README states.
 ## What a port answers
 
 - **A limit is a kind of its own,** told from syntax and from a constraint without reading the
-  message. In the six unreleased libraries with a limit it is a kind of its own. In ltr8-iregex,
-  released at 1.0.0 in Java, TypeScript and Python, it is a subtype of the syntax refusal it was,
-  so that no 1.x caller breaks.
+  message. In number, datetime and internet, which are unreleased, it is a kind of its own. In
+  ltr8-iregex, released at 1.0.0 in Java, TypeScript and Python, it is a subtype of the syntax
+  refusal it was, so that no 1.x caller breaks.
 - **Every limit and every `max_length` refusal carries its figure as data.** The figure is the
   bound, not anything of the input, by the rule of 2026-12-15. ltr8-bytes' `count` stays.
 - **The shape is each port's,** in its own idiom: a class or a kind in Java and TypeScript, an
@@ -131,7 +131,7 @@ A caller sees each change, so each is a minor version, in every port together.
 
 1. Whether the test above stands, and with it the table of limits.
 2. Whether `refuse_overflow`'s refusal and number's `RANGE` for an `int64` are limits.
-3. Whether a limit is a kind of its own in the unreleased libraries, and a subtype of the syntax
-   refusal in ltr8-iregex.
+3. Whether a limit is a kind of its own in number, datetime and internet, and a subtype of the
+   syntax refusal in ltr8-iregex.
 4. Whether the case format stays at version 2, with a README list.
 5. Whether the order above is pinned in every hub.
