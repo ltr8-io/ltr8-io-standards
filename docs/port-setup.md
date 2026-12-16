@@ -315,7 +315,7 @@ Identical in both Java ports but for names and the unicode-identifier's table ge
 |---|---|
 | Build | Gradle, Kotlin DSL, wrapper 9.9.3; plugins `java-library`, `maven-publish`, `signing` and no other |
 | Baseline | `options.release.set(21)` on every compile, so any JDK from 21 builds the same classes |
-| Lint | `-Xlint:all`, `-Xlint:-module`; Javadoc under `Xdoclint:all,-missing` |
+| Lint | `-Xlint:all`, `-Xlint:-module`, `-Xlint:-serial`, since no class is serialized and none declares a `serialVersionUID`; Javadoc under `Xdoclint:all,-missing` |
 | Tests | JUnit Jupiter, through the BOM `org.junit:junit-bom:6.0.3`; the only dependency |
 | Module | `module-info.java`, exporting one package |
 | Jars | The library, sources and Javadoc; each carries `LICENSE` and `NOTICE` in `META-INF` |

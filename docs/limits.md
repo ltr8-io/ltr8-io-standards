@@ -75,13 +75,16 @@ public sealed abstract class MediaTypeParserException extends IllegalArgumentExc
 - **Each library has a sealed base,** which permits only the kinds it throws. A caller catches the
   base and switches over it, checked for completeness with no `default`, or catches
   `IllegalArgumentException` as today.
+- **A library or a family with a single kind of refusal has no base,** by the owner's ruling, and
+  gains one when a second kind arrives, which breaks no source and no binary. ltr8-unicode-units,
+  whose `Utf8SyntaxException` is its one kind, stays as it is, and so does internet's MAC address
+  family.
 - **The base is named after the parser that throws it,** `XParserException`, by the owner's ruling:
   `BytesParserException`, `MediaTypeParserException`, `JsonPointerParserException`,
   `UuidParserException`, `NumberParserException`, `IRegexParserException` and
   `IdentifierParserException`. A library with several families has a base for each family that
   shares a syntax exception, named after its parser, or after the family where two parsers share
-  one. Two keep a name of their own: ltr8-unicode-units' `Utf8Exception`, since it has no parser
-  class, and ltr8-datetime's `DateTimeException` over its date, time and date-time refusals.
+  one. ltr8-datetime keeps `DateTimeException` over its date, time and date-time refusals.
 - **No kind is renamed.** `XSyntaxException` and `XConstraintException` keep their names, and a
   superclass put between them and `IllegalArgumentException` breaks no source and no binary.
   "Constraint" keeps one meaning: an option the caller can move.
@@ -170,8 +173,8 @@ The owner ruled each part on 2026-12-16:
 - the nine limits above, which implementers question where they find one wrong or one missing;
 - `refuse_overflow` a constraint of its own name, and `RANGE` for an `int64` a limit;
 - a sealed base for each library, and a limit kind in the four that have a limit;
-- the base named `XParserException`, after its parser, with `Utf8Exception` and `DateTimeException`
-  kept, and one base for each family that shares a syntax exception;
+- the base named `XParserException`, after its parser, with `DateTimeException` kept, one base for
+  each family that shares a syntax exception, and none where there is one kind;
 - the figure's accessor `bound()`, -1 where there is none;
 - ltr8-iregex's limits moved at 1.1;
 - the order not pinned, with a port pushing back on a case that states the harder refusal;
