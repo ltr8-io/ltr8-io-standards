@@ -55,7 +55,8 @@ read answers an infinity. Today its refusal is `RANGE`, the limit's reason, in 1
 proposed that it be refused as the constraint `refuse_overflow`, as every other constraint is
 named for its option, so that `RANGE` is the limit alone; the 109 cases are rewritten.
 
-ltr8-uuid and ltr8-unicode-units have no limit. ltr8-jsonpointer's array index past 2^53 - 1 is no refusal: the token is read, with no value.
+ltr8-uuid and ltr8-unicode-units have no limit. ltr8-jsonpointer's array index past 2^53 - 1 is no
+refusal: the token is read, with no value.
 
 `max_length` is a constraint, as every port reports it today. A caller raises it up to its
 ceiling, eight times the default (`docs/length-limits.md`), and a ceiling past that is refused when
@@ -132,12 +133,13 @@ the cheapest judgement, and ltr8-number#55's cases, which every port passes, sta
 ## The cases
 
 Proposed: the case format stays at version 2, and no case changes but the 109 of `refuse_overflow`.
-The limits are the same in every port, since each library sets them and none follows the host.
-A limit's case keeps its refusal as it is, a reason or a constraint. Each hub's README gains a
+The limits are the same in every port, since each library sets them and none follows the host. A
+limit's case keeps its refusal as it is, a reason or a constraint. Each hub's README gains a
 section, `## The limits`, which lists each reason or constraint that is a limit, what it holds and
 its bound, and the ceiling of each `max_length`; the checker holds the list to the suite. A reader
-maps the list onto its port's kind of refusal. A version 3, with a key of the limit's own, would have every reader of every port
-refuse the suite until it is changed, and says nothing the list does not.
+maps the list onto its port's kind of refusal. A version 3, with a key of the limit's own, would
+have every reader of every port refuse the suite until it is changed, and says nothing the list does
+not.
 
 ## What would change
 
