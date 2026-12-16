@@ -84,7 +84,8 @@ public sealed abstract class MediaTypeParserException extends IllegalArgumentExc
   `UuidParserException`, `NumberParserException`, `IRegexParserException` and
   `IdentifierParserException`. A library with several families has a base for each family that
   shares a syntax exception, named after its parser, or after the family where two parsers share
-  one. ltr8-datetime keeps `DateTimeException` over its date, time and date-time refusals.
+  one. ltr8-datetime keeps `DateTimeException` over its date, time and date-time refusals, for its
+  clash with `java.time`, and has `SpanParserException` over its duration and period refusals.
 - **No kind is renamed.** `XSyntaxException` and `XConstraintException` keep their names, and a
   superclass put between them and `IllegalArgumentException` breaks no source and no binary.
   "Constraint" keeps one meaning: an option the caller can move.
