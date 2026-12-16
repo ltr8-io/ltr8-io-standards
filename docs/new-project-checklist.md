@@ -119,7 +119,8 @@ Each is the owner's own account and act.
 
 ## Joining
 
-26. The release of the project version in every port, each by its own Releasing section.
+26. The release of the first version, `MAJOR.MINOR.0`, in every port, each by its own Releasing
+    section.
 27. The hub: each port's row in `README.md` and in `CLAUDE.md`, its option in the issue form, its
     label. The hub tagged `vX.Y.Z`.
 28. The website, which is its agent's to change: the project in `src/data/registry.ts`, an
