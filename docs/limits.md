@@ -51,8 +51,8 @@ A bound no option moves is a limit. By the survey:
 The cases are those of each hub's `main` of 2026-12-16 whose refusal is the limit's, 728 in all.
 
 `refuse_overflow` is a constraint, by the owner's ruling: the caller turns it off, and the float
-read answers an infinity. Today its refusal is `RANGE`, the limit's reason, in 109 cases. It is
-proposed that it be refused as the constraint `refuse_overflow`, as every other constraint is
+read answers an infinity. Today its refusal is `RANGE`, the limit's reason, in 109 cases. By the
+owner's ruling it is refused as the constraint `refuse_overflow`, as every other constraint is
 named for its option, so that `RANGE` is the limit alone; the 109 cases are rewritten.
 
 ltr8-uuid and ltr8-unicode-units have no limit. ltr8-jsonpointer's array index past 2^53 - 1 is no
@@ -124,22 +124,22 @@ The order is not pinned, by the owner's ruling: a port judges whatever it can ju
 read answers its first refusal and no other, and none collects them. A port never reads past a
 limit to find a verdict.
 
-This meets the owner's rule that the ports give the same reason and index for the same text, where
-a text has more than one fault: a text both too long and malformed may be refused for either. It is
-proposed that the rule hold for a text with one fault, and that a hub state no case of two faults
-unless every port already gives one answer. Every port judges `max_length` first today, since it is
-the cheapest judgement, and ltr8-number#55's cases, which every port passes, stay.
+The ports still give the same reason and index for the same text, and where a text has more than
+one fault, the hub's case states which. A port that finds the stated refusal harder or slower to
+reach than another pushes back, by the owner's ruling, and the hub changes the case where the
+port is right. Every port judges `max_length` first today, since it is the cheapest judgement, and
+ltr8-number#55's cases, which every port passes, stay.
 
 ## The cases
 
-Proposed: the case format stays at version 2, and no case changes but the 109 of `refuse_overflow`.
-The limits are the same in every port, since each library sets them and none follows the host. A
-limit's case keeps its refusal as it is, a reason or a constraint. Each hub's README gains a
-section, `## The limits`, which lists each reason or constraint that is a limit, what it holds and
-its bound, and the ceiling of each `max_length`; the checker holds the list to the suite. A reader
-maps the list onto its port's kind of refusal. A version 3, with a key of the limit's own, would
-have every reader of every port refuse the suite until it is changed, and says nothing the list does
-not.
+By the owner's ruling, the case format stays at version 2, and no case changes but the 109 of
+`refuse_overflow`. The limits are the same in every port, since each library sets them and none
+follows the host. A limit's case keeps its refusal as it is, a reason or a constraint. Each hub's
+README gains a section, `## The limits`, which lists each reason or constraint that is a limit, what
+it holds and its bound, and the ceiling of each `max_length`; the checker holds the list to the
+suite. A reader maps the list onto its port's kind of refusal. A version 3, with a key of the
+limit's own, would have every reader of every port refuse the suite until it is changed, and says
+nothing the list does not.
 
 ## What would change
 
@@ -155,11 +155,9 @@ A caller sees each change, so each is a minor version, in every port together.
 
 ## For the owner
 
-Ruled: the test; `refuse_overflow` a constraint and `RANGE` for an `int64` a limit; a sealed base
-for each library, with a limit kind in the four that have one; ltr8-iregex at 1.1; and the order not
-pinned. Still to rule:
+Ruled: the test; `refuse_overflow` a constraint of its own name and `RANGE` for an `int64` a limit;
+a sealed base for each library, with a limit kind in the four that have one; ltr8-iregex at 1.1;
+the order not pinned, a port pushing back on a case that states the harder refusal; and the case
+format at version 2 with a README list. Still to rule:
 
 1. Whether the table of limits stands.
-2. Whether `refuse_overflow` is refused as the constraint of its own name, rewriting 109 cases.
-3. Whether the case format stays at version 2, with a README list.
-4. Whether the same reason and index are asked only of a text with one fault.
