@@ -32,7 +32,7 @@ the figure with both. So every port carries the figure as data.
 
 ## The limits
 
-A bound no option moves is a limit. These nine are the limits, by the owner's ruling. A port that
+A bound no option moves is a limit. These ten are the limits, by the owner's rulings. A port that
 finds one of them wrong, or a limit missing, says so to its hub.
 
 | Hub | Limit | It holds | Bound | Reported today as | Cases |
@@ -46,8 +46,12 @@ finds one of them wrong, or a limit missing, says so to its hub.
 | iregex | nesting | groups open at once | 1,000 | syntax | 35 |
 | iregex | a quantifier's count | its figure | 2^31 - 1 | syntax | 33 |
 | internet | Punycode | a text read or written | 256 code points | syntax, `TOO_LONG` | 21 |
+| unicode-identifier | `INPUT_LENGTH` | a text before its form, the input ceiling | 8,192 code points | none: a new rule | 25 |
 
-The cases are those of each hub's `main` of 2026-12-16 whose refusal is the limit's, 728 in all.
+The cases are those of each hub's `main` of 2026-12-16 whose refusal is the limit's. The first nine
+hold 728. The tenth came with its rule, the owner's of the same day, that a parser of identifiers
+counts `min_length` and `max_length` on the value after its form, and refuses a text over 8,192 code
+points before the form is put on it.
 
 `refuse_overflow` is a constraint, by the owner's ruling: the caller turns it off, and the float
 read answers an infinity. Today its refusal is `RANGE`, the limit's reason, in 109 cases. By the
@@ -91,7 +95,8 @@ public sealed abstract class MediaTypeParserException extends IllegalArgumentExc
   superclass put between them and `IllegalArgumentException` breaks no source and no binary.
   "Constraint" keeps one meaning: an option the caller can move.
 - **A library with a limit adds `XLimitException`,** with an enum of its limits and the figure as
-  data: number, datetime, iregex and internet. The six others add no empty class. In those four,
+  data: number, datetime, iregex, internet and unicode-identifier. The five others add no empty
+  class. In those five,
   the refusal function a caller gives a parser's builder gains `limit(text, from, to, limit,
   bound, index)`. A limit refusal carries its index, as the cases state one.
 - **The figure is `bound()`,** by the owner's ruling: on a constraint refusal, the length the text
@@ -105,7 +110,7 @@ public sealed abstract class MediaTypeParserException extends IllegalArgumentExc
   reason, and that a caller keeps a default arm, gains a sentence saying so.
 - **ltr8-iregex moves its limits at 1.1,** by the owner's ruling, a minor version with a break he
   accepts. Its expansion, nesting and quantity limits move from syntax to its limit kind, with no
-  subtype of syntax between. ltr8-unicode-identifier has no limit, and gains its sealed base alone.
+  subtype of syntax between.
 - **Every port has the same kinds in its own idiom:** an exception hierarchy in Python and in
   TypeScript, the targets of `errors.As` in Go, an enum with a variant for each kind in Rust.
 - **Every limit and every `max_length` refusal carries its figure as data.** The figure is the
@@ -162,7 +167,8 @@ nothing the list does not.
 - The 728 cases above become limits by their hub's list, and none of them is rewritten.
 - number's 109 cases of `refuse_overflow` are refused as that constraint.
 - Every port of every library gains its sealed base, or its idiom's like.
-- The ports of number, datetime, iregex and internet give each limit its kind and its figure.
+- The ports of number, datetime, iregex, internet and unicode-identifier give each limit its kind
+  and its figure.
 - Every port carries the figure of a `max_length` refusal as data, where today it does not.
 - Each hub's README lists its limits, and `docs/surface.md` names each port's shape.
 - `docs/length-limits.md` points here.
@@ -174,9 +180,10 @@ A caller sees each change, so each is a minor version, in every port together.
 The owner ruled each part on 2026-12-16:
 
 - the test, by the remedy its receiver needs;
-- the nine limits above, which implementers question where they find one wrong or one missing;
+- the nine limits above, which implementers question where they find one wrong or one missing, and
+  the tenth, unicode-identifier's input ceiling;
 - `refuse_overflow` a constraint of its own name, and `RANGE` for an `int64` a limit;
-- a sealed base for each library, and a limit kind in the four that have a limit;
+- a sealed base for each library, and a limit kind in each that has a limit;
 - the base named `XParserException`, after its parser, in every library, one base for each family
   that shares a syntax exception, and none where there is one kind;
 - the figure's accessor `bound()`, -1 where there is none;
