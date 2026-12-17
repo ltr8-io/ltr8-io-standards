@@ -512,7 +512,10 @@ where the library uses `decimal`, `python -m build`, `twine check --strict dist/
 
 The trusted publisher is set on PyPI: owner `ltr8-io`, the repository, the workflow `release.yml`,
 the environment `pypi`. Before the first upload it is a pending publisher on the owner's account,
-which reserves no name.
+which reserves no name. An account holds at most three pending publishers at a time, so first
+releases go three at a time (2026-12-17). The environment `pypi`, with the owner as its required
+reviewer and the tags `v*` alone admitted, is made before the first tag: a tag pushed with no such
+environment has GitHub make an unprotected one, and the upload waits for nobody.
 
 ## Rust
 
@@ -644,7 +647,10 @@ needs, by the documents of Cargo and crates.io:
    to `target/package/`, and `cargo package --list` names its files, for that review.
 2. **The first version is the owner's to publish by hand**, with a token of their own. crates.io has
    no pending publisher, as PyPI has, so trusted publishing starts from the second. Nothing but
-   publishing takes a name.
+   publishing takes a name. crates.io limits how many new crates an account publishes in a short
+   time, and answers `429 Too Many Requests` with the time to try again: eight first releases in
+   an hour met it on 2026-12-17. A tag made before the refusal stays, and the crate is published
+   from it once the time has passed.
 3. **A trusted publisher after that**, set by the owner in the crate's settings on crates.io: owner
    `ltr8-io`, the repository, the workflow `release.yml`, and an environment.
 4. **`release.yml`, on a pushed tag `v*`, in two jobs, as the Python's.** The first refuses a tag
@@ -834,7 +840,10 @@ is off, since a `go.sum` keys it. Every step runs on both.
    moved or deleted.
 7. **After the tag, the proxy is asked once**, which lists the version and brings it to pkg.go.dev:
    `GOPROXY=proxy.golang.org go list -m ltr8.io/<project>@vX.Y.Z`. pkg.go.dev
-   shows the documentation of a module whose `LICENSE` it knows, and Apache-2.0 is one.
+   shows the documentation of a module whose `LICENSE` it knows, and Apache-2.0 is one. Once the
+   port and every ltr8 module it requires are released, `GOPRIVATE` comes out of its CI and its
+   `CLAUDE.md`, and CI fetches as a user's build does, through the proxy and the checksum database.
+   The ten ports took it out on 2026-12-17, each `go.sum` first checked against sum.golang.org.
 8. **A bad version is retracted**, and not removed: a `retract` in the `go.mod` of a later version
    tells Go to pass it over. That takes a new version, which is the project's, in every port.
 9. **A major version from 2 is in the import path**, `ltr8.io/<project>/v2`, and in `go.mod`
