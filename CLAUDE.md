@@ -32,18 +32,18 @@ libraries. Both are ways to manage a port's work, and the work decides which.
 
 | Project | Standard | Hub directory | Ports | State |
 |---|---|---|---|---|
-| ltr8-iregex | I-Regexp, RFC 9485 | `../ltr8-iregex` | Java, TypeScript, Python, Go, Rust | 1.0.0 released by the Java, the TypeScript and the Python; the Go and the Rust hold a first implementation, assessed and merged |
-| ltr8-unicode-identifier | UAX #31, UAX #15, UTS #39 | `../ltr8-unicode-identifier` | Java, TypeScript, Python, Go, Rust | 1.0.0 released by the Java; the TypeScript joins at 1.0.1; the Python, the Go and the Rust hold a first implementation, assessed and merged |
-| ltr8-uuid | UUIDs, RFC 9562 | `../ltr8-uuid` | Java, TypeScript, Python, Go, Rust | each port holds a first implementation, assessed and merged; nothing released |
-| ltr8-bytes | Base encodings, RFC 4648 | `../ltr8-bytes` | Java, TypeScript, Python, Go, Rust | each port holds a first implementation, assessed and merged; nothing released |
-| ltr8-datetime | Dates, times and durations, RFC 3339 | `../ltr8-datetime` | Java, TypeScript, Python, Go, Rust | each port holds a first implementation, assessed and merged; nothing released |
-| ltr8-http | HTTP field values: the media type, RFC 6838, RFC 9110, RFC 6839 | `../ltr8-http` | Java, TypeScript, Python, Go, Rust | each port holds a first implementation, assessed and merged; nothing released |
-| ltr8-internet | Network identifiers: RFC 3986, RFC 3987, RFC 4291, RFC 4632, RFC 9542, IDNA2008, RFC 5322 | `../ltr8-internet` | Java, TypeScript, Python, Go, Rust | each port holds a first implementation, assessed and merged; nothing released |
-| ltr8-number | A number's text: RFC 8259 and wider forms | `../ltr8-number` | Java, TypeScript, Rust, Go, Python | each port holds a first implementation, reviewed and merged; nothing released |
-| ltr8-jsonpointer | JSON Pointer, RFC 6901 | `../ltr8-jsonpointer` | Java, TypeScript, Python, Go, Rust | each port holds a first implementation, assessed and merged; nothing released |
-| ltr8-unicode-units | Text in Unicode's units: code points, UTF-8 bytes, UTF-16 units, and a quotation for a caller's message | `../ltr8-unicode-units` | Java, TypeScript, Python, Go, Rust | 1.0.0 released by all five, on 2026-12-15 and 2026-12-16 |
+| ltr8-iregex | I-Regexp, RFC 9485 | `../ltr8-iregex` | Java, TypeScript, Python, Go, Rust | 1.1.0 released by all five; the Java, the TypeScript and the Python released 1.0.0 before it |
+| ltr8-unicode-identifier | UAX #31, UAX #15, UTS #39 | `../ltr8-unicode-identifier` | Java, TypeScript, Python, Go, Rust | 1.1.0 released by all five; the Java and the TypeScript released 1.0.1 before it |
+| ltr8-uuid | UUIDs, RFC 9562 | `../ltr8-uuid` | Java, TypeScript, Python, Go, Rust | 1.0.0 released by all five, on 2026-12-17 |
+| ltr8-bytes | Base encodings, RFC 4648 | `../ltr8-bytes` | Java, TypeScript, Python, Go, Rust | 1.0.0 released by all five, on 2026-12-17 |
+| ltr8-datetime | Dates, times and durations, RFC 3339 | `../ltr8-datetime` | Java, TypeScript, Python, Go, Rust | 1.0.0 released by all five, on 2026-12-17 |
+| ltr8-http | HTTP field values: the media type, RFC 6838, RFC 9110, RFC 6839 | `../ltr8-http` | Java, TypeScript, Python, Go, Rust | 1.0.0 released by all five, on 2026-12-17 |
+| ltr8-internet | Network identifiers: RFC 3986, RFC 3987, RFC 4291, RFC 4632, RFC 9542, IDNA2008, RFC 5322 | `../ltr8-internet` | Java, TypeScript, Python, Go, Rust | 1.0.0 released by all five, on 2026-12-17; the Java and the TypeScript 1.0.1 the same day |
+| ltr8-number | A number's text: RFC 8259 and wider forms | `../ltr8-number` | Java, TypeScript, Rust, Go, Python | 1.0.0 released by all five, on 2026-12-17 |
+| ltr8-jsonpointer | JSON Pointer, RFC 6901 | `../ltr8-jsonpointer` | Java, TypeScript, Python, Go, Rust | 1.0.0 released by all five, on 2026-12-17 |
+| ltr8-unicode-units | Text in Unicode's units: code points, UTF-8 bytes, UTF-16 units, and a quotation for a caller's message | `../ltr8-unicode-units` | Java, TypeScript, Python, Go, Rust | 1.0.0 released by all five, on 2026-12-15 and 2026-12-16; the Go and the Rust 1.0.1 since |
 
-The Java and the TypeScript of the seven with nothing released were imported from the TSON
+The Java and the TypeScript of the seven libraries of atoms and values were imported from the TSON
 implementations in December 2026. Their Python, Go and Rust were written from each hub:
 ltr8-number's first (`docs/number-pilot.md`), then by 2026-12-15 the 23 of `docs/new-languages.md`,
 which are the Python, Go and Rust of the six others and of ltr8-unicode-identifier, and the Go and
@@ -182,10 +182,11 @@ and values: ltr8-bytes, ltr8-datetime, ltr8-http, ltr8-internet, ltr8-jsonpointe
 ltr8-uuid. Each is now in its own repositories. TSON moves to the published artifacts after 1.0.0,
 and runs its own tests over each port before one is tagged.
 
-Before 1.0.0 the owner wants the length limits ([`docs/length-limits.md`](docs/length-limits.md)) in
-the six libraries that need them, the TypeScript's host names judged by the host's Unicode
-(ltr8-io/ltr8-internet#24), and the follow-ups open at the hubs under the milestone 1.0.0. The
-hubs' manager sessions stay stopped, by the owner, and this session manages that work.
+Before 1.0.0 the owner wanted the length limits ([`docs/length-limits.md`](docs/length-limits.md))
+in the six libraries that need them, the TypeScript's host names judged by the host's Unicode
+(ltr8-io/ltr8-internet#24), and the follow-ups open at the hubs under the milestone 1.0.0. Every
+port of the ten libraries was released on 2026-12-17, under this session's management. The hubs'
+manager sessions stay stopped, by the owner.
 
 These seven are the projects made under the family dependency rule, the refusal convention and this
 direction. The hubs of ltr8-iregex and ltr8-unicode-identifier are not told of them until
