@@ -15,8 +15,58 @@ A project is one library in several languages that must behave alike. It is made
 - **Its pages on the website**, https://ltr8.io, which another agent builds from the hub and the
   ports' READMEs.
 
-All repositories of a project are sibling directories on the development machine, and the hub's
-scripts find the ports at `../<hub>-<language>` unless an environment variable names another place.
+## On the development machine
+
+Since 2026-12-18 the clones are sorted by kind, under one directory:
+
+| Directory | What it holds |
+|---|---|
+| `hubs/` | Each project's hub, `hubs/<hub>` |
+| `java/`, `typescript/`, `python/`, `go/`, `rust/` | Each language's ports, `<language>/<hub>-<language>` |
+| `ltr8-io-standards/` | This repository |
+| `ltr8-io/` | The website |
+| `github/` | The organisation's `.github` repository |
+
+Until then all repositories of a project were sibling directories, and what the hubs and the ports
+hold was written for that. None of it has been changed. What it comes to:
+
+- **A port reads its hub from GitHub**, at the commit it pins, and its tests pass with no hub on
+  the machine. A fetch script that takes the commit from a sibling `../<hub>` where one holds it
+  finds none, and fetches from GitHub: the Java ports' but ltr8-unicode-identifier's, every Python
+  port's, and the TypeScript, Go and Rust of ltr8-iregex.
+- **So a port reads a hub's commit once it is pushed.** Before that, `LTR8_HUB_<NAME>` names the
+  hub's checkout to the reader of a Python, Go or Rust port, but ltr8-iregex's, and of a TypeScript
+  port, but ltr8-iregex's and ltr8-unicode-identifier's. The Rust of ltr8-unicode-units reads
+  `LTR8_HUB_UNITS` instead (`tests/hub/main.rs`, `scripts/test-planted.sh`), and the Rust of
+  ltr8-iregex reads `LTR8_IREGEX_SUITE`, which names a hub's `conformance/cases`
+  (`tests/conformance/suite.rs`). In the Go of ltr8-unicode-identifier, `normalization_test.go`
+  reads `NormalizationTest.txt` at `../../unicode/<version>/` from the directory
+  `LTR8_HUB_UNICODE_IDENTIFIER` names. `scripts/fetch-references.sh` puts it there beside the hub
+  it fetches, and the hub does not hold it, so those tests fail where the variable names a clone of
+  the hub. No Java port's reader takes a variable.
+- **A hub's script that runs the ports looks beside the hub**, and finds none: ltr8-iregex's
+  harness, and ltr8-unicode-identifier's drivers and `scripts/check-ucd.sh`. A variable names each
+  port's place (`hub-setup.md`, Conformance: two designs).
+- **The website's `scripts/sync-readme.mjs` looks beside the website**, or in the one directory
+  `LTR8_REPOS` names, which is one language's.
+- **The hubs' and the ports' instructions name the sibling directories.** Every hub's `CLAUDE.md`
+  names its ports `../<hub>-<language>`, and every port's `CLAUDE.md` names its hub `../<hub>`.
+  ltr8-iregex's `/port-work` skill names `../ltr8-iregex/CLAUDE.md`, and its `/conformance` skill
+  `../ltr8-iregex-<language>`. The `/port-work` skill of eight hubs, all but ltr8-iregex's and
+  ltr8-unicode-identifier's, calls the hub "the sibling directory `<hub>`", and ltr8-unicode-units'
+  `/conformance` skill names "the sibling checkout of this hub". Eight Java READMEs, all but
+  ltr8-datetime's and ltr8-unicode-identifier's, say the suite is copied "from a clone of the hub
+  beside this repository, `../<hub>`", and the website publishes them. A brief gives a worker or
+  an assessor the absolute directory of the port and of the hub.
+- **The ports of one language are still siblings of each other**, and nothing on disk depends on
+  it: no `go.mod` has a `replace`, no `Cargo.toml` a `path` dependency on another port, no
+  `package.json` a `file:` dependency, and no Gradle build an `includeBuild`.
+- **`LTR8_HUBS` names the directory of hubs, and has two readers.** `conformance/tools/sync.py`
+  here reads it, and `../hubs` where it is not set. The tests of eight TypeScript ports, all but
+  ltr8-iregex's and ltr8-unicode-identifier's, read `$LTR8_HUBS/<hub>` where it is set, in place
+  of the pinned `.references/hubs/<hub>` (`test/hub/suite.ts`). They then read the clone's working
+  tree at whatever commit it is, and their counts, asserted at the pinned commit, can fail. So it
+  is set for the one command that needs it, and not exported.
 
 ## Names
 
@@ -209,7 +259,9 @@ credentials and third parties stands.
 - Every repository carries the copyright line in its `NOTICE` and in its README's Licence section,
   where the company's name links to https://litterat.io. Every README says the documentation is
   published at https://ltr8.io.
-- Nothing names a person, a credential, or a machine's own paths beyond the sibling directories.
+- Nothing names a person, a credential, or a machine's own paths. The relative paths to other
+  repositories that the hubs and the ports hold are the one exception, and are of the layout
+  before 2026-12-18 (On the development machine).
 - A behaviour is pinned by a test that asserts results exactly. Each invariant in a port's
   `CLAUDE.md` names the test that holds it.
 - A commit's subject is a sentence saying what is now so: "The port points to the hub", "Every
@@ -230,8 +282,9 @@ a project's setup must give it:
   module, runtime and a first-look sample. A project is `published` or `upcoming`.
 - **An overview**, `src/content/projects/<project>/en/overview.md`, written by hand in the site.
 - **Each port's README**, copied in by `node scripts/sync-readme.mjs <project> <language> [ref]`,
-  which reads through git at `../ltr8-<project>-<language>`. The synced file is never edited: the
-  README is fixed and synced again. So a port's README is its published documentation.
+  which reads through git at `../ltr8-<project>-<language>`, or in the directory `LTR8_REPOS`
+  names. The synced file is never edited: the README is fixed and synced again. So a port's README
+  is its published documentation.
 - **Slugs that do not collide.** Projects, languages and locales share the first URL segment, and
   the build refuses a clash. A new project's slug must not be a language's or a locale's.
 

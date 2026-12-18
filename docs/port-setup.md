@@ -34,7 +34,7 @@ No port has an issue template: its issues are off.
 | Title | The package's name and the standard: `# ltr8-iregex — RFC 9485 I-Regexp` |
 | Opening | What the library is, file by file, in three lines. That it depends on nothing, or on which ltr8 libraries, and what it must never delegate to |
 | The README line | "`README.md` is the account a consumer reads." Outstanding work is the hub's issues |
-| The port paragraph | That this is a port managed from its hub, `../ltr8-<project>`. A change starts from a hub issue, referenced and never closed. Issues are off here and third parties cannot open pull requests. The version is the project's, in lockstep |
+| The port paragraph | That this is a port managed from its hub, `../ltr8-<project>`. That path is of the layout before 2026-12-18 and leads nowhere now (`project-model.md`, On the development machine). A change starts from a hub issue, referenced and never closed. Issues are off here and third parties cannot open pull requests. The version is the project's, in lockstep |
 | Provenance | Which commits were imported from a TSON implementation, the `Imported-from:` trailer, and whose issue numbers an old message names. For a port written against another, the `git describe` of each reference |
 | Build | The commands. In TypeScript and Python: "This list is the CI job, in order." |
 | Shipping a change | The `/shipit` skill and the two stops. Present where the port has the skill |
