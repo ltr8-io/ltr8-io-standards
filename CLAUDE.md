@@ -32,24 +32,30 @@ libraries. Both are ways to manage a port's work, and the work decides which.
 
 | Project | Standard | Hub directory | Ports | State |
 |---|---|---|---|---|
-| ltr8-iregex | I-Regexp, RFC 9485 | `../ltr8-iregex` | Java, TypeScript, Python, Go, Rust | 1.1.0 released by all five; the Java, the TypeScript and the Python released 1.0.0 before it |
-| ltr8-unicode-identifier | UAX #31, UAX #15, UTS #39 | `../ltr8-unicode-identifier` | Java, TypeScript, Python, Go, Rust | 1.1.0 released by all five; the Java and the TypeScript released 1.0.1 before it |
-| ltr8-uuid | UUIDs, RFC 9562 | `../ltr8-uuid` | Java, TypeScript, Python, Go, Rust | 1.0.0 released by all five, on 2026-12-17 |
-| ltr8-bytes | Base encodings, RFC 4648 | `../ltr8-bytes` | Java, TypeScript, Python, Go, Rust | 1.0.0 released by all five, on 2026-12-17 |
-| ltr8-datetime | Dates, times and durations, RFC 3339 | `../ltr8-datetime` | Java, TypeScript, Python, Go, Rust | 1.0.0 released by all five, on 2026-12-17 |
-| ltr8-http | HTTP field values: the media type, RFC 6838, RFC 9110, RFC 6839 | `../ltr8-http` | Java, TypeScript, Python, Go, Rust | 1.0.0 released by all five, on 2026-12-17 |
-| ltr8-internet | Network identifiers: RFC 3986, RFC 3987, RFC 4291, RFC 4632, RFC 9542, IDNA2008, RFC 5322 | `../ltr8-internet` | Java, TypeScript, Python, Go, Rust | 1.0.0 released by all five, on 2026-12-17; the Java and the TypeScript 1.0.1 the same day |
-| ltr8-number | A number's text: RFC 8259 and wider forms | `../ltr8-number` | Java, TypeScript, Rust, Go, Python | 1.0.0 released by all five, on 2026-12-17 |
-| ltr8-jsonpointer | JSON Pointer, RFC 6901 | `../ltr8-jsonpointer` | Java, TypeScript, Python, Go, Rust | 1.0.0 released by all five, on 2026-12-17 |
-| ltr8-unicode-units | Text in Unicode's units: code points, UTF-8 bytes, UTF-16 units, and a quotation for a caller's message | `../ltr8-unicode-units` | Java, TypeScript, Python, Go, Rust | 1.0.0 released by all five, on 2026-12-15 and 2026-12-16; the Go and the Rust 1.0.1 since |
+| ltr8-iregex | I-Regexp, RFC 9485 | `../hubs/ltr8-iregex` | Java, TypeScript, Python, Go, Rust | 1.1.0 released by all five; the Java, the TypeScript and the Python released 1.0.0 before it |
+| ltr8-unicode-identifier | UAX #31, UAX #15, UTS #39 | `../hubs/ltr8-unicode-identifier` | Java, TypeScript, Python, Go, Rust | 1.1.0 released by all five; the Java and the TypeScript released 1.0.1 before it |
+| ltr8-uuid | UUIDs, RFC 9562 | `../hubs/ltr8-uuid` | Java, TypeScript, Python, Go, Rust | 1.0.0 released by all five, on 2026-12-17 |
+| ltr8-bytes | Base encodings, RFC 4648 | `../hubs/ltr8-bytes` | Java, TypeScript, Python, Go, Rust | 1.0.0 released by all five, on 2026-12-17 |
+| ltr8-datetime | Dates, times and durations, RFC 3339 | `../hubs/ltr8-datetime` | Java, TypeScript, Python, Go, Rust | 1.0.0 released by all five, on 2026-12-17 |
+| ltr8-http | HTTP field values: the media type, RFC 6838, RFC 9110, RFC 6839 | `../hubs/ltr8-http` | Java, TypeScript, Python, Go, Rust | 1.0.0 released by all five, on 2026-12-17 |
+| ltr8-internet | Network identifiers: RFC 3986, RFC 3987, RFC 4291, RFC 4632, RFC 9542, IDNA2008, RFC 5322 | `../hubs/ltr8-internet` | Java, TypeScript, Python, Go, Rust | 1.0.0 released by all five, on 2026-12-17; the Java and the TypeScript 1.0.1 the same day |
+| ltr8-number | A number's text: RFC 8259 and wider forms | `../hubs/ltr8-number` | Java, TypeScript, Rust, Go, Python | 1.0.0 released by all five, on 2026-12-17 |
+| ltr8-jsonpointer | JSON Pointer, RFC 6901 | `../hubs/ltr8-jsonpointer` | Java, TypeScript, Python, Go, Rust | 1.0.0 released by all five, on 2026-12-17 |
+| ltr8-unicode-units | Text in Unicode's units: code points, UTF-8 bytes, UTF-16 units, and a quotation for a caller's message | `../hubs/ltr8-unicode-units` | Java, TypeScript, Python, Go, Rust | 1.0.0 released by all five, on 2026-12-15 and 2026-12-16; the Go and the Rust 1.0.1 since |
 
 The Java and the TypeScript of the seven libraries of atoms and values were imported from the TSON
 implementations in December 2026. Their Python, Go and Rust were written from each hub:
 ltr8-number's first (`docs/number-pilot.md`), then by 2026-12-15 the 23 of `docs/new-languages.md`,
 which are the Python, Go and Rust of the six others and of ltr8-unicode-identifier, and the Go and
-Rust of ltr8-iregex. The hub of the second project is `ltr8-unicode-identifier`, singular. A port's
-directory is `../<hub>-<language>`. The website is `../ltr8-io`, which another agent keeps from the
-hubs.
+Rust of ltr8-iregex. The hub of the second project is `ltr8-unicode-identifier`, singular. The
+website is `../ltr8-io`, which another agent keeps from the hubs.
+
+On the owner's machine the clones are sorted by kind, since 2026-12-18. A hub's directory is
+`../hubs/<hub>`, and a port's is `../<language>/<hub>-<language>`: `../java`, `../typescript`,
+`../python`, `../go` and `../rust` hold ten ports each. `../github` is the organisation's `.github`
+repository. No hub is beside its ports, and the hubs' and the ports' own scripts and documents
+still name a sibling directory ([`docs/project-model.md`](docs/project-model.md), On the
+development machine).
 
 ltr8-unicode-units was created on 2026-12-15 as ltr8-unicode-text and renamed the same day, on the
 owner's word; GitHub redirects the old names. It counts and judges text in Unicode's units and

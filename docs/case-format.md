@@ -3,7 +3,7 @@
 The suite of stated cases that the hubs of ltr8-bytes, ltr8-datetime, ltr8-http, ltr8-internet,
 ltr8-jsonpointer, ltr8-number, ltr8-unicode-identifier, ltr8-unicode-units and ltr8-uuid hold in
 `conformance/cases/`, and the tools that keep it. ltr8-iregex's suite
-(`../ltr8-iregex/conformance/cases/README.md`) is the model; its design is the one this format
+(`../hubs/ltr8-iregex/conformance/cases/README.md`) is the model; its design is the one this format
 generalises from one question, a pattern's verdict, to many formats, each read, written or both.
 
 A case states a text or a value, the question asked of it, and the answer: the value read, the
@@ -21,11 +21,13 @@ it runs are each port's own, and no case states them.
   layout of a file, the checks of the contract, the check of a README's line stating the version
   and of its tables of families, of capabilities and of choices, and the planted faults. Each hub
   holds a copy at `conformance/tools/ltr8cases.py`, byte for byte, so that its tools run with no
-  sibling directory, in CI among others. A hub's own `write_cases.py` makes its families and its
-  `check.py` names its formats; neither is shared.
+  other repository beside it, in CI among others. A hub's own `write_cases.py` makes its families
+  and its `check.py` names its formats; neither is shared.
 - [`../conformance/tools/sync.py`](../conformance/tools/sync.py) writes the copy and the contract
-  into each hub found as a sibling directory, and with `--check` writes nothing and exits 1 where
-  one differs. A change to the contract or the shared code is made here and synced, never in a hub.
+  into each hub found in `../hubs`, or in the directory `LTR8_HUBS` names, and with `--check`
+  writes nothing and exits 1 where one differs. It reads a hub's working tree, so a clone behind
+  its `main` differs. A run that finds no hub fails. A change to the contract or the shared code
+  is made here and synced, never in a hub.
 
 ## The decisions
 

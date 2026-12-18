@@ -167,8 +167,10 @@ the contract a port's reader is written to, and `conformance/tools/` keeps it (`
 has no expected answers from outside its ports, and its comparison does not run in CI (hub issues
 #9 and #8).
 
-Environment variables name a port's location where it is not the sibling directory:
-`IREGEX_PYTHON_SRC`, `IREGEX_TYPESCRIPT`, `IREGEX_JAVA`; `JAVA_PORT`, `TYPESCRIPT_PORT`.
+Environment variables name a port's location where it is not the sibling directory, as none is
+since 2026-12-18 (`project-model.md`, On the development machine): `IREGEX_PYTHON_SRC`,
+`IREGEX_TYPESCRIPT`, `IREGEX_JAVA`, `IREGEX_RUST`, `IREGEX_GO`; `JAVA_PORT`, `TYPESCRIPT_PORT`,
+`PYTHON_PORT`, `GO_PORT`, `RUST_PORT`.
 
 ## The hub's skills (unicode-identifier only)
 
