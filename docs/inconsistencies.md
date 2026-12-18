@@ -110,6 +110,6 @@ These are safe to copy into a new project without a decision:
 
 Not differences between the two, but things a new project inherits:
 
-- No hub runs its conformance suite in CI. It runs on the development machine, against sibling
-  working trees.
+- No hub runs its conformance suite in CI. It runs on the development machine, against the ports'
+  working trees, which variables name (`project-model.md`, On the development machine).
 - No project has expected answers from outside its own ports.

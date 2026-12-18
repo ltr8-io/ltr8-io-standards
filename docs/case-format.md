@@ -26,8 +26,10 @@ it runs are each port's own, and no case states them.
 - [`../conformance/tools/sync.py`](../conformance/tools/sync.py) writes the copy and the contract
   into each hub found in `../hubs`, or in the directory `LTR8_HUBS` names, and with `--check`
   writes nothing and exits 1 where one differs. It reads a hub's working tree, so a clone behind
-  its `main` differs. A run that finds no hub fails. A change to the contract or the shared code
-  is made here and synced, never in a hub.
+  its `main` differs. A run that finds no hub fails. Eight TypeScript ports' tests read
+  `LTR8_HUBS` too, so it is set for the one command and not exported (`project-model.md`, On the
+  development machine). A change to the contract or the shared code is made here and synced,
+  never in a hub.
 
 ## The decisions
 
