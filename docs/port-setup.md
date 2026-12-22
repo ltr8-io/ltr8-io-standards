@@ -323,7 +323,7 @@ Identical in both Java ports but for names and the unicode-identifier's table ge
 | Module | `module-info.java`, exporting one package |
 | Jars | The library, sources and Javadoc; each carries `LICENSE` and `NOTICE` in `META-INF` |
 | Group, version | `io.ltr8`; `X.Y.Z-SNAPSHOT` on `main` between releases |
-| POM | Name, description, URL (the port's page on the website, `https://ltr8.io/<project>/java/`), the Apache licence, the developer block, `scm` on the repository. The unicode-identifier's also has `issueManagement` naming the hub's issues |
+| POM | Name, description, URL (the port's page on the website, `https://ltr8.io/<project>/java`), the Apache licence, the developer block, `scm` on the repository. The unicode-identifier's also has `issueManagement` naming the hub's issues |
 | Line length | 125 characters, comments and code: `scripts/check-line-length.sh` reports the lines a working tree adds |
 | Scripts | `scripts/check-line-length.sh`, `scripts/upload-central-bundle.sh`, the same file in both ports |
 
@@ -357,7 +357,7 @@ The two TypeScript ports share `tsconfig.json`, `tsconfig.build.json`, `test/tsc
 | Exports | `.` with `import` and `require`, each with its types; `./package.json`; `main`, `module` and `types` beside them |
 | Files published | `dist`, `NOTICE`, and `LICENSE-unicode.txt` where there is one |
 | `bugs.url` | The hub's issues |
-| `homepage`, `repository` | `homepage` the port's page on the website, `https://ltr8.io/<project>/typescript/`; `repository` the port's own repository |
+| `homepage`, `repository` | `homepage` the port's page on the website, `https://ltr8.io/<project>/typescript`; `repository` the port's own repository |
 | Build | `tsup`: ESM and CommonJS with declarations, source maps, target `es2023`. `prepack` builds, so an archive never holds a stale `dist/` |
 | Compiler | `strict`, `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`, `verbatimModuleSyntax`, and `"types": []` so no Node or DOM global reaches `src/` |
 | Tests | `vitest`, `test/**/*.test.ts`, with a `surface.test.ts` listing the exports exactly |
@@ -398,7 +398,7 @@ Two ports, `ltr8-iregex-python` and `ltr8-number-python`. The second, the last o
 | Build backend | `hatchling>=1.27`; the wheel packages `src/ltr8` |
 | Layout | `src/ltr8/<project>/`, `ltr8` a namespace package with no `__init__.py`. Every module but `__init__.py` is private, prefixed `_`. `py.typed` marks it typed |
 | Metadata | `requires-python = ">=3.11"`, `license = "Apache-2.0"`, `license-files = ["LICENSE", "NOTICE"]`, `dependencies = []`, classifiers for 3.11 to 3.15 |
-| URLs | `Homepage` the port's page on the website, `https://ltr8.io/<project>/python/`; `Repository` the port's; `Issues` the hub's; `Author` the company's site |
+| URLs | `Homepage` the port's page on the website, `https://ltr8.io/<project>/python`; `Repository` the port's; `Issues` the hub's; `Author` the company's site |
 | Authors | `authors = [{ name = "David Ryan", email = "oobles@users.noreply.github.com" }]`, by the owner's word of 2026-12-15, as every registry that takes an author is given it |
 | Dev tools | The `dev` dependency group, each pinned exactly: `pytest`, `ruff`, `mypy`, `build`, `twine` |
 | Lint and format | `ruff check`, `ruff format --check`, 100 columns, target `py311` |
@@ -547,7 +547,7 @@ library's own but its dependency and the cases it counts.
 | Files packaged | `include` names `src/`, `CHANGELOG.md`, `LICENSE`, `NOTICE` and `README.md`. The tests stay out, since they need the suite |
 | Issues | `Cargo.toml` has no field for them, so the README alone names the hub's |
 | Authors | `authors = ["David Ryan <oobles@users.noreply.github.com>"]`, by the owner's word of 2026-12-15 |
-| Home page | `homepage = "https://ltr8.io/<project>/rust/"`, the port's page on the website; `repository` the port's; no `documentation`, so that crates.io links docs.rs |
+| Home page | `homepage = "https://ltr8.io/<project>/rust"`, the port's page on the website; `repository` the port's; no `documentation`, so that crates.io links docs.rs |
 | Version on `main` | `0.0.0`, with `publish = false`, until the owner agrees one |
 
 **The checks**, which the port's `CLAUDE.md` lists as its Build, in the order of the CI job:
@@ -661,7 +661,7 @@ needs, by the documents of Cargo and crates.io:
 5. **The change that sets the version** sets it in `Cargo.toml` and `Cargo.lock`, removes
    `publish = false`, gives the changelog's section its version and day, and gives the README its
    install line. Its commit on `main` is tagged.
-6. **`homepage`** is the port's page on the website, `https://ltr8.io/<project>/rust/`, by the
+6. **`homepage`** is the port's page on the website, `https://ltr8.io/<project>/rust`, by the
    owner's ruling of 2026-12-15 (Home page, above).
 
 ## Go
@@ -683,14 +683,14 @@ Files every port has, with the three closing sections of the README.
 
 | | |
 |---|---|
-| Names | The module is `ltr8.io/<project>`, which the library's page at https://ltr8.io/<project>/ resolves to the repository by a `go-import` tag, and the package `<project>`. Where the package's name is not the path's last element, the README shows the import with its name |
+| Names | The module is `ltr8.io/<project>`, which the library's page at https://ltr8.io/<project> resolves to the repository by a `go-import` tag, and the package `<project>`. Where the package's name is not the path's last element, the README shows the import with its name |
 | Baseline | Go 1.26.0. Go supports its two newest releases |
 | Dependencies | None, for the tests too. `testing`, `encoding/json` and `math/big` serve |
 | Lints | `go vet`, every finding an error. No `unsafe` in the library |
 | Format | `gofmt`. It wraps no line, so the length of a comment is checked by hand |
 | Documentation | A doc comment on each exported name. pkg.go.dev shows them |
 | Issues | `go.mod` has no field for them, so the README alone names the hub's |
-| Home page | `go.mod` has no field for it, so the README names the port's page, `https://ltr8.io/<project>/go/` |
+| Home page | `go.mod` has no field for it, so the README names the port's page, `https://ltr8.io/<project>/go` |
 | Version on `main` | None. No file holds one: the version of a module is its tag |
 
 **The checks**, which the port's `CLAUDE.md` lists as its Build, in the order of the CI job:
