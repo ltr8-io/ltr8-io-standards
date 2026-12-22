@@ -134,7 +134,9 @@ it is an open issue at that project's hub (`docs/inconsistencies.md`, Raised as 
   the standard refuses, and `refuse_x` refuses what it admits. A choice between readings is a named
   value, and a bound or a set keeps the name of what it holds. An option that changes what the
   grammar reads gives a syntax refusal, with a reason and an index; one that judges the value read
-  gives a constraint named for it. A host spells the name in its own case: `allowLeadingPoint`,
+  gives a constraint named for it. A bound on a run the grammar reads is refused as syntax, and a
+  bound on the text's length or on the value as a constraint (the owner, 2026-12-22, on
+  ltr8-io/ltr8-number#72). A host spells the name in its own case: `allowLeadingPoint`,
   `AllowLeadingPoint`, `allow_leading_point`. The five released names that break it, in
   ltr8-internet and ltr8-http, are corrected in 1.1.0 of each, raised as issues at those hubs (the
   owner, 2026-12-22: "I accept the allow_ vs refuse_ naming. I also agree they become syntax
