@@ -50,10 +50,13 @@ hold was written for that. None of it has been changed. What it comes to:
 - **The website's `scripts/sync-readme.mjs` looks beside the website**, or in the one directory
   `LTR8_REPOS` names, which is one language's.
 - **The hubs' and the ports' instructions name the sibling directories.** Every hub's `CLAUDE.md`
-  names its ports `../<hub>-<language>`, and every port's `CLAUDE.md` names its hub `../<hub>`.
+  but ltr8-http-structured-fields' names its ports `../<hub>-<language>`, and every port's
+  `CLAUDE.md` names its hub `../<hub>`. ltr8-http-structured-fields' hub, made after the move,
+  names its ports `../../<language>/<hub>-<language>`, and its `/port-work` skill names no sibling.
   ltr8-iregex's `/port-work` skill names `../ltr8-iregex/CLAUDE.md`, and its `/conformance` skill
-  `../ltr8-iregex-<language>`. The `/port-work` skill of eight hubs, all but ltr8-iregex's and
-  ltr8-unicode-identifier's, calls the hub "the sibling directory `<hub>`", and ltr8-unicode-units'
+  `../ltr8-iregex-<language>`. The `/port-work` skill of eight hubs, all but ltr8-iregex's,
+  ltr8-unicode-identifier's and ltr8-http-structured-fields', calls the hub "the sibling directory
+  `<hub>`", and ltr8-unicode-units'
   `/conformance` skill names "the sibling checkout of this hub". Eight Java READMEs, all but
   ltr8-datetime's and ltr8-unicode-identifier's, say the suite is copied "from a clone of the hub
   beside this repository, `../<hub>`", and the website publishes them. A brief gives a worker or

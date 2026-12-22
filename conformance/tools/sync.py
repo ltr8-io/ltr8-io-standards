@@ -25,6 +25,7 @@ HUBS = (
     "ltr8-bytes",
     "ltr8-datetime",
     "ltr8-http",
+    "ltr8-http-structured-fields",
     "ltr8-internet",
     "ltr8-jsonpointer",
     "ltr8-number",

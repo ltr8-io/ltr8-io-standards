@@ -2,7 +2,8 @@
 
 The suite of stated cases that the hubs of ltr8-bytes, ltr8-datetime, ltr8-http, ltr8-internet,
 ltr8-jsonpointer, ltr8-number, ltr8-unicode-identifier, ltr8-unicode-units and ltr8-uuid hold in
-`conformance/cases/`, and the tools that keep it. ltr8-iregex's suite
+`conformance/cases/`, and the tools that keep it. The hub of ltr8-http-structured-fields holds the
+contract and the shared code, and no case yet. ltr8-iregex's suite
 (`../hubs/ltr8-iregex/conformance/cases/README.md`) is the model; its design is the one this format
 generalises from one question, a pattern's verdict, to many formats, each read, written or both.
 
