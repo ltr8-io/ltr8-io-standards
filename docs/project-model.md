@@ -127,7 +127,8 @@ A parser's options are named, and refuse, by one rule in every library. The owne
 2026-12-22, from this session's recommendation: "I accept the allow_ vs refuse_ naming. I also
 agree they become syntax refusals." The quotation is the owner's. The rest of this section is the
 recommendation's, in this session's words, and so is the reading that "they" are the options that
-change what the grammar reads, the five to be renamed among them.
+change what the grammar reads, the five to be renamed among them. The rule of a bound on a run the
+grammar reads is by a further ruling of the same day (The kind of refusal).
 
 - **A boolean option is off when unset, and off is the standard's reading**, as the library reads
   the standard.
@@ -135,7 +136,8 @@ change what the grammar reads, the five to be renamed among them.
   admits.**
 - **A choice between readings is a named value, not a boolean.** The default is one of its values.
 - **A bound or a set keeps the name of what it holds**: `min_length`, `max_length`, `min_port`,
-  `schemes`, `types`.
+  `schemes`, `types`. So does a bound on a run the grammar reads, as `max_integer_digits`,
+  proposed in ltr8-io/ltr8-number#72.
 - **A host spells the name in its own case.** ltr8-number's `allow_leading_point` is
   `allowLeadingPoint` in the Java and the TypeScript, `AllowLeadingPoint` in the Go, and
   `allow_leading_point` in the Python and the Rust.
@@ -145,7 +147,8 @@ change what the grammar reads, the five to be renamed among them.
 | `allow_x` | off: the standard's grammar | ltr8-number's `allow_leading_point`, which admits `.5` | syntax, where it is off |
 | `refuse_x` | off: the standard's reading | ltr8-number's `refuse_overflow`, which refuses a float that rounds to an infinity | a constraint named for it, since it judges the value read |
 | A reading | its default value | ltr8-datetime's `z_reading`, `rfc9557` by default or `rfc3339`; the encoding of ltr8-bytes, a `BytesEncoding` | none of its own: `z_reading` refuses no text |
-| A bound | none, or a default | `max_length`; ltr8-internet's `min_port` and `max_port`; ltr8-number's `min` and `max` | a constraint named for it |
+| A bound on a run the grammar reads | none | ltr8-number's `max_integer_digits`, `max_decimal_integer_digits` and `max_fraction_digits`, proposed in ltr8-io/ltr8-number#72 | syntax, with a reason and an index at the first character past the bound |
+| A bound on what was read | none, or a default | `max_length`; ltr8-internet's `min_port` and `max_port`; ltr8-number's `min` and `max` | a constraint named for it |
 | A set | everything admitted | ltr8-internet's `schemes`; ltr8-http's `types` and `suffixes` | a constraint named for it |
 
 **Why off is the standard.** A caller's configuration then shows only where it departs from the
@@ -158,8 +161,24 @@ an `Option<bool>` in the parser and its builder.
 refusal, with a reason and an index, in either direction: `allow_x` where it is off, and `refuse_x`
 where it is on. Under such an option the text is not of the format the caller asked for. An option
 that judges the value once it is read gives a constraint named for the option, as `refuse_overflow`
-does. A bound and a set give a constraint, a length's among them (`length-limits.md`). A limit is
-what no option moves (`limits.md`).
+does. A set gives a constraint. A limit is what no option moves (`limits.md`).
+
+A bound is of either kind, by what it bounds. A bound on a run the grammar reads, a count of the
+characters or digits of a part of the text, decides how far the grammar reads. It gives a syntax
+refusal, with a reason and an index at the first character past the bound, as an option that
+changes what the grammar reads does. A bound that judges what was read gives a constraint named for
+it: the whole text's length, `min_length` and `max_length` (`length-limits.md`), and a bound on the
+value, as ltr8-number's `min` and `max` and ltr8-internet's `min_port` are.
+
+The owner ruled on such a bound on 2026-12-22, answering points 2 and 3 of ltr8-io/ltr8-number#72.
+Point 2 asked whether such a bound is refused as syntax, with a reason and an index, or as a
+constraint; point 3, whether its reason is ltr8-number's `CHARACTER` or a new one. The owner: "2.
+agree syntax. 3. agree character." The paragraph above is this session's wording of point 2. Point
+3 is ltr8-number's own ruling, for its own bounds: the three proposed in that issue refuse with its
+`CHARACTER`, and no new reason. Another library names the reason for such a bound as its hub
+settles. Point 9 of the same issue, also agreed, is the other side: the writer proposed there
+refuses a value past its `max_integer_digits` as a constraint of that name, with its figure and no
+index, since a write has no text to index.
 
 **The five names that break it.** Five options of ltr8-internet and ltr8-http were released at
 1.0.0 on where unset, under `allow_`, and are refused today as a constraint of their own name. They
