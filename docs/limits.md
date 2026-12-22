@@ -14,9 +14,15 @@ limit is not."
 
 | What the receiver must do | Kind |
 |---|---|
-| Change the text: no option and no storage admits it | Syntax |
-| Move an option the caller can set | Constraint |
+| Change the text, or set an option that changes what the grammar reads | Syntax |
+| Move an option that bounds or judges what was read | Constraint |
 | Store the value another way, or use another reader | Limit |
+
+The first row's option is by the owner's rule of 2026-12-22 (`project-model.md`, Options). An
+option that changes which characters the grammar reads gives a syntax refusal, with a reason and an
+index: ltr8-number refuses `.5` for its syntax where `allow_leading_point` is off. A constraint is
+what the other options move: a length, a bound, a set, and an option that judges the value read, as
+`refuse_overflow` does.
 
 A standard's own bound is syntax, or a constraint as its hub has it, since no conforming reader
 admits a text past it: a DNS label's 63 octets, a host name's 253, a local part's 64, a media
@@ -101,7 +107,8 @@ public sealed abstract class MediaTypeParserException extends IllegalArgumentExc
   extended `RuntimeException` at 1.0.0, so its move under `IllegalArgumentException` at 1.1 stops
   two catches from compiling: a `catch (IllegalArgumentException)` before a
   `catch (IRegexSyntaxException)`, and a multi-catch of the two. Its `CHANGELOG.md` says so.
-  "Constraint" keeps one meaning: an option the caller can move.
+  "Constraint" keeps one meaning: an option the caller can move that bounds or judges what was
+  read. An option that changes what the grammar reads gives a syntax refusal (The test).
 - **A library with a limit adds `XLimitException`,** with an enum of its limits and the figure as
   data: number, datetime, iregex, internet and unicode-identifier. The five others add no empty
   class. In those five,

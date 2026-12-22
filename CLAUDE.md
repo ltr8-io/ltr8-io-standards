@@ -81,7 +81,7 @@ released. `docs/length-limits.md` counts in code points.
 
 | File | What it holds |
 |---|---|
-| [`docs/project-model.md`](docs/project-model.md) | The shape every project has: hub, ports, names, issues, versions, the flow of a change, the owner's stops, the conventions, the website |
+| [`docs/project-model.md`](docs/project-model.md) | The shape every project has: hub, ports, names, a parser's options, issues, versions, the flow of a change, the owner's stops, the conventions, the website |
 | [`docs/hub-setup.md`](docs/hub-setup.md) | A hub repository file by file, its GitHub settings, labels and milestones, and the two conformance designs |
 | [`docs/port-setup.md`](docs/port-setup.md) | A port repository file by file, for Java, TypeScript, Python, Rust and Go: build, CI, release, `CLAUDE.md` and README sections |
 | [`docs/inconsistencies.md`](docs/inconsistencies.md) | Where the two projects differ from each other, and what a new project has to choose between |
@@ -130,6 +130,15 @@ it is an open issue at that project's hub (`docs/inconsistencies.md`, Raised as 
   another type or another reader. Each library has a sealed base for its refusals, and a library
   with a limit a limit kind; every limit and every `max_length` refusal carries its figure as data
   ([`docs/limits.md`](docs/limits.md)).
+- **A boolean option is off when unset, and off is the standard's reading.** `allow_x` admits what
+  the standard refuses, and `refuse_x` refuses what it admits. A choice between readings is a named
+  value, and a bound or a set keeps the name of what it holds. An option that changes what the
+  grammar reads gives a syntax refusal, with a reason and an index; one that judges the value read
+  gives a constraint named for it. A host spells the name in its own case: `allowLeadingPoint`,
+  `AllowLeadingPoint`, `allow_leading_point`. The five released names that break it, in
+  ltr8-internet and ltr8-http, are corrected in 1.1.0 of each, raised as issues at those hubs (the
+  owner, 2026-12-22: "I accept the allow_ vs refuse_ naming. I also agree they become syntax
+  refusals."). The rule is in [`docs/project-model.md`](docs/project-model.md), Options.
 - **Every type of a variable length has a maximum length by default, which a caller can raise to an
   upper bound of eight times it**, by the 80/18/2 rule: the default covers the usual 80%, the next
   18% takes a developer's explicit choice, and the last 2% is work for a parser of one's own. The
