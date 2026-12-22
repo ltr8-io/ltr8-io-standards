@@ -42,7 +42,7 @@ libraries. Both are ways to manage a port's work, and the work decides which.
 | ltr8-number | A number's text: RFC 8259 and wider forms | `../hubs/ltr8-number` | Java, TypeScript, Rust, Go, Python | 1.0.0 released by all five, on 2026-12-17 |
 | ltr8-jsonpointer | JSON Pointer, RFC 6901 | `../hubs/ltr8-jsonpointer` | Java, TypeScript, Python, Go, Rust | 1.0.0 released by all five, on 2026-12-17 |
 | ltr8-unicode-units | Text in Unicode's units: code points, UTF-8 bytes, UTF-16 units, and a quotation for a caller's message | `../hubs/ltr8-unicode-units` | Java, TypeScript, Python, Go, Rust | 1.0.0 released by all five, on 2026-12-15 and 2026-12-16; the Go and the Rust 1.0.1 since |
-| ltr8-http-structured-fields | Structured Field Values for HTTP, RFC 9651 | `../hubs/ltr8-http-structured-fields` | Java, its repository alone; the other languages await the owner | hub and the Java's repository created 2026-12-22; no implementation, no release |
+| ltr8-http-structured-fields | Structured Field Values for HTTP, RFC 9651 | `../hubs/ltr8-http-structured-fields` | Java; the other languages await the owner | hub and the Java's repository created 2026-12-22; the Java's first implementation on its `main`, not released, built against the unreleased `main` of ltr8-number, ltr8-datetime and ltr8-bytes |
 
 ltr8-http-structured-fields reads and writes the Structured Field Values of RFC 9651, which a
 draft in Java had read inside ltr8-http (ltr8-io/ltr8-http-java#28). The owner decided on
@@ -57,9 +57,13 @@ on ltr8-io/ltr8-datetime#58: "\"ltr8-datetime: a digit bound for the Date.\" agr
 dependency on ltr8-number though." Its hub was created the same day, on the owner's word: "create
 a hub project for ltr8-http-structured-fields  and have it start on the corpus." Its Java port's
 repository was created the same day, on the owner's word: "create the
-ltr8-io/ltr8-http-structured-fields-java. repo." It holds the build, CI and rules and no
-implementation, and nothing of the project is released. Nothing else of it is decided: its open
-decisions are its hub's first issue, ltr8-io/ltr8-http-structured-fields#1.
+ltr8-io/ltr8-http-structured-fields-java. repo." Its first implementation is on its `main`, not
+released, and reads every case of the hub's suite. It builds against ltr8-number, ltr8-datetime and
+ltr8-bytes at commits of their Java ports' `main`, which no release holds yet, so it cannot be
+released before they are. Its package, `io.ltr8.http.structuredfields`, is its writer's, on the
+owner's words "structuredfields is probably a good idea.. what would it look like across
+languages? ltr8-structuredfields?"; whether the project's name changes is open. Nothing else of it
+is decided: its open decisions are its hub's first issue, ltr8-io/ltr8-http-structured-fields#1.
 
 The Java and the TypeScript of the seven libraries of atoms and values were imported from the TSON
 implementations in December 2026. Their Python, Go and Rust were written from each hub:

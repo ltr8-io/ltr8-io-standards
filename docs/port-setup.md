@@ -346,6 +346,22 @@ generator's.
 4. The owner publishes the held deployment in the Central Portal.
 5. A change sets `version` to the next snapshot, and the README names the version released.
 
+**Building against an unreleased ltr8 library.** ltr8-http-structured-fields-java imports what
+ltr8-number, ltr8-datetime and ltr8-bytes hold on their Java ports' `main` and no release holds
+yet. It is this port's way, and not yet a rule:
+
+- `DEPENDENCY_PINS` names each port's repository and a commit of its `main`, one a line.
+- `scripts/fetch-deps.sh` puts each at its commit in `.deps/<repository>/`, and the commit in
+  `.deps/<repository>.pin`. It takes the commit by `git archive` from the clone beside the port,
+  where the clones are sorted by kind, when that holds it, and never from a working tree; otherwise
+  from GitHub, with no token. `.deps/` is ignored by git, and CI runs the script before the build.
+- `settings.gradle.kts` refuses a `.deps/` at another commit, and joins each by `includeBuild`.
+  Gradle builds each one's jar and puts it in place of the module `build.gradle.kts` names with no
+  version. `versionMapping` writes the version it resolved to into the POM. Nothing is published.
+- A released ltr8 library is named by its version as usual: ltr8-unicode-units 1.0.0.
+- The port cannot be released while a pin stands. Once the three are released, the pins and the
+  script go, and the build names their versions.
+
 ## TypeScript
 
 The two TypeScript ports share `tsconfig.json`, `tsconfig.build.json`, `test/tsconfig.json`,
