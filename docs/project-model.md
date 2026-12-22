@@ -121,6 +121,36 @@ Both projects hold these, each in its own words:
   the owner wants in every library.
 - **Oldest supported runtime**: Java 21, Node 24 (and current browsers), Python 3.11.
 
+## Where a refusal points
+
+A refusal's index is where the text goes wrong, counted in the caller's own text, and the ports
+give the same index for the same text. It is one of two places:
+
+- **Where the grammar gives an exact position, that position**: the first character the grammar
+  does not admit, or the end of the text where more was wanted. ltr8-number refuses `1.x` at 2,
+  the `x`, and `1.` at 2, its end. A bound on a run the grammar reads is refused at the first
+  character past it (Options).
+- **Where the fault is of a whole part of the text, and of no one character, the part's start.**
+  ltr8-datetime refuses `1900-02-29` for `DAY` at 8, the day's first digit, since 1900 has no 29
+  February. ltr8-number refuses a value an `int64` cannot hold for its limit `RANGE` at the
+  number's first character, and ltr8-unicode-identifier refuses more than 30 marks in a row at the
+  run's first mark.
+
+The second is the owner's preference, of 2026-12-22: "do parsers reject at start or end for things
+that are rejected. I think the preference should be at the start where the exact position is not
+specific." The owner said it of a denominator of zeros under `allow_leading_zeros`, which
+ltr8-io/ltr8-number#71 proposes: `1/00` is refused at 2, the denominator's first zero, and not at
+4, where the run of zeros ends. That is where `1/0` is refused today with no switch set. The
+quotation is the owner's; the rule above is this session's statement of it in general terms.
+
+What counts as a whole part in a library is its hub's to say, in its `docs/surface.md` and its
+cases: a field, a label, a component, a run, or the whole text.
+
+A refusal that names no position stays without one, and the preference gives it none: a
+constraint, which names its option and no index; a limit with no index, as ltr8-number's
+`exponent`; and a reason its hub states with no index, as ltr8-bytes' `LENGTH` and
+ltr8-internet's `NAME_TOO_LONG`.
+
 ## Options
 
 A parser's options are named, and refuse, by one rule in every library. The owner accepted it on
