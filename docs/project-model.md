@@ -32,8 +32,10 @@ hold was written for that. None of it has been changed. What it comes to:
 
 - **A port reads its hub from GitHub**, at the commit it pins, and its tests pass with no hub on
   the machine. A fetch script that takes the commit from a sibling `../<hub>` where one holds it
-  finds none, and fetches from GitHub: the Java ports' but ltr8-unicode-identifier's, every Python
-  port's, and the TypeScript, Go and Rust of ltr8-iregex.
+  finds none, and fetches from GitHub: the Java ports' but ltr8-unicode-identifier's and
+  ltr8-http-structured-fields', every Python port's, and the TypeScript, Go and Rust of
+  ltr8-iregex. The Java of ltr8-http-structured-fields, made after the move, takes the commit from
+  `../../hubs/<hub>` where that holds it.
 - **So a port reads a hub's commit once it is pushed.** Before that, `LTR8_HUB_<NAME>` names the
   hub's checkout to the reader of a Python, Go or Rust port, but ltr8-iregex's, and of a TypeScript
   port, but ltr8-iregex's and ltr8-unicode-identifier's. The Rust of ltr8-unicode-units reads
@@ -51,14 +53,15 @@ hold was written for that. None of it has been changed. What it comes to:
   `LTR8_REPOS` names, which is one language's.
 - **The hubs' and the ports' instructions name the sibling directories.** Every hub's `CLAUDE.md`
   but ltr8-http-structured-fields' names its ports `../<hub>-<language>`, and every port's
-  `CLAUDE.md` names its hub `../<hub>`. ltr8-http-structured-fields' hub, made after the move,
-  names its ports `../../<language>/<hub>-<language>`, and its `/port-work` skill names no sibling.
+  `CLAUDE.md` but that project's Java names its hub `../<hub>`. ltr8-http-structured-fields' hub
+  and its Java, made after the move, name each other `../../<language>/<hub>-<language>` and
+  `../../hubs/<hub>`, and the hub's `/port-work` skill names no sibling.
   ltr8-iregex's `/port-work` skill names `../ltr8-iregex/CLAUDE.md`, and its `/conformance` skill
   `../ltr8-iregex-<language>`. The `/port-work` skill of eight hubs, all but ltr8-iregex's,
   ltr8-unicode-identifier's and ltr8-http-structured-fields', calls the hub "the sibling directory
-  `<hub>`", and ltr8-unicode-units'
-  `/conformance` skill names "the sibling checkout of this hub". Eight Java READMEs, all but
-  ltr8-datetime's and ltr8-unicode-identifier's, say the suite is copied "from a clone of the hub
+  `<hub>`", and ltr8-unicode-units' `/conformance` skill names "the sibling checkout of this hub".
+  Eight Java READMEs, all but ltr8-datetime's, ltr8-unicode-identifier's and
+  ltr8-http-structured-fields', say the suite is copied "from a clone of the hub
   beside this repository, `../<hub>`", and the website publishes them. A brief gives a worker or
   an assessor the absolute directory of the port and of the hub.
 - **The ports of one language are still siblings of each other**, and nothing on disk depends on
