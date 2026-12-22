@@ -322,7 +322,7 @@ Identical in both Java ports but for names and the unicode-identifier's table ge
 | Tests | JUnit Jupiter, through the BOM `org.junit:junit-bom:6.0.3`; the only dependency |
 | Module | `module-info.java`, exporting one package |
 | Jars | The library, sources and Javadoc; each carries `LICENSE` and `NOTICE` in `META-INF` |
-| Group, version | `io.ltr8`; `X.Y.Z-SNAPSHOT` on `main` between releases |
+| Group, version | `io.ltr8`; `X.Y.Z-SNAPSHOT` on `main` between releases. A port before its first release sets no `version`, so Gradle's `unspecified` stands, and `centralBundle` refuses it as it refuses a snapshot: ltr8-http-structured-fields-java |
 | POM | Name, description, URL (the port's page on the website, `https://ltr8.io/<project>/java`), the Apache licence, the developer block, `scm` on the repository. The unicode-identifier's also has `issueManagement` naming the hub's issues |
 | Line length | 125 characters, comments and code: `scripts/check-line-length.sh` reports the lines a working tree adds |
 | Scripts | `scripts/check-line-length.sh`, `scripts/upload-central-bundle.sh`, the same file in both ports |
