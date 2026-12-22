@@ -287,6 +287,10 @@ a project's setup must give it:
   is its published documentation.
 - **Slugs that do not collide.** Projects, languages and locales share the first URL segment, and
   the build refuses a clash. A new project's slug must not be a language's or a locale's.
+- **A page's address without a trailing slash**: `https://ltr8.io/<project>` and
+  `https://ltr8.io/<project>/<language>`. The site serves that path and redirects the one with a
+  slash to it, so a manifest's home page, a README and every other document give it bare. An
+  address already released with the slash still answers, through the redirect.
 
 The hub's README is the site's authority on what every port does and where the ports stand. The
 site says the ports are compared, never that one follows another. A hub manager does not edit the
