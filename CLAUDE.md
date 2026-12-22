@@ -153,6 +153,9 @@ it is an open issue at that project's hub (`docs/inconsistencies.md`, Raised as 
   serialized form is kept between versions (the owner, 2026-12-16).
 - **The ports give the same reason and index for the same text**, and not the same verdict alone,
   since more languages are to follow. A difference on purpose is in the hub's `docs/differences.md`.
+  Where a fault is of a whole part of the text and the grammar gives no exact position, the index
+  is the part's start (the owner, 2026-12-22; [`docs/project-model.md`](docs/project-model.md),
+  Where a refusal points).
 - **What turns on Unicode follows the host's version**, and no version is fixed for the family. Two
   hosts of different versions may part on a code point assigned between them. A library is kept so
   that it moves to each new version of Unicode.
