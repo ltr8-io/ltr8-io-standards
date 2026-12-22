@@ -121,6 +121,67 @@ Both projects hold these, each in its own words:
   the owner wants in every library.
 - **Oldest supported runtime**: Java 21, Node 24 (and current browsers), Python 3.11.
 
+## Options
+
+A parser's options are named, and refuse, by one rule in every library. The owner accepted it on
+2026-12-22, from this session's recommendation: "I accept the allow_ vs refuse_ naming. I also
+agree they become syntax refusals." The quotation is the owner's. The rest of this section is the
+recommendation's, in this session's words, and so is the reading that "they" are the options that
+change what the grammar reads, the five to be renamed among them.
+
+- **A boolean option is off when unset, and off is the standard's reading**, as the library reads
+  the standard.
+- **`allow_x` admits something the standard refuses, and `refuse_x` refuses something the standard
+  admits.**
+- **A choice between readings is a named value, not a boolean.** The default is one of its values.
+- **A bound or a set keeps the name of what it holds**: `min_length`, `max_length`, `min_port`,
+  `schemes`, `types`.
+- **A host spells the name in its own case.** ltr8-number's `allow_leading_point` is
+  `allowLeadingPoint` in the Java and the TypeScript, `AllowLeadingPoint` in the Go, and
+  `allow_leading_point` in the Python and the Rust.
+
+| Kind | Where unset | Example | Its refusal |
+|---|---|---|---|
+| `allow_x` | off: the standard's grammar | ltr8-number's `allow_leading_point`, which admits `.5` | syntax, where it is off |
+| `refuse_x` | off: the standard's reading | ltr8-number's `refuse_overflow`, which refuses a float that rounds to an infinity | a constraint named for it, since it judges the value read |
+| A reading | its default value | ltr8-datetime's `z_reading`, `rfc9557` by default or `rfc3339`; the encoding of ltr8-bytes, a `BytesEncoding` | none of its own: `z_reading` refuses no text |
+| A bound | none, or a default | `max_length`; ltr8-internet's `min_port` and `max_port`; ltr8-number's `min` and `max` | a constraint named for it |
+| A set | everything admitted | ltr8-internet's `schemes`; ltr8-http's `types` and `suffixes` | a constraint named for it |
+
+**Why off is the standard.** A caller's configuration then shows only where it departs from the
+standard, and an option left out is never a departure. A host's plain boolean serves, since its
+zero value is off. A switch that is on where unset does not: the Go declares it a `*bool`, nil
+where unset, as ltr8-internet's `AllowRelative` is ("True where unset"), and the Rust holds it as
+an `Option<bool>` in the parser and its builder.
+
+**The kind of refusal.** An option that changes which characters the grammar reads gives a syntax
+refusal, with a reason and an index, in either direction: `allow_x` where it is off, and `refuse_x`
+where it is on. Under such an option the text is not of the format the caller asked for. An option
+that judges the value once it is read gives a constraint named for the option, as `refuse_overflow`
+does. A bound and a set give a constraint, a length's among them (`length-limits.md`). A limit is
+what no option moves (`limits.md`).
+
+**The five names that break it.** Five options of ltr8-internet and ltr8-http were released at
+1.0.0 on where unset, under `allow_`, and are refused today as a constraint of their own name. They
+are corrected in 1.1.0 of each library, raised as issues at those hubs, and their refusals become
+syntax refusals.
+
+| Library | Released name | Where it is `false`, it refuses | Corrected name |
+|---|---|---|---|
+| ltr8-internet | `allow_idn`, of a host name and of a host and port | a name holding an A-label or a U-label | `refuse_idn` |
+| ltr8-internet | `allow_relative`, of a URI and an IRI reference | a reference with no scheme | `refuse_relative` |
+| ltr8-internet | `allow_fragment`, of a URI and an IRI reference | a reference with a fragment | `refuse_fragment` |
+| ltr8-internet | `allow_no_port`, of a host and port | a text with no port | for the ltr8-internet hub's issue to settle |
+| ltr8-http | `allow_parameters`, of a media type | a media type with a parameter | `refuse_parameters` |
+
+The other booleans released already hold the rule: ltr8-number's five switches of its grammar and
+`allow_integral_decimals`, its `refuse_overflow`, and ltr8-internet's `allow_dot_atom_domain` and
+`allow_internationalized`.
+
+**A new option** is named and refuses by this rule. Its hub's suite has cases with the option set
+and with it unset, and the hub's README states its default. A caller sees it, so it is a minor
+version, released in every port together (Versions).
+
 ## What the hub holds, and what a port holds
 
 | The hub | A port |
