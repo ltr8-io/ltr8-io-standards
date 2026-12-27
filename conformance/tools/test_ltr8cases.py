@@ -10,6 +10,7 @@ import contextlib
 import copy
 import dataclasses
 import io
+import itertools
 import json
 import shutil
 import subprocess
@@ -488,8 +489,99 @@ O_ROW = "| `allow_upper` | `word` |\n"
 O_TABLE = "| Option | Of |\n|---|---|\n" + O_ROW
 VERSION_LINE = "The cases are written to version 3 of the case format.\n"
 
+
 # Each wrong variant: a change to the right hub, and a part of the fault the checker must report.
+def word_write(value: dict, options: dict) -> tuple:
+    """The fixture hub's own means of a write of a word: a writer's reason first, then the lengths,
+    then what a read of the text refuses, then the set."""
+    w = value["w"]
+    if any(ord(c) < 0x20 for c in w):
+        return ("reason", "UNSPELLABLE")
+    if any(a == b for a, b in itertools.pairwise(w)):
+        return ("reason", "SAME")
+    n = len(w)
+    for name, broken in (
+        ("max_length", n > options.get("max_length", n)),
+        ("min_length", n < options.get("min_length", n)),
+        ("length", n != options.get("length", n)),
+    ):
+        if broken:
+            return ("constraint", name, n)
+    letters = "abcdefghijklmnopqrstuvwxyz"
+    if options.get("allow_upper"):
+        letters += letters.upper()
+    run = 0
+    for c in w:
+        run = run + 1 if c.isdigit() else 0
+        if not c.isdigit() and c not in letters:
+            return ("reason", "CHAR")
+        if run > options.get("max_digits", run):
+            return ("reason", "DIGIT")
+    if "set" in options and w not in options["set"]:
+        return ("constraint", "set", None)
+    return ("written", w)
+
+
+WRITING = replace_format("word", write=word_write)
+
+
+def former(**fields) -> str:
+    """What the tool says to a check.py that passes ``fields`` to a Format."""
+    try:
+        lc.Format("word", **fields)
+    except SystemExit as e:
+        return str(e)
+    return "no exit"
+
+
 WRONG: list[tuple[str, Callable[[Hub], None], str]] = [
+    (
+        "a value written that the hub's write refuses",
+        both(WRITING, setting("w.v-ok", "value", {"w": "a!"})),
+        "w: case w.v-ok: written, where the hub's write refuses for the reason CHAR",
+    ),
+    (
+        "a value refused that the hub's write writes",
+        both(WRITING, setting("w.v-read", "value", {"w": "ab"})),
+        "w: case w.v-read: refused for the reason CHAR, where the hub's write writes 'ab'",
+    ),
+    (
+        "a value refused for another reason than the hub's write",
+        both(WRITING, refusing("w.v-read", {"reason": "SAME"})),
+        "w: case w.v-read: refused for the reason SAME, where the hub's write refuses for the"
+        " reason CHAR",
+    ),
+    (
+        "a value refused for a reason where the hub's write gives a constraint",
+        both(WRITING, refusing("w.v-long", {"reason": "CHAR"})),
+        "w: case w.v-long: refused for the reason CHAR, where the hub's write refuses for the"
+        " constraint max_length",
+    ),
+    (
+        "a value written another text than the hub's write",
+        both(WRITING, setting("w.v-ok", "written", "abd")),
+        "w: case w.v-ok: written 'abd', where the hub's write writes 'abc'",
+    ),
+    (
+        "a value refused with another count than the hub's write",
+        both(WRITING, refusing("w.v-long", {"constraint": "max_length", "count": 4})),
+        "w: case w.v-long: the count 4, where the hub's write counts 3",
+    ),
+    (
+        "a hub's write that answers no answer",
+        replace_format("word", write=lambda v, o: ("written",)),
+        "the hub's write answers ('written',), which is no answer",
+    ),
+    (
+        "a hub's write that counts what is no length",
+        replace_format("word", write=lambda v, o: ("constraint", "set", 3)),
+        "the hub's write answers ('constraint', 'set', 3), a count only of a length",
+    ),
+    (
+        "a hub's write that cannot judge a value",
+        replace_format("word", write=lambda v, o: ("written", v["nope"])),
+        "the hub's write cannot judge the value: KeyError('nope')",
+    ),
     # A file
     (
         "a byte order mark",
@@ -1564,6 +1656,25 @@ class TestChecker(unittest.TestCase):
             "written": "AQIDBAUG",
         }
         assert lc.written_refusal(blob, SPEC.formats["blob"], defaults) is None
+
+    def test_write(self) -> None:
+        """A hub's own means of a write: the right suite agrees with it, and a hub that gives none
+        is judged as before."""
+        hub = Hub()
+        WRITING(hub)
+        faults, _ = check(hub, self.tmp / "write")
+        assert faults == [], faults
+        hub = Hub()
+        setting("w.v-ok", "written", "abd")(hub)
+        faults, _ = check(hub, self.tmp / "no-write")
+        assert not any("hub's write" in f for f in faults), faults
+
+    def test_former_field(self) -> None:
+        """A check.py that passes a field of an older version is told what it became."""
+        said = former(writer_options=True)
+        assert "Format takes no ['writer_options'] at version 3" in said, said
+        assert "writer_options is plain_write_options" in said, said
+        assert "nope is no field" in former(nope=1)
 
     def test_no_case(self) -> None:
         """A writer's reason no file can hold a value for: its row says no case, and no case
