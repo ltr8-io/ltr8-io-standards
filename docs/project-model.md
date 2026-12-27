@@ -237,6 +237,226 @@ The other booleans released already hold the rule: ltr8-number's five switches o
 and with it unset, and the hub's README states its default. A caller sees it, so it is a minor
 version, released in every port together (Versions).
 
+## A format
+
+A library's central object is a format: one object for one type, made from the type's options,
+that reads a text to a value and writes a value as text under the same options. It takes the
+place of the parser. The owner set the aim in December 2026: "The aim is to provide the read path
+and write path on the same class created from a builder pattern." The owner's words on the design,
+those quoted here among them, are recorded with what was asked in ltr8-io/ltr8-number-java#31.
+The rules below are the family's, for every port. The Java's names are given as its
+spelling of them, and are not the rule (Naming).
+
+**What is so on 2026-12-27.** Only the Java has formats: those of ltr8-uuid, ltr8-bytes,
+ltr8-jsonpointer, ltr8-http, ltr8-internet, ltr8-unicode-identifier and ltr8-datetime are on their
+`main`, and ltr8-number's are on a branch of its Java port, not yet merged. No TypeScript, Python,
+Go or Rust port has one. Each hub's `docs/surface.md` still names the parsers. A hub's suite
+states a write only in part (`case-format.md`: a `value` case takes no options unless the hub's
+README says its writer does), and the suites' rule for a write under options is being designed
+apart from this section. So the section states what a port is to build, and describes the Java
+alone.
+
+### The format and its builder
+
+- **One format a type, immutable**, made by a builder from the options. It holds no state of a
+  read, keeps nothing of what it read, and is as safe to share between threads as the refusals it
+  was built with. It is not generic in what a read answers.
+- **The format of no option** is a constant, `STANDARD` in the Java: by the rule of Options, the
+  standard's reading, and the library's own refusals. ltr8-jsonpointer has a second, `FRAGMENT`,
+  the format of its fragment form.
+- **The builder takes the options and the two refusals** (Refusals), and nothing else. A value
+  function is never on it: it is given at the read. The owner: "So providing a Value lambda at the
+  read makes sense."
+- **A bad option is refused when the format is built**, and never at a read: a figure out of its
+  range, an empty set, two options that together admit nothing. The Java throws an
+  `IllegalArgumentException` from `build()`.
+- **An accessor answers each option as it holds in the format.** Where the option has a default,
+  it answers the value in force: a boolean, a named value, and a length bound, `maxLength` the
+  bound in force and `minLength` 0 where none was given. Where an unset option restricts nothing,
+  a set or a bound on the value, it answers an absent value, and never an empty set or a zero
+  standing for unset. So a format built again from its accessors, with the same refusals, reads
+  and writes as the first does. There is no accessor of a refusal.
+- **A figure is a 64-bit integer**: a length, a count of digits, every bound a refusal is handed.
+  An index is the host's index type.
+
+The options keep the names and the kinds of Options: `allow_x` and `refuse_x`, off when unset, a
+named value for a choice between readings, and a bound or a set named for what it holds. An option
+that changes what the grammar reads gives a syntax refusal, one that judges the value read a
+constraint named for it. A write's spelling is not an option, but where a write of a value needs a
+choice to be made: then the choice is an option with a default, so that the plain write of a value
+needs no argument beside it (ltr8-datetime's `zero_offset`, whether a time at an offset of zero is
+written as a known or an unknown offset).
+
+### The reads
+
+A format reads a whole text, a range `[from, to)` of one, and, where the format reads octets, a
+range of an array of octets read as ASCII or UTF-8. Of each:
+
+| Read | Answers | Java |
+|---|---|---|
+| To a host type, one read for each type the library answers | the host's value, a primitive unboxed | `readUuid`, `readLocalDate`, `readLong` |
+| Through a value function given at the read, where the value has parts | what the function makes of the parts | `readValue(text, value)`, with a `UuidValue<T>` and its like |
+| Of the text as given | the text, judged by every option as the read to the host type judges it | `readString` |
+| Quiet, beside each read | the read's answer, or absent where it would refuse | `tryReadUuid`, `tryReadValue`, `tryReadString`: an `Optional`, `OptionalInt`, `OptionalLong` or `OptionalDouble` |
+| The check | true exactly where the read would answer | `isValid` |
+
+The owner: "every \*Format should have a way to read a String." And of the quiet read and the
+check: "the last things to likely keep is tryParse and isValid."
+
+- **The reads of one format agree on a text**: `readString`, the read through a value function,
+  each quiet read and the check read a text exactly where the read to the format's own type does,
+  and refuse it for the same reason at the same index. A read to a narrower host type also refuses
+  a value that type cannot hold, as a limit (ltr8-number's `readByte` of `300`).
+- **A value function is called once, after the whole text is judged**, and never for a text
+  refused; ltr8-jsonpointer's is a fold, called once a token (Where the libraries differ). Nothing
+  returns null: a function that answers null is a fault of the caller's, raised as the host raises
+  a null, and never taken for a refusal.
+- **The quiet read and the check call no refusal and make no exception** for a text refused.
+- **Every index is into the text as it was given**, counted from its start and not from `from`,
+  in a ranged read as in a whole one. Over octets an index counts octets.
+
+In the Java the formats that read octets are ltr8-uuid's, ltr8-bytes', ltr8-jsonpointer's,
+ltr8-datetime's, and ltr8-internet's but `UriTemplateFormat`; the others read text alone.
+
+### The writes
+
+A format writes into the caller's text buffer, and, where the library writes octets, into the
+caller's array of octets from an offset, answering the offset after what it wrote.
+
+| Write | Of | Java |
+|---|---|---|
+| A value | each host type the format reads | `write(StringBuilder sink, UUID uuid)` |
+| Its parts | the parts a value function is handed, so that a caller's own type goes both ways | `write(sink, long most, long least)` |
+| A text | a string, appended as given where `readString` reads it | `write(sink, String text)` |
+| Into octets | a value or its parts | `int write(byte[] destination, int offset, …)` |
+| The check | the value, its parts or a text: true exactly where the write would succeed | `isWritable` |
+
+**The write rule.** A write appends a text that the same format's read gives back as the same
+value, and refuses where that read would refuse the text it would write, with the same reason,
+index, constraint and figures. Nothing is rounded or changed. A refused write writes nothing: the
+buffer is as it was. A write is held to the format's length bounds, as a read is. A value the
+format's read answers is a value its write writes, for every option but one: a bound that judges
+the text's spelling, its length. The bound judges the text read, and a write spells the value one
+way, which may be shorter than `min_length` or longer than `max_length` though the text read was
+within them (ltr8-datetime: `P1D` reads under a `max_length` of 3, and its write, `PT24H`, is
+refused). A write of the text as given has no exception: `readString` and the write of a text go
+both ways under every option. The owner: "the readString write(String) round tripping as-is is
+correct."
+
+Each port's README states the one spelling a write of a value chooses where the read admits
+several, and what "the same value" is for each type. A value the form cannot spell, a year 10000
+where the form has four digits, is refused through `unwritable` (Refusals) and is not writable:
+no write raises anything else for it but where the host raises for an argument that is no value
+at all.
+
+**The check of a write** calls no refusal and makes no exception. Of a text it answers as the
+check of a read does, since a text is written where it is read.
+
+### Refusals
+
+A format is built with a read refusal and a write refusal, two interfaces, each given to the
+builder (`readRefusal`, `writeRefusal` in the Java), and each nested in its format in the Java:
+`UuidFormat.ReadRefusal` and `UuidFormat.WriteRefusal`. The owner: "agree.. refusal returns no
+value, keep readRefusal and writeRefusal".
+
+- **A refusal answers the error to raise, and never a value.** The format raises what it answers.
+  It is called only where a read or a write refuses: never by a quiet read or a check.
+- **By default it answers the library's own refusal**, of its sealed base, or for `unwritable` the
+  library's error for a value it cannot write. It holds nothing of the input: no text, no value and
+  nothing made from either (`throwing()` in the Java). The default ignores what it is handed.
+- **No method has a default**, so that a caller's refusal answers each kind itself.
+- **Every method is handed the format that refused**, after what was read or written and before
+  why, so that a caller's refusal reads the options back from it.
+- **A read's refusal is handed the very text the read was given**, the same reference, and the
+  range. A read of octets hands a text view of the caller's array whose every character is the
+  octet of its value, made only for the refusal.
+- **A write's refusal is handed text, never the value.** A write of a text hands the caller's own
+  text. A write of a value or of its parts hands the text the write would have appended had it
+  not been refused: the format's spelling, its spelling options applied and its bounds ignored,
+  spelt only when the refusal is to be called. A write's refusal is handed a whole text, its
+  indexes counted from that text's start.
+- **A write's `length` is handed no text**, of a value or of a text alike: the format, which bound,
+  the count and the bound. A read's `length` keeps its text and range, which copy nothing.
+- **A broken bound is handed with the format.** The owner, 2026-12-27: "the format and the bound
+  that was broken is still requried." A bound on the value is handed in its own type, through
+  `bound`.
+
+| Method | Reached by | Handed, after the text and the format |
+|---|---|---|
+| `syntax` | a text the grammar does not read, an option that changes the grammar, a bound on a run of the grammar | the reason and the index |
+| `length` | `min_length`, `max_length`, an exact length | which bound, the count and the bound; on a write, no text |
+| `bound` | a bound on the value: `min`, `max` and their exclusive forms, a port, a level, a prefix | which bound, the value read where the library hands it, and the bound in its own type |
+| `constraint` | an option that judges the value and has no figure: a set, a `refuse_x` | the constraint, and in some libraries positions in the text (below) |
+| `limit` | a limit (`limits.md`) | the limit and its figure, and in some libraries an index |
+| `unwritable` | a write of a value the form cannot spell; never a read | the format and a reason, and nothing of the value or a text |
+
+`unwritable`'s reason is of an enum of its own, owned by the library's error for a value it cannot
+write, and not of the syntax reasons: it says what is wrong with the value, and one fault has one
+reason in every format that can meet it.
+
+**No method is fixed for the family beyond the table.** Each library decides which of these its
+reads and writes reach, and keeps a method only for an input that can reach it. The owner,
+2026-12-27: "It can't be a blanket rule though so each library needs to decide the purpose and the
+use of having each overloaded refusal method." A library may add one of its own, as ltr8-datetime's
+`fractionDigits` and `maxDigits` and ltr8-internet's `hostBits` of a network.
+
+The enums of reasons, constraints, limits and what is unwritable are closed for a patch and open
+in a minor version agreed for all five languages at the hub (Versions).
+
+### Binding by a caller
+
+A schema-backed serializer binds a field's type to one read and one write of a configured format.
+The surface promises it, of each host type of each format, exactly one read of the shape
+`(text) → T`, one of `(text, from, to) → T` and one write of `(buffer, T) → nothing`, so that a
+caller finds them by the field's type. A caller's own type binds through the read by a value
+function, inserted when the binding is made, and the write by parts. Each Java port's tie test,
+`tie/TsonTieTest`, binds so, by shape and with no table of names.
+
+Some methods of one format share a shape, and that is no fault of the surface: the check of a read
+and the check of a write of a text, `isValid(text)` and `isWritable(text)`; the quiet reads to one
+optional type, ltr8-number's `tryReadByte`, `tryReadShort` and `tryReadInt`, and its
+`tryReadFloat` and `tryReadDouble`, and in the Java each `tryRead…` that answers an `Optional`,
+beside `tryReadString`, once the type is erased; and ltr8-unicode-identifier's two reads that
+answer a string, `readIdentifier` and `readString`. A caller that binds by signature alone binds
+over a wrapper of its own that names the methods it means, or binds those by name. No surface is
+changed for it.
+
+### Naming
+
+| What | Java |
+|---|---|
+| The format of a type | `<Type>Format`: `UuidFormat`, `DateFormat`, `MediaTypeFormat` |
+| The format of no option, the builder | `STANDARD`; `<Type>Format.builder() … build()` |
+| A read to a host type, its quiet form | `read<Type>`, `tryRead<Type>`, the type's simple name: `readUuid`, `readLocalDate`, `readLong` |
+| The read by a value function | `readValue`, with a `<Type>Value<T>` |
+| The read of the text as given | `readString` |
+| The checks | `isValid`, `isWritable` |
+| A write | `write` |
+| The refusals | `readRefusal` and `writeRefusal` on the builder; `<Type>Format.ReadRefusal`, `<Type>Format.WriteRefusal` |
+| A whole text, a range, octets | `(CharSequence text)`, `(CharSequence text, int from, int to)`, `(byte[] text, int from, int to)` |
+
+The verbs `read`, `tryRead`, `isValid` and `write` are in use and not ruled by the owner; every
+port released `parse` as a read's verb at 1.0.0. Of the name, the owner: "I'm sure our
+DecimalFormat and java.text.DecimalFormat do basically the same thing, and they won't be used
+together (same with DateFormat), so I think the name is right." No name is decided for the
+TypeScript, Python, Go or Rust: each port's names are its hub's to settle, in its language's idiom,
+and a host spells an option's name in its own case (Options).
+
+### Where the libraries differ
+
+These stand in the Java as differences, each for its hub to keep or settle.
+
+| Library | What differs |
+|---|---|
+| ltr8-uuid | Its builder also reports every bad option to a caller's function, `validate`, beside the refusal at `build()`. |
+| ltr8-bytes | It reads into the caller's array of octets, answering the offset after them, and counts a text's octets without reading them. It has an exact `length` beside `min_length` and `max_length`, which changes neither. |
+| ltr8-jsonpointer | Its value function is a fold, called once for each reference token in order after the text is judged, from a start value given at the read or made by the function. Its write by parts takes a list of tokens. A token with a lone surrogate is `unwritable`. |
+| ltr8-http | `AcceptFormat` reads two types of two grammars, a field and one media range, each with a check of its own (`isValid`, `isValidMediaRange`), and has no value function. A media type's `constraint` is handed the positions of its slash and its subtype's end; its write by parts takes a text with those positions, and a refusal of a range of a larger text is handed the range's text. `allow_parameters`, a released name that breaks Options, is the format's still. |
+| ltr8-internet | A port and a template's level are 32-bit figures, on the builder, the accessor and `bound`. An EUI reads to octets and to a 64-bit integer. An IRI's `constraint` is handed the end of its scheme. The released names that break Options, `allow_idn`, `allow_relative`, `allow_fragment` and `allow_no_port`, are the formats' still. `isWritable` of a null answers false where the other libraries raise. A template has no octet read. |
+| ltr8-unicode-identifier | Two reads answer a string: the identifier, in the profile's form, and the text as given. It writes a text alone. `min_length` and `max_length` count the identifier and not the text, so the length bound never refuses a write of what was read. A syntax refusal is handed what the form made of the text, where it differs, with the index in it. Its one exception to the write rule is a run of marks that a form lengthens past the 30 a text may hold: the identifier read is refused when written. |
+| ltr8-datetime | Narrower reads, a duration to its nanoseconds and a period to its months. `zero_offset` chooses the plain write's spelling of an offset of zero, and a write of a value with an offset may name it. Two exceptions to the write rule come from the JDK's types: a date-time at an offset past 18 hours, read as the instant at UTC, and a read to an `Instant`, which keeps no offset; where the year at UTC is outside 0000 to 9999, the write is refused for the year. A period a caller makes reads back as its normalized value, the same months and not always an equal period. |
+| ltr8-number | A read to a narrower integer refuses a value past its type's range as a limit, and the check answers for the widest read. Under `allow_integral_decimals` with a `max_length`, the narrower reads hold the length to the text and the widest to the value's digits, so they part on `777E12` under 9. A read's `limit` is handed no index. Three exceptions to the write rule are open: a bound on a run of digits, `1e19` under `max_integer_digits` 6; a finite text read as an infinity, `1e999` with `refuse_overflow` off; and a real number alone read as complex, `42` written `42+0i`. The integer, decimal and float formats have no value function. |
+
 ## What the hub holds, and what a port holds
 
 | The hub | A port |
@@ -297,6 +517,12 @@ work in the port, and the hub's does not restate it.
   owner, 2026-12-27: "closed for patch releases and open otherwise"). Every port says so where it
   lists the set, so that a caller who matches every member keeps a default arm. Rust marks such an
   enum `#[non_exhaustive]`.
+- The next release of each of the eight libraries reworked into formats (A format) is a minor
+  version, though it removes released names and changes what 1.0 answers. The owner decided it on
+  2026-12-27: "version numbers on these libraries will increment a minor release to 1.1.0."
+  ltr8-unicode-identifier has released 1.1.0 already, and its next is 1.2.0, on the owner's word
+  of the same day: "yes.. unicode-identifier will go to 1.2.0". No library is ready to release, so
+  no manifest, changelog or README sets either number yet.
 - A new port joins at the current project version, at a patch of its own, once it passes the
   suite: `.0`, or the next its registry admits where that number is taken. ltr8-unicode-identifier's
   TypeScript joined `1.0` as 1.0.1, which npm holds.
