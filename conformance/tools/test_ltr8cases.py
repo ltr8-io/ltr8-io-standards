@@ -490,7 +490,6 @@ O_TABLE = "| Option | Of |\n|---|---|\n" + O_ROW
 VERSION_LINE = "The cases are written to version 3 of the case format.\n"
 
 
-# Each wrong variant: a change to the right hub, and a part of the fault the checker must report.
 def word_write(value: dict, options: dict) -> tuple:
     """The fixture hub's own means of a write of a word: a writer's reason first, then the lengths,
     then what a read of the text refuses, then the set."""
@@ -534,7 +533,31 @@ def former(**fields) -> str:
     return "no exit"
 
 
+def raising(error: BaseException) -> Callable:
+    def write(value, options):
+        raise error
+
+    return write
+
+
+# Each wrong variant: a change to the right hub, and a part of the fault the checker must report.
 WRONG: list[tuple[str, Callable[[Hub], None], str]] = [
+    (
+        "a hub's write that raises what the checker did not foresee",
+        replace_format("word", write=raising(IndexError("list index out of range"))),
+        "w: case w.v-ok: the hub's write cannot judge the value: IndexError: list index out of"
+        " range",
+    ),
+    (
+        "a hub's write that exits",
+        replace_format("word", write=raising(SystemExit("stopped"))),
+        "w: case w.v-ok: the hub's write cannot judge the value: SystemExit: stopped",
+    ),
+    (
+        "a refusal that is no object, in a format with a write",
+        both(WRITING, refusing("w.v-read", [])),
+        "w: case w.v-read: refused is no object",
+    ),
     (
         "a value written that the hub's write refuses",
         both(WRITING, setting("w.v-ok", "value", {"w": "a!"})),
@@ -580,7 +603,7 @@ WRONG: list[tuple[str, Callable[[Hub], None], str]] = [
     (
         "a hub's write that cannot judge a value",
         replace_format("word", write=lambda v, o: ("written", v["nope"])),
-        "the hub's write cannot judge the value: KeyError('nope')",
+        "the hub's write cannot judge the value: KeyError: 'nope'",
     ),
     # A file
     (
@@ -1669,12 +1692,45 @@ class TestChecker(unittest.TestCase):
         faults, _ = check(hub, self.tmp / "no-write")
         assert not any("hub's write" in f for f in faults), faults
 
+    def test_write_judges_no_faulted_case(self) -> None:
+        """The hub's write judges no disputed case, and no case the contract has found a fault in:
+        each such case gets the contract's fault alone."""
+        hub = Hub()
+        WRITING(hub)
+        hub.disputed.append(
+            {
+                "id": "w.disputed-value",
+                "format": "word",
+                "value": {"w": "ab"},
+                "refused": {"reason": "CHAR"},
+                "dispute": "One side writes it, the other refuses it.",
+            }
+        )
+        faults, _ = check(hub, self.tmp / "disputed")
+        assert faults == [], faults
+        for change, fault in (
+            (refusing("w.v-read", []), "w: case w.v-read: refused is no object"),
+            (refusing("w.v-read", {"options": True}), "w: case w.v-read: options refused"),
+            (setting("w.v-read", "value", {"x": 1}), "w: case w.v-read: the value is"),
+            (setting("w.v-read", "options", {"nope": 1}), "w: case w.v-read: word has no option"),
+        ):
+            hub = Hub()
+            WRITING(hub)
+            change(hub)
+            faults, _ = check(hub, self.tmp / "faulted")
+            mine = [f for f in faults if f.startswith("w: case w.v-read:")]
+            assert mine, (fault, faults)
+            assert mine[0].startswith(fault), (fault, faults)
+            assert not any("hub's write" in f for f in mine), mine
+
     def test_former_field(self) -> None:
         """A check.py that passes a field of an older version is told what it became."""
         said = former(writer_options=True)
         assert "Format takes no ['writer_options'] at version 3" in said, said
         assert "writer_options is plain_write_options" in said, said
-        assert "nope is no field" in former(nope=1)
+        said = former(nope=1)
+        assert "nope is no field" in said, said
+        assert "A hub that moves" not in said, said
 
     def test_no_case(self) -> None:
         """A writer's reason no file can hold a value for: its row says no case, and no case

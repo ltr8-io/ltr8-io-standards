@@ -322,10 +322,15 @@ def _checked_init(self, *args, **kwargs) -> None:
     unknown = sorted(set(kwargs) - known)
     if unknown:
         said = "; ".join(f"{k} is {FORMER_FIELDS.get(k, 'no field')}" for k in unknown)
-        raise SystemExit(
-            f"check.py: Format takes no {unknown} at version {VERSION} of the case format ({said})."
+        moved = (
             f" A hub that moves to version {VERSION} changes its check.py to this version's Format"
             " in the same pull request (ltr8-io-standards docs/case-format.md, Where it lives)."
+            if set(unknown) & FORMER_FIELDS.keys()
+            else ""
+        )
+        raise SystemExit(
+            f"check.py: Format takes no {unknown} at version {VERSION} of the case format"
+            f" ({said}).{moved}"
         )
     _format_init(self, *args, **kwargs)
 
@@ -451,6 +456,7 @@ def check_case(
     each accepted case whose ``written`` breaks its own bound of a length."""
     cid = case.get("id", "?") if isinstance(case, dict) else "?"
     where = f"{family}: case {cid}"
+    before = len(faults)
     if not isinstance(case, dict):
         faults.append(f"{where}: not an object")
         return
@@ -548,7 +554,8 @@ def check_case(
         if fault:
             faults.append(f"{where}: written is {fault}")
             return
-    if subject == "value" and fmt.write is not None and not disputed:
+    # The hub's write judges only a case the contract finds no fault in, and no disputed case.
+    if subject == "value" and fmt.write is not None and not disputed and len(faults) == before:
         check_write(case, fmt, where, faults)
     if defaults is not None:
         check_lengths(case, fmt, defaults, where, faults, exceptions)
@@ -566,8 +573,9 @@ def check_write(case: dict, fmt: Format, where: str, faults: list[str]) -> None:
     made with the case's options gives for the value, written or refused, and for what."""
     try:
         got = fmt.write(case["value"], case.get("options", {}))
-    except (ArithmeticError, AttributeError, KeyError, TypeError, ValueError) as e:
-        faults.append(f"{where}: the hub's write cannot judge the value: {e!r}")
+    except (Exception, SystemExit) as e:
+        # A write that raises or exits is the hub's fault, reported, and ends no run.
+        faults.append(f"{where}: the hub's write cannot judge the value: {type(e).__name__}: {e}")
         return
     shapes = {"written": 2, "reason": 2, "constraint": 3}
     if not isinstance(got, tuple) or not got or shapes.get(got[0]) != len(got):
