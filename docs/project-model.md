@@ -250,11 +250,12 @@ spelling of them, and are not the rule (Naming).
 **What is so on 2026-12-27.** Only the Java has formats: those of ltr8-uuid, ltr8-bytes,
 ltr8-jsonpointer, ltr8-http, ltr8-internet, ltr8-unicode-identifier, ltr8-datetime and ltr8-number
 are on their `main`, not released. No TypeScript, Python, Go or Rust port has one. Each hub's
-`docs/surface.md` still names the parsers. A hub's suite states a write only in part
-(`case-format.md`: a `value` case takes no options unless the hub's README says its writer does),
-and the suites' rule for a write under options is ruled in ltr8-io/ltr8-io-standards#102, and no
-hub's suite holds it yet. So the section states what a port is to build, and describes the Java
-alone.
+`docs/surface.md` still names the parsers. A hub's suite states a write only in part (version 2 of
+the case format, kept in `conformance/versions/2/contract.md`, to which every hub is written: a
+`value` case takes no options unless the hub's README says its writer does). The suites' rule for a
+write under options is ruled in ltr8-io/ltr8-io-standards#102 and is version 3 of the case format,
+and no hub's suite is written to it yet. So the section states what a port is to build, and
+describes the Java alone.
 
 ### The format and its builder
 
@@ -336,12 +337,14 @@ value, and refuses where that read would refuse the text it would write, with th
 index, constraint and figures. Nothing is rounded or changed. A refused write writes nothing: the
 buffer is as it was. A write is held to the format's length bounds, as a read is. A value the
 format's read answers is a value its write writes, for every option but one: a bound that judges
-the text's spelling, its length. The bound judges the text read, and a write spells the value one
-way, which may be shorter than `min_length` or longer than `max_length` though the text read was
-within them (ltr8-datetime: `P1D` reads under a `max_length` of 3, and its write, `PT24H`, is
-refused). A write of the text as given has no exception: `readString` and the write of a text go
-both ways under every option. The owner: "the readString write(String) round tripping as-is is
-correct."
+the text's spelling, a length or a run of digits (ltr8-io/ltr8-io-standards#102). The bound judges
+the text read, and a write spells the value one way, which may be shorter than `min_length` or
+longer than `max_length` though the text read was within them, or hold a longer run of digits
+(ltr8-datetime: `P1D` reads under a `max_length` of 3, and its write, `PT24H`, is refused;
+ltr8-number: `1e19` reads under a `max_integer_digits` of 6, and its write, which spells more
+integer digits than 6, is refused). A write of the text as given has no exception: `readString`
+and the write of a text go both ways under every option. The owner: "the readString
+write(String) round tripping as-is is correct."
 
 Each port's README states the one spelling a write of a value chooses where the read admits
 several, and what "the same value" is for each type. A value the form cannot spell, a year 10000
@@ -456,7 +459,7 @@ These stand in the Java as differences, each for its hub to keep or settle.
 | ltr8-internet | A port and a template's level are 32-bit figures, on the builder, the accessor and `bound`. An EUI reads to octets and to a 64-bit integer. An IRI's `constraint` is handed the end of its scheme. The released names that break Options, `allow_idn`, `allow_relative`, `allow_fragment` and `allow_no_port`, are the formats' still. `isWritable` of a null answers false where the other libraries raise. A template has no octet read. |
 | ltr8-unicode-identifier | Two reads answer a string: the identifier, in the profile's form, and the text as given. It writes a text alone. `min_length` and `max_length` count the identifier and not the text, so the length bound never refuses a write of what was read. A syntax refusal is handed what the form made of the text, where it differs, with the index in it. Its one exception to the write rule is a run of marks that a form lengthens past the 30 a text may hold: the identifier read is refused when written. |
 | ltr8-datetime | Narrower reads, a duration to its nanoseconds and a period to its months. `zero_offset` chooses the plain write's spelling of an offset of zero, and a write of a value with an offset may name it. Two exceptions to the write rule come from the JDK's types: a date-time at an offset past 18 hours, read as the instant at UTC, and a read to an `Instant`, which keeps no offset; where the year at UTC is outside 0000 to 9999, the write is refused for the year. A period a caller makes reads back as its normalized value, the same months and not always an equal period. |
-| ltr8-number | A read to a narrower integer refuses a value past its type's range as a limit, and the check answers for the widest read. Under `allow_integral_decimals` with a `max_length`, the narrower reads hold the length to the text and the widest to the value's digits, so they part on `777E12` under 9, by the hub's rule, kept by the owner on 2026-12-27. A read's `limit` is handed no index. Two exceptions to the write rule are open: a bound on a run of digits, `1e19` under `max_integer_digits` 6, and a finite text read as an infinity, `1e999` with `refuse_overflow` off. A third, a real number alone read as complex, `42` written `42+0i`, was kept by the owner on 2026-12-27. The integer, decimal and float formats have no value function. |
+| ltr8-number | A read to a narrower integer refuses a value past its type's range as a limit, and the check answers for the widest read. Under `allow_integral_decimals` with a `max_length`, the narrower reads hold the length to the text and the widest to the value's digits, so they part on `777E12` under 9, by the hub's rule, kept by the owner on 2026-12-27. A read's `limit` is handed no index. A bound on a run of digits, `1e19` under `max_integer_digits` 6, is the family's exception with the length bound (The writes, ltr8-io/ltr8-io-standards#102). One exception to the write rule is open: a finite text read as an infinity, `1e999` with `refuse_overflow` off. Another, a real number alone read as complex, `42` written `42+0i`, was kept by the owner on 2026-12-27. The integer, decimal and float formats have no value function. |
 
 ## What the hub holds, and what a port holds
 

@@ -171,14 +171,16 @@ ltr8-number#55's cases, which every port passes, stay.
 
 ## The cases
 
-By the owner's ruling, the case format stays at version 2, and no case changes but the 109 of
-`refuse_overflow`. The limits are the same in every port, since each library sets them and none
-follows the host. A limit's case keeps its refusal as it is, a reason or a constraint. Each hub's
-README gains a section, `## The limits`, which lists each reason or constraint that is a limit, what
-it holds and its bound, and the ceiling of each `max_length`; the checker holds the list to the
-suite. A reader maps the list onto its port's kind of refusal. A version 3, with a key of the
-limit's own, would have every reader of every port refuse the suite until it is changed, and says
-nothing the list does not.
+By the owner's ruling, the limits change no version of the case format, and no case changes but
+the 109 of `refuse_overflow`. The limits are the same in every port, since each library sets them
+and none follows the host. A limit's case keeps its refusal as it is, a reason or a constraint.
+Each hub's README gains a section, `## The limits`, which lists each reason or constraint that is
+a limit, what it holds and its bound, and the ceiling of each `max_length`; the checker holds the
+list to the suite. A reader maps the list onto its port's kind of refusal. A key of the limit's
+own would have every reader of every port refuse the suite until it is changed, and says nothing
+the list does not. Version 3 of the case format, of ltr8-io/ltr8-io-standards#102, adds to a
+refusal for a length its `count`, the one figure a case cannot otherwise hold, and still gives a
+limit no key: its bound is the figure of the hub's list.
 
 ## What would change
 

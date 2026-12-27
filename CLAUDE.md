@@ -136,7 +136,7 @@ version 3 yet.
 | [`docs/unicode-identifier-ports.md`](docs/unicode-identifier-ports.md) | What Python, Go and Rust answer for ltr8-unicode-identifier, their Unicode versions, and what the owner decided |
 | [`docs/unicode-units-ports.md`](docs/unicode-units-ports.md) | What Python, Go and Rust answer for ltr8-unicode-units, the surface proposed, what each port would replace, and what the owner decided |
 | [`docs/new-languages.md`](docs/new-languages.md) | The other libraries in Python, Go and Rust: who writes and reviews them, their order and their types |
-| [`docs/case-format.md`](docs/case-format.md) | The case format of the seven hubs' stated cases, its decisions, and the contract each hub's `conformance/cases/README.md` holds |
+| [`docs/case-format.md`](docs/case-format.md) | The case format of the hubs' stated cases, its decisions, its versions, and the current version's contract, which a hub's `conformance/cases/README.md` holds once it is written to it; an older version a hub is still written to is kept in `conformance/versions/`; the shared tools' tests run with `python3 -m unittest` from `conformance/tools/` of a checkout |
 | [`conformance/tools/`](conformance/tools/) | The code those hubs share, `ltr8cases.py`, and `sync.py`, which copies it and the contract into each |
 | [`templates/LICENSE`](templates/LICENSE) | The one `LICENSE` every repository of every project carries |
 
