@@ -54,6 +54,7 @@ SPEC = lc.Spec(
             options_refused=True,
             value=lc.an_object({"w": lc.a_string()}),
             plain_write_options=frozenset({"allow_upper"}),
+            digit_bounds={"max_digits": "DIGIT"},
         ),
         "blob": lc.Format(
             "blob",
@@ -350,6 +351,12 @@ The contract.
 |---|---:|---:|
 | `word`, `blob` | 8 | 64 |
 | `addr`, with `wide` | 8 | 64 |
+
+## The bounds of a run of digits
+
+| Option | Of | Reason |
+|---|---|---|
+| `max_digits` | `word` | `DIGIT` |
 """
 
 
@@ -475,6 +482,7 @@ def both(*changes: Callable[[Hub], None]) -> Callable[[Hub], None]:
     return change
 
 
+D_ROW = "| `max_digits` | `word` | `DIGIT` |"
 W_ROW = "| `UNSPELLABLE` | `word` | a control character, which the form cannot write |\n"
 O_ROW = "| `allow_upper` | `word` |\n"
 O_TABLE = "| Option | Of |\n|---|---|\n" + O_ROW
@@ -1075,9 +1083,81 @@ WRONG: list[tuple[str, Callable[[Hub], None], str]] = [
         "a row for the capability CHAR, which no case marks",
     ),
     (
-        "a writer's reason of no value",
+        "a refusal holding a value",
+        raw_edit(
+            "w",
+            '"refused": {"reason": "CHAR", "index": 1}',
+            '"refused": {"reason": "CHAR", "index": 1, "value": "a"}',
+        ),
+        "refused holds ['reason', 'index', 'value'], not the contract's keys in order",
+    ),
+    (
+        "a no case row that a case states",
+        editing(W_ROW, "| `UNSPELLABLE` | `word` | no case: a control character |\n"),
+        "a value of word is refused for UNSPELLABLE, whose row says no case states it",
+    ),
+    (
+        "a writer's reason with no case and no mark",
         lambda h: h.cases["w"].remove(h.case("w.v-unspellable")),
         "no value of word is refused for UNSPELLABLE",
+    ),
+    (
+        "a no case row of a reason of another format",
+        editing(W_ROW, W_ROW + "| `UNSPELLABLE` | `blob` | no case: x |\n"),
+        "UNSPELLABLE is no writer's reason of blob",
+    ),
+    (
+        "no section of the bounds of a run of digits",
+        editing("## The bounds of a run of digits", "## Digits"),
+        "no section '## The bounds of a run of digits'",
+    ),
+    (
+        "the bounds of a run of digits with no table",
+        editing("| Option | Of | Reason |", "| Name | Of | Reason |"),
+        "## The bounds of a run of digits has no table of options",
+    ),
+    (
+        "a bound of a run of digits of no one option",
+        editing(D_ROW, D_ROW + "\n| none | `word` | `DIGIT` |"),
+        "a bound of a run of digits ['none'] names no one option",
+    ),
+    (
+        "a bound of a run of digits of no format",
+        editing(D_ROW, "| `max_digits` | none | `DIGIT` |"),
+        "the bound of a run of digits max_digits is of no format",
+    ),
+    (
+        "a bound of a run of digits of an unknown format",
+        editing(D_ROW, D_ROW + "\n| `max_digits` | `nope` | `DIGIT` |"),
+        "the bound max_digits is of nope, no format",
+    ),
+    (
+        "a bound of a run of digits with another reason",
+        editing(D_ROW, "| `max_digits` | `word` | `CHAR` |"),
+        "max_digits of word bounds no run of digits with CHAR in check.py",
+    ),
+    (
+        "a bound of a run of digits check.py does not name",
+        editing(D_ROW, D_ROW + "\n| `max_length` | `word` | `DIGIT` |"),
+        "max_length of word bounds no run of digits with DIGIT in check.py",
+    ),
+    (
+        "a bound of a run of digits whose reason is no read's",
+        both(
+            replace_format("word", digit_bounds={"max_digits": "UNSPELLABLE"}),
+            editing(D_ROW, "| `max_digits` | `word` | `UNSPELLABLE` |"),
+        ),
+        "UNSPELLABLE is no reason of a read of word",
+    ),
+    (
+        "a bound of a run of digits with no row",
+        editing(D_ROW, ""),
+        "no row of '## The bounds of a run of digits' for max_digits of word",
+    ),
+    (
+        "a bound of a run of digits where check.py names none",
+        replace_format("word", digit_bounds={}),
+        "max_digits of word bounds no run of digits with DIGIT in check.py",
     ),
     (
         "no section of the writer's reasons",
@@ -1461,6 +1541,50 @@ class TestChecker(unittest.TestCase):
         }
         assert lc.written_refusal(blob, SPEC.formats["blob"], defaults) is None
 
+    def test_no_case(self) -> None:
+        """A writer's reason no file can hold a value for: its row says no case, and no case
+        states it, and no capability counts it."""
+        hub = Hub()
+        hub.cases["w"].remove(hub.case("w.v-unspellable"))
+        hub.edit(W_ROW, "| `UNSPELLABLE` | `word` | no case: a value no file can hold |\n")
+        hub.edit("| `UNSPELLABLE` | 1 |\n", "")
+        hub.edit("| `write_reasons` | 5 |", "| `write_reasons` | 4 |")
+        hub.edit("| [`w`](w.json) | 25 |", "| [`w`](w.json) | 24 |")
+        hub.edit("| Total | 34 |", "| Total | 33 |")
+        faults, _ = check(hub, self.tmp / "no-case")
+        assert faults == [], faults
+        hub.edit("| `count` | 10 |", "| `count` | 10 |\n| `UNSPELLABLE` | 0 |")
+        faults, _ = check(hub, self.tmp / "no-case")
+        assert faults == ["README.md: a row for the capability UNSPELLABLE, which no case marks"]
+
+    def test_rewrite(self) -> None:
+        """The write again of a value refused for a constraint: the case's own refusal, or a length
+        the case sets, and never a length it holds by default."""
+        word, blob = SPEC.formats["word"], SPEC.formats["blob"]
+        plain = {"format": "word", "options": {"set": ["x"]}, "input": "abc",
+                 "refused": {"constraint": "set"}}  # fmt: skip
+        assert lc.takes_rewrite(plain, word, {"constraint": "set"})
+        assert not lc.takes_rewrite(plain, word, {"constraint": "max_length"}), "a default"
+        assert not lc.takes_rewrite(plain, word, {"constraint": "max_length", "count": 9})
+        assert not lc.takes_rewrite(plain, word, {"reason": "CHAR"})
+        bounded = {"format": "word", "options": {"min_length": 5, "set": ["x"]}, "input": "abcde",
+                   "refused": {"constraint": "set"}}  # fmt: skip
+        assert lc.takes_rewrite(bounded, word, {"constraint": "min_length"})
+        assert lc.takes_rewrite(bounded, word, {"constraint": "min_length", "count": 3})
+        assert not lc.takes_rewrite(bounded, word, {"constraint": "max_length"})
+        assert not lc.takes_rewrite(bounded, word, {"constraint": "length"})
+        assert lc.rewrite_refusals(bounded, word) == [
+            {"constraint": "set"},
+            {"constraint": "min_length"},
+        ]
+        octets = {"format": "blob", "options": {"max_length": 2}, "input": "AQID",
+                  "refused": {"constraint": "max_length", "count": 3}}  # fmt: skip
+        assert lc.takes_rewrite(octets, blob, {"constraint": "max_length", "count": 3})
+        assert not lc.takes_rewrite(octets, blob, {"constraint": "max_length", "count": 4})
+        assert not lc.takes_rewrite(octets, blob, {"constraint": "max_length"})
+        assert lc.rewrite_refusals({"format": "word", "input": "a!", "refused": {"reason": "CHAR",
+                                    "index": 1}}, word) == []  # fmt: skip
+
     def test_length_defaults(self) -> None:
         lines = README.splitlines()
         defaults = lc.length_defaults(lines)
@@ -1558,6 +1682,31 @@ class TestPlant(unittest.TestCase):
                 bound = case.get("refused", {}).get("constraint")
                 assert not (case["format"] == "word" and bound == "max_length"), note
         self.reported(notes, self.faults_of(out, spec))
+
+    def test_write_beside_a_plain_max_length(self) -> None:
+        """A format whose writer's options hold max_length takes no plant of options of a length
+        beside a value, which would mark no write_options: the plant goes to another."""
+        formats = dict(SPEC.formats)
+        formats["word"] = dataclasses.replace(
+            formats["word"], plain_write_options=frozenset({"allow_upper", "max_length"})
+        )
+        spec = lc.Spec(formats, SPEC.marks)
+        out = self.tmp / "write-plain"
+        notes = lc.plant("write", self.cases, out, spec)
+        planted = [n for n in notes if "options of a length" in n]
+        assert planted == ["b.v: options of a length beside a value that held none"], notes
+        self.reported(notes, self.faults_of(out, spec))
+
+    def test_layout_with_no_file_of_two_cases(self) -> None:
+        hub = Hub()
+        for family in hub.cases:
+            hub.cases[family] = hub.cases[family][:1]
+        cases = hub.write(self.tmp / "single")
+        out = self.tmp / "single-layout"
+        notes = lc.plant("layout", cases, out)
+        assert notes[2] == "no file holds two cases: no id repeated, and none of that kind planted"
+        faults = self.faults_of(out)
+        assert not any("is also in" in f for f in faults), faults
 
     def test_write_needs_spec(self) -> None:
         with self.assertRaises(ValueError):  # noqa: PT027
