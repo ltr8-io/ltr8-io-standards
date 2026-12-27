@@ -252,8 +252,9 @@ ltr8-jsonpointer, ltr8-http, ltr8-internet, ltr8-unicode-identifier, ltr8-dateti
 are on their `main`, not released. No TypeScript, Python, Go or Rust port has one. Each hub's
 `docs/surface.md` still names the parsers. A hub's suite states a write only in part
 (`case-format.md`: a `value` case takes no options unless the hub's README says its writer does),
-and the suites' rule for a write under options is being designed apart from this section. So the
-section states what a port is to build, and describes the Java alone.
+and the suites' rule for a write under options is ruled in ltr8-io/ltr8-io-standards#102, and no
+hub's suite holds it yet. So the section states what a port is to build, and describes the Java
+alone.
 
 ### The format and its builder
 

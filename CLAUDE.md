@@ -117,8 +117,10 @@ ltr8-io/ltr8-number#88 and ltr8-io/ltr8-bytes#59. The rules are
 [`docs/project-model.md`](docs/project-model.md), A format. The next release of each is a minor
 one, 1.1.0, and 1.2.0 for ltr8-unicode-identifier, by the owner on 2026-12-27
 (`docs/project-model.md`, Versions); no version is set in any. The TypeScript, Python, Go and Rust
-ports still have parsers. How a suite states a write under a format is a design issue,
-ltr8-io/ltr8-io-standards#102, not ruled.
+ports still have parsers. How a suite states a write under a format was ruled by the owner on
+2026-12-27, in ltr8-io/ltr8-io-standards#102: the case format goes to version 3, the contract and
+the shared tool here first, then ltr8-datetime as the pilot, and ltr8-number last. No hub is at
+version 3 yet.
 
 ## The notes
 
