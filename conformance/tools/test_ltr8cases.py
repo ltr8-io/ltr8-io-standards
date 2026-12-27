@@ -1089,7 +1089,7 @@ WRONG: list[tuple[str, Callable[[Hub], None], str]] = [
             '"refused": {"reason": "CHAR", "index": 1}',
             '"refused": {"reason": "CHAR", "index": 1, "value": "a"}',
         ),
-        "refused holds ['reason', 'index', 'value'], not the contract's keys in order",
+        "refused holds ['value'], no key of a refusal",
     ),
     (
         "a no case row that a case states",
@@ -1100,6 +1100,30 @@ WRONG: list[tuple[str, Callable[[Hub], None], str]] = [
         "a writer's reason with no case and no mark",
         lambda h: h.cases["w"].remove(h.case("w.v-unspellable")),
         "no value of word is refused for UNSPELLABLE",
+    ),
+    (
+        "the words no case elsewhere in the cell",
+        both(
+            lambda h: h.cases["w"].remove(h.case("w.v-unspellable")),
+            editing(W_ROW, "| `UNSPELLABLE` | `word` | a control character; no case: none |\n"),
+        ),
+        "no value of word is refused for UNSPELLABLE",
+    ),
+    (
+        "no cases in place of the mark",
+        both(
+            lambda h: h.cases["w"].remove(h.case("w.v-unspellable")),
+            editing(W_ROW, "| `UNSPELLABLE` | `word` | no cases: a value no file can hold |\n"),
+        ),
+        "the row of the writer's reason UNSPELLABLE begins 'no cases:', not 'no case:'",
+    ),
+    (
+        "the mark with nothing after it",
+        both(
+            lambda h: h.cases["w"].remove(h.case("w.v-unspellable")),
+            editing(W_ROW, "| `UNSPELLABLE` | `word` | no case: |\n"),
+        ),
+        "the row of the writer's reason UNSPELLABLE says no case, not why",
     ),
     (
         "a no case row of a reason of another format",
@@ -1685,17 +1709,25 @@ class TestPlant(unittest.TestCase):
 
     def test_write_beside_a_plain_max_length(self) -> None:
         """A format whose writer's options hold max_length takes no plant of options of a length
-        beside a value, which would mark no write_options: the plant goes to another."""
+        beside a value, which would mark no write_options: the plant goes to another, or to none."""
         formats = dict(SPEC.formats)
         formats["word"] = dataclasses.replace(
             formats["word"], plain_write_options=frozenset({"allow_upper", "max_length"})
         )
         spec = lc.Spec(formats, SPEC.marks)
-        out = self.tmp / "write-plain"
-        notes = lc.plant("write", self.cases, out, spec)
+        notes = lc.plant("write", self.cases, self.tmp / "write-plain", spec)
         planted = [n for n in notes if "options of a length" in n]
         assert planted == ["b.v: options of a length beside a value that held none"], notes
-        self.reported(notes, self.faults_of(out, spec))
+        self.reported(notes, self.faults_of(self.tmp / "write-plain", spec))
+        hub = Hub()
+        hub.cases["b"] = [c for c in hub.cases["b"] if "value" not in c]
+        cases = hub.write(self.tmp / "no-blob-value")
+        notes = lc.plant("write", cases, self.tmp / "no-blob-value-plain", spec)
+        assert not [n for n in notes if "options of a length" in n], notes
+        notes = lc.plant("write", cases, self.tmp / "no-blob-value-word", SPEC)
+        planted = [n for n in notes if "options of a length" in n]
+        assert len(planted) == 1, notes
+        assert planted[0].startswith("w."), planted
 
     def test_layout_with_no_file_of_two_cases(self) -> None:
         hub = Hub()

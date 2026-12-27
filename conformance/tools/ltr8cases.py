@@ -59,7 +59,7 @@ LIMITS = "## The limits"
 NO_LIMIT = "No refusal of this library is a limit."
 WRITER_REASONS = "## The writer's reasons"
 NO_WRITER_REASON = "No format of this library has a writer's reason."
-NO_CASE = "no case"
+NO_CASE = "no case:"
 DIGIT_BOUNDS = "## The bounds of a run of digits"
 WRITER_OPTIONS = "## The writer's options"
 NO_WRITER_OPTION = "No option of this library is a writer's."
@@ -525,8 +525,11 @@ def check_refusal(refused, case: dict, fmt: Format, where: str, faults: list[str
     if not isinstance(refused, dict) or not refused:
         faults.append(f"{where}: refused is no object")
         return
-    in_order = [k for k in REFUSAL_KEYS if k in refused]
-    if list(refused) != in_order or set(refused) - set(REFUSAL_KEYS):
+    unknown = [k for k in refused if k not in REFUSAL_KEYS]
+    if unknown:
+        faults.append(f"{where}: refused holds {unknown}, no key of a refusal")
+        return
+    if list(refused) != [k for k in REFUSAL_KEYS if k in refused]:
         faults.append(f"{where}: refused holds {list(refused)}, not the contract's keys in order")
         return
     if "reason" in refused:
@@ -978,7 +981,18 @@ def check_writer_reasons(
             continue
         reason = names_in(cells[0])[0]
         formats = leading_names(cells[1])
-        no_case = len(cells) > 2 and cells[-1].startswith(NO_CASE)
+        last = cells[-1] if len(cells) > 2 else ""
+        no_case = last.startswith(NO_CASE) and bool(last[len(NO_CASE) :].strip())
+        if last.startswith(NO_CASE) and not no_case:
+            faults.append(
+                f"README.md: the row of the writer's reason {reason} says no case, not why"
+            )
+        elif last.startswith("no case") and not no_case:
+            first = " ".join(last.split()[:2])
+            faults.append(
+                f"README.md: the row of the writer's reason {reason} begins {first!r},"
+                f" not {NO_CASE!r}"
+            )
         if not formats:
             faults.append(f"README.md: the writer's reason {reason} is of no format")
         for name in formats:
