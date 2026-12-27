@@ -10,7 +10,8 @@ cases are written to version N of the case format.`` The current version's contr
 hub is still written to is kept in ``conformance/versions/N/``: its ``contract.md`` and its
 ``ltr8cases.py``, byte for byte as they were. A hub moves to the current version when its README's
 line says so and this writes it. A hub whose README states no version, or one that is neither the
-current one nor kept, is a fault.
+current one nor kept, is a fault, and so is a README holding a carriage return. A kept version
+whose code or contract states another version than its directory's name is a fault too.
 
 The directory of hubs is the one ``LTR8_HUBS`` names, or ``hubs`` beside this repository. A hub
 that is not in it is skipped where no hub is named, and is a fault where it is named. A run that
@@ -48,9 +49,9 @@ CODE = "ltr8cases.py"
 RUFF = "ruff.toml"
 BEGIN = "<!-- common: begin -->"
 END = "<!-- common: end -->"
-VERSION_LINE = re.compile(r"^The cases are written to version ([0-9]+) of the case format\.$")
-CODE_VERSION = re.compile(r"^VERSION = ([0-9]+)$", re.MULTILINE)
-CONTRACT_VERSION = re.compile(r"^This is version ([0-9]+) of the case format\.", re.MULTILINE)
+VERSION_LINE = re.compile(r"^The cases are written to version ([1-9][0-9]*) of the case format\.$")
+CODE_VERSION = re.compile(r"^VERSION = ([1-9][0-9]*)$", re.MULTILINE)
+CONTRACT_VERSION = re.compile(r"^This is version ([1-9][0-9]*) of the case format\.", re.MULTILINE)
 
 
 def block(text: str) -> str:
@@ -73,15 +74,23 @@ def current() -> int:
     return int(code[1])
 
 
-def shared(version: int, latest: int) -> tuple[bytes, str] | None:
-    """The code and the contract of a version: the current one's, or an older one kept; None where
-    the version is neither."""
+def shared(version: int, latest: int) -> tuple[bytes, str] | str:
+    """The code and the contract of a version: the current one's, or an older one kept; where the
+    version is neither, or a kept one states another version, what is wrong."""
     if version == latest:
         return (HERE / CODE).read_bytes(), contract()
     kept = VERSIONS / str(version)
     if not (kept / CODE).is_file() or not (kept / "contract.md").is_file():
-        return None
-    return (kept / CODE).read_bytes(), block((kept / "contract.md").read_text(encoding="utf-8"))
+        return f"version {version} is neither the current {latest} nor kept"
+    code = (kept / CODE).read_bytes()
+    common = block((kept / "contract.md").read_text(encoding="utf-8"))
+    in_code = CODE_VERSION.search(code.decode("utf-8"))
+    in_contract = CONTRACT_VERSION.search(common)
+    for where, found in ((CODE, in_code), ("contract.md", in_contract)):
+        if found is None or int(found[1]) != version:
+            stated = found[1] if found else "none"
+            return f"conformance/versions/{version}/{where} states version {stated}, not {version}"
+    return code, common
 
 
 def stated_version(readme: str) -> int | None:
@@ -110,14 +119,18 @@ def sync_hub(name: str, hub: Path, latest: int, check: bool, faults: list[str]) 
     if not readme.exists():
         faults.append(f"{name}: no conformance/cases/README.md")
         return
-    current_readme = readme.read_text(encoding="utf-8")
+    raw = readme.read_bytes()
+    if b"\r" in raw:
+        faults.append(f"{name}: conformance/cases/README.md holds a carriage return")
+        return
+    current_readme = raw.decode("utf-8")
     version = stated_version(current_readme)
     if version is None:
         faults.append(f"{name}: conformance/cases/README.md states no one version before {BEGIN}")
         return
     found = shared(version, latest)
-    if found is None:
-        faults.append(f"{name}: version {version} is neither the current {latest} nor kept")
+    if isinstance(found, str):
+        faults.append(f"{name}: {found}")
         return
     code, common = found
     print(f"{name}: version {version}")
@@ -141,7 +154,7 @@ def sync_hub(name: str, hub: Path, latest: int, check: bool, faults: list[str]) 
                 f"{name}: conformance/cases/README.md's contract differs from version {version}'s"
             )
         else:
-            readme.write_text(synced, encoding="utf-8")
+            readme.write_bytes(synced.encode("utf-8"))
             print(f"{name}: wrote version {version}'s contract into conformance/cases/README.md")
 
 

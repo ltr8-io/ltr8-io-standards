@@ -1,9 +1,9 @@
 """The case format of the ltr8 hubs: the layout of a family's file, the checks of the contract that
 ``docs/case-format.md`` in ltr8-io-standards states, the check of a README's line stating the
-version and its tables of families, of capabilities, of choices, of limits and of the writer's
-reasons, and planted faults. Each hub
-holds a copy of this file, byte for byte, written by ltr8-io-standards'
-``conformance/tools/sync.py``; a change is made there and synced.
+version and its tables of families, of capabilities, of choices, of limits, of the writer's reasons
+and of the writer's options, and planted faults. Each hub holds a copy of this file, byte for
+byte, written by ltr8-io-standards' ``conformance/tools/sync.py``; a change is made there and
+synced.
 
 A hub's ``check.py`` builds a ``Spec`` of its formats and calls ``main_check``; its
 ``write_cases.py`` builds ``Family`` objects and calls ``main_write``.
@@ -12,11 +12,14 @@ This is version 3 of the case format. A hub still written to version 2 holds the
 ``conformance/versions/2/`` in ltr8-io-standards, which ``sync.py`` gives it by its README's line.
 
 usage: ltr8cases.py plant --kind answer|layout|write --cases DIR --out DIR
+
+``--kind write`` reads the hub's ``check.py`` beside this file for its ``SPEC``.
 """
 
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import itertools
 import json
 import re
@@ -40,6 +43,7 @@ LENGTHS = ("min_length", "max_length", "length")
 WRITE_OPTIONS = "write_options"
 WRITE_REASONS = "write_reasons"
 COUNT = "count"
+ANSWERS = (WRITE_REASONS, COUNT)
 
 NAME = re.compile(r"[a-z0-9-]+(\.[a-z0-9-]+)*")
 FAMILY_NAME = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
@@ -55,7 +59,9 @@ LIMITS = "## The limits"
 NO_LIMIT = "No refusal of this library is a limit."
 WRITER_REASONS = "## The writer's reasons"
 NO_WRITER_REASON = "No format of this library has a writer's reason."
-VERSION_LINE = re.compile(r"^The cases are written to version ([0-9]+) of the case format\.$")
+WRITER_OPTIONS = "## The writer's options"
+NO_WRITER_OPTION = "No option of this library is a writer's."
+VERSION_LINE = re.compile(r"^The cases are written to version ([1-9][0-9]*) of the case format\.$")
 BEGIN = "<!-- common: begin -->"
 
 
@@ -163,9 +169,10 @@ def text_count(case: dict) -> int | None:
 
 def marks(case: dict, spec: Spec | None = None) -> list[str]:
     """The capabilities a case marks, each of which a port may declare it lacks: the contract's, of
-    a question and of an answer, and the hub's own that ``spec`` marks. Without ``spec`` a
-    ``value`` refused for any reason marks that reason, and every option beside a value marks
-    ``write_options``."""
+    a question and of an answer, and the hub's own that ``spec`` marks. A ``value`` refused for a
+    writer's reason marks it, and one holding an option outside the README's list of the writer's
+    options marks ``write_options``. Without ``spec`` a ``value`` refused for any reason marks that
+    reason, and every option beside a value marks ``write_options``."""
     out = []
     if "octets" in case:
         out.append("octets")
@@ -263,9 +270,12 @@ class Format:
     the options that hold a default where a case does not set them. ``refusal_value`` says a
     refusal with an index carries the text the read made of the input, where that is another text.
     ``value_lengths`` names the bounds of a length that the README says count the value and not the
-    text, whose ``count`` the checker cannot hold to the text. ``plain_write_options`` names the
-    options the README says every port's writer takes, which a ``value`` may hold without marking
-    ``write_options``.
+    text, whose ``count`` the checker cannot hold to the text. ``two_unit_lengths`` names a bound of
+    a length that counts the text in one read and the value in another, as ltr8-number's
+    ``max_length`` of ``integer`` does: version 3 states no such bound, so the checker refuses the
+    format with one fault and holds none of its counts. ``plain_write_options`` names the options
+    the README lists under ``## The writer's options``, the writer's at version 2, which a
+    ``value`` may hold without marking ``write_options``.
     """
 
     name: str
@@ -283,6 +293,7 @@ class Format:
     refusal_value: bool = False
     write_reasons: frozenset[str] = frozenset()
     value_lengths: frozenset[str] = frozenset()
+    two_unit_lengths: frozenset[str] = frozenset()
     plain_write_options: frozenset[str] = frozenset()
 
 
@@ -396,7 +407,7 @@ def check_case(
     spec: Spec,
     faults: list[str],
     disputed: bool = False,
-    defaults: dict[str, int] | None = None,
+    defaults: dict | None = None,
     exceptions: list[str] | None = None,
 ) -> None:
     """Checks a case against the contract and ``spec``. Given ``defaults``, each format's default
@@ -520,11 +531,15 @@ def check_refusal(refused, case: dict, fmt: Format, where: str, faults: list[str
             return
         reason = refused["reason"]
         if "value" in case and reason not in fmt.reasons and reason not in fmt.write_reasons:
-            faults.append(f"{where}: {fmt.name} has no reason {reason!r} of a read or a write")
+            faults.append(f"{where}: {fmt.name} has no reason {reason!r} of a read or a writer's")
             return
         if "value" not in case and reason not in fmt.reasons:
-            which = "a writer's reason, never a read's" if reason in fmt.write_reasons else "none"
-            faults.append(f"{where}: {fmt.name} has no reason {reason!r} of a read: {which}")
+            if reason in fmt.write_reasons:
+                faults.append(
+                    f"{where}: {reason} is a writer's reason of {fmt.name}, never a read's"
+                )
+            else:
+                faults.append(f"{where}: {fmt.name} has no reason {reason!r} of a read")
             return
         if "value" in case:
             if "index" in refused:
@@ -555,13 +570,14 @@ def check_refusal(refused, case: dict, fmt: Format, where: str, faults: list[str
         count = refused.get(COUNT)
         if set(refused) - {"constraint", COUNT}:
             faults.append(f"{where}: a constraint beside other keys")
-        elif broken in LENGTHS and COUNT not in refused:
+            return
+        if broken in LENGTHS and COUNT not in refused:
             faults.append(f"{where}: a refusal for {broken}, a length, that holds no count")
-        elif broken not in LENGTHS and COUNT in refused:
+        if broken not in LENGTHS and COUNT in refused:
             faults.append(f"{where}: a count beside {broken!r}, which bounds no length")
-        elif COUNT in refused and not (type(count) is int and count >= 0):
+        if COUNT in refused and not (type(count) is int and count >= 0):
             faults.append(f"{where}: the count {count!r} is no integer of zero or more")
-        elif broken not in fmt.constraints:
+        if broken not in fmt.constraints:
             faults.append(f"{where}: {fmt.name} has no constraint {broken!r}")
         elif broken in fmt.options.keys() - case.get("options", {}).keys() - fmt.defaults:
             faults.append(f"{where}: the constraint {broken} is no option of it")
@@ -588,17 +604,19 @@ def refusal_value_fault(refused: dict, case: dict, fmt: Format) -> str | None:
 # The bounds of a length
 
 
-def length_bound(case: dict, name: str, defaults: dict[str, int]) -> int | None:
+def length_bound(case: dict, name: str, defaults: dict) -> int | None:
     """The figure a bound of a length holds for a case: as its options set it, or for a
-    ``max_length`` they do not set, the format's default by the README's table of ceilings; None
-    where it holds none."""
+    ``max_length`` they do not set, the format's default by the README's table of ceilings, where
+    the case sets each option the row names after ``with``; None where it holds none."""
     options = case.get("options")
-    if isinstance(options, dict) and name in options:
+    options = options if isinstance(options, dict) else {}
+    if name in options:
         figure = options[name]
         return figure if type(figure) is int else None
-    if name == "max_length":
-        return defaults.get(case.get("format"))
-    return None
+    if name != "max_length" or case.get("format") not in defaults:
+        return None
+    default, needs = defaults[case.get("format")]
+    return default if all(options.get(o) not in (None, False) for o in needs) else None
 
 
 def breaks(name: str, bound: int, count: int) -> bool:
@@ -611,12 +629,16 @@ def breaks(name: str, bound: int, count: int) -> bool:
 
 
 def text_lengths(fmt: Format) -> list[str]:
-    """The bounds of a length a format holds its text to: its constraints of a length that do not
-    count the value."""
-    return [n for n in LENGTHS if n in fmt.constraints and n not in fmt.value_lengths]
+    """The bounds of a length a format holds its text to: its constraints of a length that count
+    neither the value nor two units."""
+    return [
+        n
+        for n in LENGTHS
+        if n in fmt.constraints and n not in fmt.value_lengths and n not in fmt.two_unit_lengths
+    ]
 
 
-def spelt_refusal(case: dict, text, fmt: Format, defaults: dict[str, int]) -> dict | None:
+def spelt_refusal(case: dict, text, fmt: Format, defaults: dict) -> dict | None:
     """The refusal of a write that would spell ``text`` under the case's options, where the text
     breaks one of its bounds of a length on the text: the constraint and its count, the text's code
     points. None where it breaks none."""
@@ -628,11 +650,12 @@ def spelt_refusal(case: dict, text, fmt: Format, defaults: dict[str, int]) -> di
     return None
 
 
-def written_refusal(case: dict, fmt: Format, defaults: dict[str, int]) -> dict | None:
+def written_refusal(case: dict, fmt: Format, defaults: dict) -> dict | None:
     """The refusal a reader expects of the write of the value read, by the exception of a bound
     that judges the spelling: an accepted case whose ``written`` breaks the case's own bound of a
-    length on the text is refused for that bound, with ``written``'s code points as the count. None
-    where the write writes ``written``. A bound on a run of digits is the hub's to compute."""
+    length on the text, set or by default, is refused for that bound, with ``written``'s code points
+    as the count. None where the write writes ``written``. A bound on a run of digits is no part of
+    version 3's checker (``docs/case-format.md``, The decisions)."""
     if "accepted" not in case or "written" not in case:
         return None
     return spelt_refusal(case, case["written"], fmt, defaults)
@@ -641,7 +664,7 @@ def written_refusal(case: dict, fmt: Format, defaults: dict[str, int]) -> dict |
 def check_lengths(
     case: dict,
     fmt: Format,
-    defaults: dict[str, int],
+    defaults: dict,
     where: str,
     faults: list[str],
     exceptions: list[str] | None,
@@ -652,7 +675,8 @@ def check_lengths(
     exception of a bound that judges the spelling, noted in ``exceptions``."""
     refused = case.get("refused")
     n = text_count(case)
-    if isinstance(refused, dict) and refused.get("constraint") in LENGTHS:
+    held = isinstance(refused, dict) and refused.get("constraint") in LENGTHS
+    if held and refused["constraint"] not in fmt.two_unit_lengths:
         name, count = refused["constraint"], refused.get(COUNT)
         bound = length_bound(case, name, defaults)
         if type(count) is int and bound is not None and not breaks(name, bound, count):
@@ -708,7 +732,7 @@ def check_file(
     exceptions=None,
 ) -> tuple[str, int]:
     """Checks a family's file, counting in ``capabilities``, where given, the cases each marks;
-    noting in ``refusals``, where given, each format's reason or constraint a case is refused with,
+    noting in ``refusals``, where given, each format's reason or constraint a text is refused for,
     and in ``value_refusals`` each format's reason a ``value`` is refused for. Given ``defaults``,
     it holds each case's lengths, noting in ``exceptions`` each accepted case whose ``written``
     breaks its own bound (``check_case``)."""
@@ -735,7 +759,7 @@ def check_file(
         if capabilities is not None and isinstance(case, dict):
             for mark in marks(case, spec):
                 capabilities[mark] = capabilities.get(mark, 0) + 1
-        if refusals is not None and isinstance(case, dict):
+        if refusals is not None and isinstance(case, dict) and "value" not in case:
             refused = case.get("refused")
             if isinstance(refused, dict):
                 for key in ("reason", "constraint"):
@@ -775,13 +799,24 @@ def check_readme(
         return
     listed: dict[str, int] = {}
     total = None
-    lines = readme.read_text(encoding="utf-8").splitlines()
+    raw = readme.read_bytes()
+    if b"\r" in raw:
+        faults.append("README.md: a carriage return, where a line ends with a line feed alone")
+    lines = raw.decode("utf-8").replace("\r\n", "\n").split("\n")
     check_version(lines, faults)
-    check_capabilities(lines, capabilities, faults)
+    check_capabilities(lines, {**dict.fromkeys(ANSWERS, 0), **capabilities}, faults)
     check_choices(lines, ids, faults)
     if spec is not None:
         check_limits(lines, spec, refusals or set(), faults)
         check_writer_reasons(lines, spec, value_refusals or set(), faults)
+        check_writer_options(lines, spec, faults)
+        for name, fmt in sorted(spec.formats.items()):
+            for length in sorted(fmt.two_unit_lengths):
+                faults.append(
+                    f"{name}: its {length} counts the text in one read and the value in another,"
+                    " which version 3 gives no way to state, so its counts are not checked"
+                    " (ltr8-io/ltr8-io-standards#102)"
+                )
     for line in lines:
         row = ROW.match(line)
         if row:
@@ -882,14 +917,19 @@ def section_of(lines: list[str], heading: str) -> list[str] | None:
     return lines[start:end]
 
 
-def length_defaults(lines: list[str]) -> dict[str, int]:
+def length_defaults(lines: list[str]) -> dict[str, tuple[int, frozenset[str]]]:
     """Each format's default ``max_length``, by the README's table of ceilings under
-    ``## The limits``."""
-    out: dict[str, int] = {}
+    ``## The limits``, with the options its row names after ``with``: the default holds of a case
+    only where the case sets each of them, as ``mailbox``, with ``allow_dot_atom_domain`` says."""
+    out: dict[str, tuple[int, frozenset[str]]] = {}
     for cells in table_rows(section_of(lines, LIMITS) or [], "`max_length` of") or []:
         default = figure(cells[1]) if len(cells) == 3 else None
-        if default is not None:
-            out.update(dict.fromkeys(leading_names(cells[0]), default))
+        if default is None:
+            continue
+        items = cells[0].split(", ")
+        needs = frozenset(n for item in items if item.startswith("with ") for n in names_in(item))
+        for name in leading_names(cells[0]):
+            out[name] = (default, needs)
     return out
 
 
@@ -935,11 +975,51 @@ def check_writer_reasons(
                 faults.append(f"README.md: no row of {WRITER_REASONS!r} for {reason} of {name}")
 
 
+def check_writer_options(lines: list[str], spec: Spec, faults: list[str]) -> None:
+    """The README's list of the writer's options against the hub's formats, both ways: each row's
+    option is one of each format it names and in that format's ``plain_write_options``, and each
+    option there has a row."""
+    section = section_of(lines, WRITER_OPTIONS)
+    if section is None:
+        faults.append(f"README.md: no section {WRITER_OPTIONS!r}")
+        return
+    rows = table_rows(section, "Option")
+    if NO_WRITER_OPTION in section:
+        if rows is not None:
+            faults.append(f"README.md: {WRITER_OPTIONS} says there is none, and lists some")
+    elif rows is None:
+        faults.append(
+            f"README.md: {WRITER_OPTIONS} has no table of options, and not {NO_WRITER_OPTION!r}"
+        )
+    listed: set[tuple[str, str]] = set()
+    for cells in rows or []:
+        if len(cells) < 2 or len(names_in(cells[0])) != 1:
+            faults.append(f"README.md: a writer's option's row {cells[:1]} names no one option")
+            continue
+        option = names_in(cells[0])[0]
+        formats = leading_names(cells[1])
+        if not formats:
+            faults.append(f"README.md: the writer's option {option} is of no format")
+        for name in formats:
+            fmt = spec.formats.get(name)
+            if fmt is None:
+                faults.append(f"README.md: the writer's option {option} is of {name}, no format")
+            elif option not in fmt.options:
+                faults.append(f"README.md: {option} is no option of {name}")
+            elif option not in fmt.plain_write_options:
+                faults.append(f"README.md: {option} is no writer's option of {name} in check.py")
+            listed.add((name, option))
+    for name, fmt in sorted(spec.formats.items()):
+        for option in sorted(fmt.plain_write_options):
+            if (name, option) not in listed:
+                faults.append(f"README.md: no row of {WRITER_OPTIONS!r} for {option} of {name}")
+
+
 def check_limits(
     lines: list[str], spec: Spec, refusals: set[tuple[str, str]], faults: list[str]
 ) -> None:
     """The README's section on the limits against the hub's formats and the suite: a reason or
-    constraint of each row that each format it reads has, and that a case of each is refused
+    constraint of each row that each format it reads has, and that a text of each is refused
     with; a ceiling of eight times the default for each format with a ``max_length``."""
     section = section_of(lines, LIMITS)
     if section is None:
@@ -965,11 +1045,16 @@ def check_limits(
                 faults.append(f"README.md: the limit {refusal} reads {name}, which is no format")
                 continue
             known = fmt.reasons if refusal.isupper() else fmt.constraints
-            kind = "reason" if refusal.isupper() else "constraint"
-            if refusal not in known:
+            kind = "reason of a read" if refusal.isupper() else "constraint"
+            if refusal not in known and refusal in fmt.write_reasons:
+                faults.append(
+                    f"README.md: the limit {refusal} is a writer's reason of {name}, and a"
+                    " writer's reason is no limit"
+                )
+            elif refusal not in known:
                 faults.append(f"README.md: the limit {refusal} is no {kind} of {name}")
             elif (name, refusal) not in refusals:
-                faults.append(f"README.md: no case of {name} is refused for the limit {refusal}")
+                faults.append(f"README.md: no text of {name} is refused for the limit {refusal}")
     check_ceilings(section, spec, faults)
 
 
@@ -1005,7 +1090,8 @@ def check_ceilings(section: list[str], spec: Spec, faults: list[str]) -> None:
 
 def check_capabilities(lines: list[str], capabilities: dict[str, int], faults: list[str]) -> None:
     """The README's table of capabilities against the cases each marks: a README with no section
-    lists none."""
+    lists none. A capability of an answer, which a port may declare whatever the suite marks, has
+    its row in every README, of 0 where no case marks it."""
     listed: dict[str, int] = {}
     within = False
     for line in lines:
@@ -1153,8 +1239,11 @@ def main_write(here: Path, families: Callable[[], tuple[list, list]], argv=None)
 # Planted faults
 
 
-def plant(kind: str, cases_dir: Path, out: Path) -> list[str]:
-    """Copies the suite to ``out``, planting faults of ``kind``, and answers what was changed."""
+def plant(kind: str, cases_dir: Path, out: Path, spec: Spec | None = None) -> list[str]:
+    """Copies the suite to ``out``, planting faults of ``kind``, and answers what was changed.
+    ``--kind write`` needs the hub's spec, so that it plants nothing its checker cannot report."""
+    if kind == "write" and spec is None:
+        raise ValueError("--kind write needs the hub's spec, its check.py's SPEC")
     if out.exists():
         shutil.rmtree(out)
     shutil.copytree(cases_dir, out)
@@ -1165,7 +1254,7 @@ def plant(kind: str, cases_dir: Path, out: Path) -> list[str]:
     if kind == "layout":
         return plant_layout(files)
     if kind == "write":
-        return plant_writes(out, loaded)
+        return plant_writes(out, loaded, spec)
     raise ValueError(kind)
 
 
@@ -1294,14 +1383,16 @@ def changed(value):
     return value
 
 
-def plant_writes(out: Path, loaded: list[tuple[Path, dict]]) -> list[str]:
+def plant_writes(out: Path, loaded: list[tuple[Path, dict]], spec: Spec) -> list[str]:
     """Faults in the parts version 3 adds, each of a kind and each where the suite holds what it
     needs, that the hub's ``check.py --cases`` on the copy must report: a length refusal's count
     dropped; a count set to the bound it names, which it then does not break; a text's count moved
     by one from its code points, which the checker holds where the bound counts the text; a count
     beside a refusal that bounds no length; options of a bound of a length put beside a ``value``
     that holds none, which ``write_options`` then marks; an accepted text's ``max_length`` set below
-    its length; and the first row of the README's table of the writer's reasons dropped."""
+    its length; and the first row of the README's table of the writer's reasons dropped. Each is
+    planted only in a case of a format of ``spec`` whose checker reports it: no count of a bound
+    that counts two units, and no text's count where the bound counts the value."""
     readme = out / "README.md"
     lines = readme.read_text(encoding="utf-8").splitlines() if readme.exists() else []
     defaults = length_defaults(lines)
@@ -1310,16 +1401,20 @@ def plant_writes(out: Path, loaded: list[tuple[Path, dict]]) -> list[str]:
     touched: set[Path] = set()
     notes: list[str] = []
 
+    def fmt_of(case: dict) -> Format | None:
+        return spec.formats.get(case.get("format"))
+
     def first(test: Callable[[dict], bool]) -> tuple[Path, dict] | None:
         for path, _, case in cases:
-            if case["id"] not in used and test(case):
+            if case["id"] not in used and fmt_of(case) is not None and test(case):
                 used.add(case["id"])
                 touched.add(path)
                 return path, case
         return None
 
     def length_refusal(case: dict) -> bool:
-        return case.get("refused", {}).get("constraint") in LENGTHS
+        constraint = case.get("refused", {}).get("constraint")
+        return constraint in LENGTHS and constraint not in fmt_of(case).two_unit_lengths
 
     found = first(length_refusal)
     if found:
@@ -1339,7 +1434,9 @@ def plant_writes(out: Path, loaded: list[tuple[Path, dict]]) -> list[str]:
         notes.append(f"{found[1]['id']}: the count set to the {refused['constraint']} it names")
 
     def text_counted(case: dict) -> bool:
-        return "input" in case and case.get("refused", {}).get("constraint") == "max_length"
+        constraint = case.get("refused", {}).get("constraint")
+        held = constraint in text_lengths(fmt_of(case))
+        return held and text_count(case) is not None and type(case["refused"].get(COUNT)) is int
 
     found = first(text_counted)
     if found:
@@ -1360,7 +1457,12 @@ def plant_writes(out: Path, loaded: list[tuple[Path, dict]]) -> list[str]:
         for _, _, c in cases
         if "max_length" in c.get("options", {}) and "accepted" in c and "input" in c
     }
-    found = first(lambda c: "value" in c and "options" not in c and c["format"] in bounds)
+
+    def unmarked(case: dict) -> bool:
+        plain = "max_length" in fmt_of(case).plain_write_options
+        return "value" in case and "options" not in case and case["format"] in bounds and not plain
+
+    found = first(unmarked)
     if found:
         found[1]["options"] = bounds[found[1]["format"]]
         notes.append(f"{found[1]['id']}: options of a length beside a value that held none")
@@ -1368,8 +1470,13 @@ def plant_writes(out: Path, loaded: list[tuple[Path, dict]]) -> list[str]:
     def accepted_bounded(case: dict) -> bool:
         options = case.get("options", {})
         long = "input" in case and len(code_points(case["input"])) > 1
+        held = "max_length" in text_lengths(fmt_of(case))
         return (
-            "accepted" in case and long and "max_length" in options and "min_length" not in options
+            "accepted" in case
+            and long
+            and held
+            and "max_length" in options
+            and "min_length" not in options
         )
 
     found = first(accepted_bounded)
@@ -1412,14 +1519,19 @@ def plant_layout(files: list[Path]) -> list[str]:
     files[1].write_text(text1.replace('", "', '",  "', 1), encoding="ascii")
     notes.append(f"{files[1].name}: a second space after a comma")
 
-    lines = files[2].read_text(encoding="ascii").split("\n")
+    # The id is repeated in a file of two cases or more: the third, or failing it the first such.
+    def two_cases(path: Path) -> bool:
+        return len(path.read_text(encoding="ascii").split("\n")) > 4
+
+    third = next((f for f in [files[2], *files] if two_cases(f)), files[2])
+    lines = third.read_text(encoding="ascii").split("\n")
     first = json.loads(lines[1].rstrip(","))
-    if len(lines) > 3:
+    if two_cases(third):
         second = json.loads(lines[2].rstrip(","))
         second["id"] = first["id"]
         lines[2] = json.dumps(second) + ("," if lines[2].endswith(",") else "")
-    files[2].write_text("\n".join(lines), encoding="ascii")
-    notes.append(f"{files[2].name}: the id {first['id']} repeated")
+    third.write_text("\n".join(lines), encoding="ascii")
+    notes.append(f"{third.name}: the id {first['id']} repeated")
 
     raw = files[3].read_bytes()
     files[3].write_bytes(raw.replace(b'"about": "', b'"about": "\xc3\xa9', 1))
@@ -1436,7 +1548,17 @@ def main() -> None:
     planting.add_argument("--cases", type=Path, default=default)
     planting.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    for note in plant(args.kind, args.cases, args.out):
+    spec = None
+    beside = Path(__file__).resolve().parent / "check.py"
+    if args.kind == "write":
+        if not beside.exists():
+            sys.exit(f"--kind write needs the hub's check.py beside this file, at {beside}")
+        loader = importlib.util.spec_from_file_location("ltr8_hub_check", beside)
+        module = importlib.util.module_from_spec(loader)
+        sys.path.insert(0, str(beside.parent))
+        loader.loader.exec_module(module)
+        spec = module.SPEC
+    for note in plant(args.kind, args.cases, args.out, spec):
         print(note)
 
 

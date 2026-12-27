@@ -1,0 +1,1654 @@
+"""Tests of ``ltr8cases.py``: a small hub of its own, checked right and then wrong, one variant for
+each fault the checker reports, and each kind of plant run on it.
+
+Run from ``conformance/tools``: ``python3 -m unittest``.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import copy
+import dataclasses
+import io
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from collections.abc import Callable
+from pathlib import Path
+
+import ltr8cases as lc
+
+HERE = Path(__file__).resolve().parent
+
+# The hub's check.py, as source: the tests run it, and the plant reads it from beside the tool.
+CHECK = """
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ltr8cases as lc  # noqa: E402
+
+WORD = {
+    "allow_upper": lc.a_bool,
+    "length": lc.an_int(0),
+    "max_digits": lc.an_int(1),
+    "max_length": lc.an_int(0),
+    "min_length": lc.an_int(0),
+    "set": lc.strings(),
+}
+SPEC = lc.Spec(
+    {
+        "word": lc.Format(
+            "word",
+            writes=True,
+            octets=True,
+            written=True,
+            options=WORD,
+            reasons={"CHAR": True, "EMPTY": False, "SAME": True, "DIGIT": True, "LONG": False},
+            write_reasons=frozenset({"UNSPELLABLE", "SAME"}),
+            constraints=frozenset({"length", "max_length", "min_length", "set"}),
+            defaults=frozenset({"max_length"}),
+            options_refused=True,
+            value=lc.an_object({"w": lc.a_string()}),
+            plain_write_options=frozenset({"allow_upper"}),
+        ),
+        "blob": lc.Format(
+            "blob",
+            writes=True,
+            written=True,
+            options={"max_length": lc.an_int(0)},
+            reasons={"CHAR": True},
+            constraints=frozenset({"max_length"}),
+            defaults=frozenset({"max_length"}),
+            value_lengths=frozenset({"max_length"}),
+            value=lc.a_string(),
+        ),
+        "addr": lc.Format(
+            "addr",
+            options={"max_length": lc.an_int(0), "wide": lc.a_bool},
+            reasons={"CHAR": True},
+            constraints=frozenset({"max_length"}),
+            defaults=frozenset({"max_length"}),
+        ),
+        "yes": lc.Format("yes", whether=True, options={"set": lc.strings()}, options_refused=True),
+        "mark": lc.Format("mark", reads=False, writes=True, value=lc.a_string()),
+    },
+    marks=lambda case: ["upper"] if case.get("options", {}).get("allow_upper") else [],
+)
+
+if __name__ == "__main__":
+    lc.main_check(SPEC, Path(__file__).resolve().parent.parent / "cases", None)
+"""
+
+SPEC_SPACE: dict = {"__file__": str(HERE / "check.py"), "__name__": "check"}
+exec(compile(CHECK, "check.py", "exec"), SPEC_SPACE)
+SPEC: lc.Spec = SPEC_SPACE["SPEC"]
+
+E = "\U0001f600"  # beyond the BMP: one code point, two UTF-16 units, four octets
+
+CASES: dict[str, list[dict]] = {
+    "w": [
+        {
+            "id": "w.ok",
+            "format": "word",
+            "input": "abc",
+            "accepted": {"w": "abc"},
+            "written": "abc",
+        },
+        {
+            "id": "w.long",
+            "format": "word",
+            "input": "abcdefghi",
+            "refused": {"constraint": "max_length", "count": 9},
+        },
+        {
+            "id": "w.astral",
+            "format": "word",
+            "input": E * 9,
+            "refused": {"constraint": "max_length", "count": 9},
+        },
+        {
+            "id": "w.astral-ok",
+            "format": "word",
+            "input": E * 5,
+            "accepted": {"w": E * 5},
+            "written": E * 5,
+        },
+        {
+            "id": "w.octets",
+            "format": "word",
+            "octets": "e282" * 9,
+            "refused": {"constraint": "max_length", "count": 9},
+        },
+        {
+            "id": "w.surrogate-octets",
+            "format": "word",
+            "options": {"max_length": 2},
+            "octets": "eda080",
+            "refused": {"constraint": "max_length", "count": 3},
+        },
+        {
+            "id": "w.min",
+            "format": "word",
+            "options": {"min_length": 4},
+            "input": "abc",
+            "refused": {"constraint": "min_length", "count": 3},
+        },
+        {
+            "id": "w.exact",
+            "format": "word",
+            "options": {"length": 2},
+            "input": "abc",
+            "refused": {"constraint": "length", "count": 3},
+        },
+        {
+            "id": "w.lone",
+            "format": "word",
+            "options": {"max_length": 1},
+            "input": [97, 0xD800],
+            "refused": {"constraint": "max_length", "count": 2},
+        },
+        {
+            "id": "w.char",
+            "format": "word",
+            "input": "a!",
+            "refused": {"reason": "CHAR", "index": 1},
+        },
+        {"id": "w.empty", "format": "word", "input": "", "refused": {"reason": "EMPTY"}},
+        {"id": "w.limit", "format": "word", "input": "zzzz", "refused": {"reason": "LONG"}},
+        {
+            "id": "w.set",
+            "format": "word",
+            "options": {"set": ["x"]},
+            "input": "abc",
+            "refused": {"constraint": "set"},
+        },
+        {
+            "id": "w.upper",
+            "format": "word",
+            "options": {"allow_upper": True},
+            "input": "ABC",
+            "accepted": {"w": "ABC"},
+            "written": "ABC",
+        },
+        {
+            "id": "w.exception",
+            "format": "word",
+            "options": {"max_length": 3},
+            "input": "abc",
+            "accepted": {"w": "abc"},
+            "written": "abcd",
+        },
+        {
+            "id": "w.empty-set",
+            "format": "word",
+            "options": {"set": []},
+            "refused": {"options": True},
+        },
+        {
+            "id": "w.digits",
+            "format": "word",
+            "options": {"max_digits": 2},
+            "input": "a123",
+            "refused": {"reason": "DIGIT", "index": 3},
+        },
+        {"id": "w.v-ok", "format": "word", "value": {"w": "abc"}, "written": "abc"},
+        {
+            "id": "w.v-plain",
+            "format": "word",
+            "options": {"allow_upper": True},
+            "value": {"w": "ABC"},
+            "written": "ABC",
+        },
+        {
+            "id": "w.v-options",
+            "format": "word",
+            "options": {"max_length": 5},
+            "value": {"w": "abc"},
+            "written": "abc",
+        },
+        {
+            "id": "w.v-unspellable",
+            "format": "word",
+            "value": {"w": "\u0007"},
+            "refused": {"reason": "UNSPELLABLE"},
+        },
+        {"id": "w.v-same", "format": "word", "value": {"w": "aa"}, "refused": {"reason": "SAME"}},
+        {"id": "w.v-read", "format": "word", "value": {"w": "a!"}, "refused": {"reason": "CHAR"}},
+        {
+            "id": "w.v-long",
+            "format": "word",
+            "options": {"max_length": 2},
+            "value": {"w": "abc"},
+            "refused": {"constraint": "max_length", "count": 3},
+        },
+        {
+            "id": "w.v-digits",
+            "format": "word",
+            "options": {"max_digits": 2},
+            "value": {"w": "a123"},
+            "refused": {"reason": "DIGIT"},
+        },
+    ],
+    "b": [
+        {
+            "id": "b.long",
+            "format": "blob",
+            "options": {"max_length": 2},
+            "input": "AQID",
+            "refused": {"constraint": "max_length", "count": 3},
+        },
+        {
+            "id": "b.ok",
+            "format": "blob",
+            "options": {"max_length": 3},
+            "input": "AQID",
+            "accepted": "000102",
+            "written": "AQID",
+        },
+        {"id": "b.v", "format": "blob", "value": "0001", "written": "AAE="},
+    ],
+    "a": [
+        {"id": "a.plain-long", "format": "addr", "input": "xxxxxxxxxx", "accepted": "xxxxxxxxxx"},
+        {
+            "id": "a.wide-long",
+            "format": "addr",
+            "options": {"wide": True},
+            "input": "xxxxxxxxx",
+            "refused": {"constraint": "max_length", "count": 9},
+        },
+    ],
+    "y": [
+        {"id": "y.yes", "format": "yes", "input": "y", "accepted": True},
+        {"id": "y.no", "format": "yes", "input": "n", "accepted": False},
+        {
+            "id": "y.empty-set",
+            "format": "yes",
+            "options": {"set": []},
+            "refused": {"options": True},
+        },
+    ],
+    "m": [
+        {"id": "m.v", "format": "mark", "value": "x", "written": "x"},
+    ],
+}
+
+ABOUT = {"w": "Words.", "b": "Blobs.", "a": "Addresses.", "y": "Answers.", "m": "Marks."}
+
+DISPUTED = [
+    {
+        "id": "w.disputed",
+        "format": "word",
+        "input": "abd",
+        "accepted": {"w": "abd"},
+        "written": "abd",
+        "dispute": "One side reads it, the other refuses it.",
+    },
+]
+
+README = """# Cases
+
+The cases are written to version 3 of the case format.
+
+<!-- common: begin -->
+The contract.
+<!-- common: end -->
+
+## The families
+
+| Family | Cases |
+|---|---:|
+| [`a`](a.json) | 2 |
+| [`b`](b.json) | 3 |
+| [`m`](m.json) | 1 |
+| [`w`](w.json) | 25 |
+| [`y`](y.json) | 3 |
+| Total | 34 |
+
+## The capabilities
+
+| Capability | Cases |
+|---|---:|
+| `octets` | 2 |
+| `lone_surrogates` | 1 |
+| `UNSPELLABLE` | 1 |
+| `SAME` | 1 |
+| `write_options` | 3 |
+| `upper` | 2 |
+| `write_reasons` | 5 |
+| `count` | 10 |
+
+## The writer's reasons
+
+| Reason | Of | What is wrong |
+|---|---|---|
+| `UNSPELLABLE` | `word` | a control character, which the form cannot write |
+| `SAME` | `word` | two letters the same, which a read refuses too |
+
+## The writer's options
+
+| Option | Of |
+|---|---|
+| `allow_upper` | `word` |
+
+## The choices
+
+| Choice | Cases |
+|---|---|
+| A word of three letters | `w.ok` |
+
+## The limits
+
+| Refusal | Reads | What it holds | Bound |
+|---|---|---|---|
+| `LONG` | `word` | a word | 4 |
+
+| `max_length` of | Default | Ceiling |
+|---|---:|---:|
+| `word`, `blob` | 8 | 64 |
+| `addr`, with `wide` | 8 | 64 |
+"""
+
+
+class Hub:
+    """A hub of the fixture, written to a directory: its cases by family, its README, and files
+    whose bytes a variant gives itself."""
+
+    def __init__(self) -> None:
+        self.cases = copy.deepcopy(CASES)
+        self.about = dict(ABOUT)
+        self.readme: str | None = README
+        self.disputed = copy.deepcopy(DISPUTED)
+        self.raw: dict[str, bytes] = {}
+        self.directories: list[str] = []
+        self.spec = SPEC
+
+    def case(self, cid: str) -> dict:
+        family = cid.split(".", 1)[0]
+        return next(c for c in self.cases[family] if c["id"] == cid)
+
+    def edit(self, old: str, new: str) -> None:
+        assert self.readme is not None
+        assert old in self.readme, old
+        self.readme = self.readme.replace(old, new, 1)
+
+    def write(self, root: Path) -> Path:
+        cases_dir = root / "conformance" / "cases"
+        if root.exists():
+            shutil.rmtree(root)
+        cases_dir.mkdir(parents=True)
+        for family, cases in self.cases.items():
+            text = lc.dump_family(family, self.about[family], cases)
+            (cases_dir / f"{family}.json").write_bytes(text.encode("ascii"))
+        for name, raw in self.raw.items():
+            (cases_dir / name).write_bytes(raw)
+        for name in self.directories:
+            (cases_dir / name).mkdir()
+        if self.readme is not None:
+            (cases_dir / "README.md").write_bytes(self.readme.encode("utf-8"))
+        disputed = root / "conformance" / "disputed"
+        disputed.mkdir()
+        (disputed / "w.json").write_text(lc.dump_family("w", "Disputed.", self.disputed), "ascii")
+        return cases_dir
+
+
+def check(hub: Hub, root: Path) -> tuple[list[str], list[str]]:
+    faults: list[str] = []
+    exceptions: list[str] = []
+    lc.check_suite(hub.write(root), hub.spec, faults, exceptions)
+    return faults, exceptions
+
+
+def setting(cid: str, key: str, value) -> Callable[[Hub], None]:
+    return lambda hub: hub.case(cid).__setitem__(key, value)
+
+
+def refusing(cid: str, refused) -> Callable[[Hub], None]:
+    return setting(cid, "refused", refused)
+
+
+def dropping(cid: str, key: str) -> Callable[[Hub], None]:
+    return lambda hub: hub.case(cid).pop(key)
+
+
+def adding(case: dict) -> Callable[[Hub], None]:
+    return lambda hub: hub.cases[case["id"].split(".")[0]].append(case)
+
+
+def editing(old: str, new: str) -> Callable[[Hub], None]:
+    return lambda hub: hub.edit(old, new)
+
+
+def raw_family(name: str, text: str) -> Callable[[Hub], None]:
+    def change(hub: Hub) -> None:
+        hub.cases.pop(name.removesuffix(".json"), None)
+        hub.raw[name] = text.encode("utf-8") if isinstance(text, str) else text
+
+    return change
+
+
+def first_line(family: str, hub: Hub) -> str:
+    return lc.dump_family(family, hub.about[family], hub.cases[family])
+
+
+def raw_edit(family: str, old: str, new: str) -> Callable[[Hub], None]:
+    """The family's file as the contract lays it out, then ``old`` replaced in its text."""
+
+    def change(hub: Hub) -> None:
+        text = first_line(family, hub)
+        assert old in text, old
+        hub.raw[f"{family}.json"] = text.replace(old, new, 1).encode("utf-8")
+        hub.cases.pop(family)
+
+    return change
+
+
+def two_units(hub: Hub) -> None:
+    formats = dict(SPEC.formats)
+    formats["word"] = dataclasses.replace(
+        formats["word"], two_unit_lengths=frozenset({"max_length"})
+    )
+    hub.spec = lc.Spec(formats, SPEC.marks)
+
+
+def replace_format(name: str, **changes) -> Callable[[Hub], None]:
+    def change(hub: Hub) -> None:
+        formats = dict(hub.spec.formats)
+        formats[name] = dataclasses.replace(formats[name], **changes)
+        hub.spec = lc.Spec(formats, hub.spec.marks)
+
+    return change
+
+
+def irregular(hub: Hub) -> None:
+    hub.directories.append("z.json")
+
+
+def both(*changes: Callable[[Hub], None]) -> Callable[[Hub], None]:
+    def change(hub: Hub) -> None:
+        for one in changes:
+            one(hub)
+
+    return change
+
+
+W_ROW = "| `UNSPELLABLE` | `word` | a control character, which the form cannot write |\n"
+O_ROW = "| `allow_upper` | `word` |\n"
+O_TABLE = "| Option | Of |\n|---|---|\n" + O_ROW
+VERSION_LINE = "The cases are written to version 3 of the case format.\n"
+
+# Each wrong variant: a change to the right hub, and a part of the fault the checker must report.
+WRONG: list[tuple[str, Callable[[Hub], None], str]] = [
+    # A file
+    (
+        "a byte order mark",
+        lambda h: (
+            h.raw.__setitem__("w.json", b"\xef\xbb\xbf" + first_line("w", h).encode())
+            or h.cases.pop("w")
+        ),
+        "a byte order mark",
+    ),
+    (
+        "a byte beyond ASCII",
+        raw_edit("w", "Words.", "W\u00e9rds."),
+        "a byte that is not printable ASCII",
+    ),
+    ("NaN", raw_edit("w", '"count": 9}', '"count": NaN}'), "not JSON the suite admits"),
+    (
+        "a key twice",
+        raw_edit(
+            "w",
+            '"format": "word", "input": "abc"',
+            '"format": "word", "format": "word", "input": "abc"',
+        ),
+        "a key appears twice",
+    ),
+    (
+        "the file's keys out of order",
+        raw_edit("w", '{"family": "w", "about": "Words.",', '{"about": "Words.", "family": "w",'),
+        "not an object of exactly",
+    ),
+    (
+        "a family not its file's name",
+        raw_edit("w", '"family": "w"', '"family": "x"'),
+        "the family is 'x'",
+    ),
+    (
+        "a family's name not lower case",
+        raw_family("X_y.json", '{"family": "X_y", "about": "Xs.", "cases": [\n]}\n'),
+        "a family's name is lower-case",
+    ),
+    (
+        "about no sentence",
+        raw_edit("w", '"about": "Words."', '"about": "Words"'),
+        "about is no sentence",
+    ),
+    (
+        "cases no array",
+        raw_family("x.json", '{"family": "x", "about": "X.", "cases": {}}\n'),
+        "cases is no array",
+    ),
+    (
+        "an id twice",
+        adding(
+            {
+                "id": "w.ok",
+                "format": "word",
+                "input": "abd",
+                "accepted": {"w": "abd"},
+                "written": "abd",
+            }
+        ),
+        "the id w.ok is also in",
+    ),
+    (
+        "a space too many",
+        raw_edit("w", '"format": "word"', '"format":  "word"'),
+        "not laid out as the contract lays a file out",
+    ),
+    ("a directory named as a file", irregular, "named as a file of the suite, and no regular file"),
+    # A case
+    ("null", setting("w.ok", "accepted", {"w": None}), "accepted.w: null"),
+    (
+        "an integer beyond 2^53 - 1",
+        refusing("w.long", {"constraint": "max_length", "count": 2**60}),
+        "an integer beyond 2^53 - 1",
+    ),
+    (
+        "a float",
+        refusing("w.long", {"constraint": "max_length", "count": 9.0}),
+        "a number that is no integer",
+    ),
+    (
+        "a case no object",
+        raw_edit("m", '{"id": "m.v", "format": "mark", "value": "x", "written": "x"}', "[1]"),
+        "m: case ?: not an object",
+    ),
+    (
+        "an unknown key",
+        raw_edit("w", '"written": "abc"}', '"written": "abc", "extra": 1}'),
+        "unknown keys ['extra']",
+    ),
+    (
+        "keys out of order",
+        raw_edit("w", '{"id": "w.ok", "format": "word"', '{"format": "word", "id": "w.ok"'),
+        "not in the contract's order",
+    ),
+    ("a disputed case with no dispute", lambda h: h.disputed[0].pop("dispute"), "no dispute"),
+    (
+        "an id of another family",
+        setting("w.ok", "id", "x.ok"),
+        "the id is no string of the form w.NAME",
+    ),
+    ("an unknown format", setting("w.ok", "format", "nope"), "the format 'nope' is not the hub's"),
+    (
+        "empty options",
+        setting("w.ok", "options", {}),
+        "options is no object of at least one option",
+    ),
+    ("an unknown option", setting("w.ok", "options", {"nope": 1}), "word has no option 'nope'"),
+    (
+        "an option's value wrong",
+        setting("w.min", "options", {"min_length": -1}),
+        "the option min_length is",
+    ),
+    ("two subjects", setting("w.ok", "value", {"w": "abc"}), "of which at most one is allowed"),
+    (
+        "no subject, no refused options",
+        lambda h: h.case("w.empty-set").__setitem__("refused", {"constraint": "set"}),
+        "a case of no subject holds options and refused options",
+    ),
+    (
+        "options refused where none are",
+        adding(
+            {
+                "id": "b.empty",
+                "format": "blob",
+                "options": {"max_length": 1},
+                "refused": {"options": True},
+            }
+        ),
+        "blob refuses no options",
+    ),
+    (
+        "a text of a format that reads none",
+        adding({"id": "m.input", "format": "mark", "input": "x", "refused": {"options": True}}),
+        "mark reads no text",
+    ),
+    (
+        "an input of no lone surrogate as an array",
+        setting("w.char", "input", [97, 33]),
+        "the input is",
+    ),
+    (
+        "octets of a format that reads none",
+        adding(
+            {
+                "id": "b.octets",
+                "format": "blob",
+                "octets": "ff",
+                "refused": {"reason": "CHAR", "index": 0},
+            }
+        ),
+        "blob reads no octets",
+    ),
+    (
+        "octets upper case",
+        setting("w.octets", "octets", "E282" * 9),
+        "octets is no lower-case base16 octets",
+    ),
+    (
+        "octets that are UTF-8",
+        setting("w.octets", "octets", "61" * 9),
+        "octets that are UTF-8 of a text",
+    ),
+    (
+        "a value of a format that writes none",
+        adding({"id": "a.value", "format": "addr", "value": "x", "written": "x"}),
+        "addr writes no value",
+    ),
+    (
+        "a value of the wrong shape",
+        setting("w.v-ok", "value", {"x": "abc"}),
+        "the value is an object with unknown keys",
+    ),
+    (
+        "a value accepted",
+        lambda h: h.case("w.v-ok").__setitem__("accepted", {"w": "abc"}),
+        "a value with ['accepted', 'written']",
+    ),
+    (
+        "an input refused and accepted",
+        setting("w.char", "accepted", {"w": "a!"}),
+        "not one of [['refused'], ['accepted', 'written']]",
+    ),
+    (
+        "a whether refused for a reason",
+        adding(
+            {
+                "id": "y.reason",
+                "format": "yes",
+                "input": "q",
+                "refused": {"reason": "CHAR", "index": 0},
+            }
+        ),
+        "yes answers whether, and refuses nothing but options",
+    ),
+    ("a whether accepted no boolean", setting("y.yes", "accepted", "y"), "accepted is no boolean"),
+    (
+        "an accepted value of the wrong shape",
+        setting("w.ok", "accepted", "abc"),
+        "the accepted value is no object",
+    ),
+    (
+        "written of no lone surrogate as an array",
+        setting("w.ok", "written", [97, 98, 99]),
+        "written is",
+    ),
+    (
+        "a string of a value holding a lone surrogate",
+        setting("w.v-ok", "value", {"w": "a\ud800"}),
+        "value.w: a string holding a lone surrogate",
+    ),
+    (
+        "an array of a value holding a surrogate pair",
+        setting("w.v-ok", "value", {"w": [97, 0xD83D, 0xDE00, 0xD800]}),
+        "value.w: an array holding a high surrogate directly before a low one",
+    ),
+    # A refusal
+    ("refused no object", refusing("w.char", "CHAR"), "refused is no object"),
+    ("refused empty", refusing("w.char", {}), "refused is no object"),
+    (
+        "a count before its constraint",
+        raw_edit(
+            "w",
+            '"constraint": "max_length", "count": 9}',
+            '"count": 9, "constraint": "max_length"}',
+        ),
+        "not the contract's keys in order",
+    ),
+    (
+        "a count beside a reason",
+        refusing("w.char", {"reason": "CHAR", "index": 1, "count": 2}),
+        "a reason beside ['count']",
+    ),
+    (
+        "a reason and a constraint",
+        refusing("w.long", {"reason": "CHAR", "constraint": "max_length", "count": 9}),
+        "a reason beside ['constraint', 'count']",
+    ),
+    (
+        "an unknown reason of a value",
+        refusing("w.v-unspellable", {"reason": "NOPE"}),
+        "word has no reason 'NOPE' of a read or a writer's",
+    ),
+    (
+        "a writer's reason beside input",
+        refusing("w.char", {"reason": "UNSPELLABLE", "index": 1}),
+        "UNSPELLABLE is a writer's reason of word, never a read's",
+    ),
+    (
+        "a writer's reason beside octets",
+        refusing("w.octets", {"reason": "UNSPELLABLE"}),
+        "UNSPELLABLE is a writer's reason of word, never a read's",
+    ),
+    (
+        "an unknown reason of a read",
+        refusing("w.char", {"reason": "NOPE", "index": 1}),
+        "word has no reason 'NOPE' of a read",
+    ),
+    (
+        "a value's refusal with an index",
+        refusing("w.v-read", {"reason": "CHAR", "index": 1}),
+        "a value's refusal names an index",
+    ),
+    (
+        "a writer's reason with an index",
+        refusing("w.v-unspellable", {"reason": "UNSPELLABLE", "index": 0}),
+        "a value's refusal names an index",
+    ),
+    (
+        "a reason with no index where it names one",
+        refusing("w.char", {"reason": "CHAR"}),
+        "the reason CHAR names an index",
+    ),
+    (
+        "a reason with an index where it names none",
+        refusing("w.empty", {"reason": "EMPTY", "index": 0}),
+        "the reason EMPTY names no index",
+    ),
+    (
+        "an index past the text",
+        refusing("w.char", {"reason": "CHAR", "index": 3}),
+        "the index 3 is no index into the text judged",
+    ),
+    (
+        "an index into octets past them",
+        refusing("w.octets", {"reason": "CHAR", "index": 19}),
+        "the index 19 is no index into the text judged",
+    ),
+    (
+        "a constraint beside options",
+        refusing("w.set", {"constraint": "set", "options": True}),
+        "a constraint beside other keys",
+    ),
+    (
+        "a length's refusal with no count",
+        refusing("w.long", {"constraint": "max_length"}),
+        "a refusal for max_length, a length, that holds no count",
+    ),
+    (
+        "a value's length refusal with no count",
+        refusing("w.v-long", {"constraint": "max_length"}),
+        "a refusal for max_length, a length, that holds no count",
+    ),
+    (
+        "a count beside a constraint of no length",
+        refusing("w.set", {"constraint": "set", "count": 3}),
+        "a count beside 'set', which bounds no length",
+    ),
+    (
+        "a count negative",
+        refusing("w.long", {"constraint": "max_length", "count": -1}),
+        "the count -1 is no integer of zero or more",
+    ),
+    (
+        "a count a string",
+        refusing("w.long", {"constraint": "max_length", "count": "9"}),
+        "the count '9' is no integer of zero or more",
+    ),
+    (
+        "a count a boolean",
+        refusing("w.long", {"constraint": "max_length", "count": True}),
+        "the count True is no integer of zero or more",
+    ),
+    (
+        "an unknown constraint",
+        refusing("w.set", {"constraint": "nope"}),
+        "word has no constraint 'nope'",
+    ),
+    (
+        "an unknown constraint and a bad count both",
+        refusing("w.set", {"constraint": "nope", "count": "x"}),
+        "word has no constraint 'nope'",
+    ),
+    (
+        "a constraint unset with no default",
+        dropping("w.min", "options"),
+        "the constraint min_length is no option of it",
+    ),
+    (
+        "refused holds none of the three",
+        refusing("w.char", {"options": False}),
+        "refused holds none of reason, constraint and options",
+    ),
+    (
+        "options refused beside a subject",
+        refusing("w.char", {"options": True}),
+        "options refused, in a case with a subject",
+    ),
+    # Lengths
+    (
+        "a count of the default bound",
+        refusing("w.long", {"constraint": "max_length", "count": 8}),
+        "the count 8 does not break the max_length of 8",
+    ),
+    (
+        "a min_length count not breaking",
+        refusing("w.min", {"constraint": "min_length", "count": 4}),
+        "the count 4 does not break the min_length of 4",
+    ),
+    (
+        "a length count of its bound",
+        refusing("w.exact", {"constraint": "length", "count": 2}),
+        "the count 2 does not break the length of 2",
+    ),
+    (
+        "a value's count not breaking",
+        refusing("w.v-long", {"constraint": "max_length", "count": 2}),
+        "the count 2 does not break the max_length of 2",
+    ),
+    (
+        "a value length's count not breaking",
+        refusing("b.long", {"constraint": "max_length", "count": 2}),
+        "the count 2 does not break the max_length of 2",
+    ),
+    (
+        "a count off by one",
+        refusing("w.long", {"constraint": "max_length", "count": 10}),
+        "the count 10 is not the text's 9 code points",
+    ),
+    (
+        "a count in UTF-16 units",
+        refusing("w.astral", {"constraint": "max_length", "count": 18}),
+        "the count 18 is not the text's 9 code points",
+    ),
+    (
+        "a count in octets",
+        refusing("w.astral", {"constraint": "max_length", "count": 36}),
+        "the count 36 is not the text's 9 code points",
+    ),
+    (
+        "octets counted as octets",
+        refusing("w.octets", {"constraint": "max_length", "count": 18}),
+        "the count 18 is not the text's 9 code points",
+    ),
+    (
+        "an encoded surrogate counted one",
+        refusing("w.surrogate-octets", {"constraint": "max_length", "count": 1}),
+        "the count 1 does not break",
+    ),
+    (
+        "a lone surrogate counted as two",
+        refusing("w.lone", {"constraint": "max_length", "count": 3}),
+        "the count 3 is not the text's 2 code points",
+    ),
+    (
+        "an accepted text past the default",
+        adding(
+            {
+                "id": "w.accepted-long",
+                "format": "word",
+                "input": "abcdefghi",
+                "accepted": {"w": "abcdefghi"},
+                "written": "abcdefghi",
+            }
+        ),
+        "an accepted text of 9 code points breaks its max_length",
+    ),
+    (
+        "an accepted text past a qualified default",
+        adding(
+            {
+                "id": "a.wide-accepted",
+                "format": "addr",
+                "options": {"wide": True},
+                "input": "xxxxxxxxx",
+                "accepted": "xxxxxxxxx",
+            }
+        ),
+        "an accepted text of 9 code points breaks its max_length",
+    ),
+    (
+        "an accepted text under its min_length",
+        adding(
+            {
+                "id": "w.accepted-min",
+                "format": "word",
+                "options": {"min_length": 5},
+                "input": "abc",
+                "accepted": {"w": "abc"},
+                "written": "abc",
+            }
+        ),
+        "breaks its min_length",
+    ),
+    (
+        "an accepted text off its length",
+        adding(
+            {
+                "id": "w.accepted-length",
+                "format": "word",
+                "options": {"length": 2},
+                "input": "abc",
+                "accepted": {"w": "abc"},
+                "written": "abc",
+            }
+        ),
+        "breaks its length",
+    ),
+    (
+        "accepted octets past their bound",
+        adding(
+            {
+                "id": "w.accepted-octets",
+                "format": "word",
+                "options": {"max_length": 2},
+                "octets": "e282e282e282",
+                "accepted": {"w": "x"},
+                "written": "x",
+            }
+        ),
+        "an accepted text of 3 code points breaks its max_length",
+    ),
+    (
+        "a value's written past its bound",
+        setting("w.v-options", "options", {"max_length": 2}),
+        "the value's written breaks its max_length, so its write is refused",
+    ),
+    (
+        "a value's written past the default",
+        setting("w.v-ok", "written", "abcdefghij"),
+        "the value's written breaks its max_length",
+    ),
+    (
+        "a value's written under its min_length",
+        setting("w.v-options", "options", {"min_length": 4}),
+        "the value's written breaks its min_length",
+    ),
+    (
+        "a max_length that counts two units",
+        two_units,
+        "its max_length counts the text in one read and the value in another",
+    ),
+    # The README
+    ("no README", lambda h: setattr(h, "readme", None), "README.md: missing"),
+    (
+        "a carriage return",
+        lambda h: setattr(h, "readme", h.readme.replace("\n", "\r\n")),
+        "a carriage return",
+    ),
+    (
+        "no version line",
+        editing("The cases are written to version 3 of the case format.\n", ""),
+        "no one line before the contract stating the format's version",
+    ),
+    (
+        "two version lines",
+        editing(
+            VERSION_LINE,
+            VERSION_LINE + VERSION_LINE,
+        ),
+        "no one line before the contract",
+    ),
+    (
+        "the version line in the contract",
+        both(
+            editing("The cases are written to version 3 of the case format.\n\n<!--", "<!--"),
+            editing("The contract.", "The cases are written to version 3 of the case format."),
+        ),
+        "no one line before the contract",
+    ),
+    (
+        "version 2",
+        editing("version 3 of", "version 2 of"),
+        "the cases are written to version 2, not 3",
+    ),
+    ("version 03", editing("version 3 of", "version 03 of"), "no one line before the contract"),
+    (
+        "a family's row links another file",
+        editing("| [`a`](a.json) |", "| [`a`](b.json) |"),
+        "the row for a links b.json",
+    ),
+    ("no family's row", editing("| [`a`](a.json) | 2 |\n", ""), "no row for a.json"),
+    (
+        "a family's row with no file",
+        editing("| Total |", "| [`z`](z.json) | 1 |\n| Total |"),
+        "a row for z, which has no file",
+    ),
+    (
+        "a family's count wrong",
+        editing("| [`a`](a.json) | 2 |", "| [`a`](a.json) | 3 |"),
+        "a has 2 cases, not 3",
+    ),
+    (
+        "the total wrong",
+        editing("| Total | 34 |", "| Total | 35 |"),
+        "the total is 34 cases, not 35",
+    ),
+    (
+        "a choice naming no case",
+        editing("| A word of three letters | `w.ok` |", "| A word of three letters | none |"),
+        "names no case",
+    ),
+    (
+        "a choice naming no case of the suite",
+        editing("`w.ok` |\n\n## The limits", "`w.nope` |\n\n## The limits"),
+        "names w.nope, not in the suite",
+    ),
+    (
+        "a capability with no row",
+        editing("| `lone_surrogates` | 1 |\n", ""),
+        "no row for the capability lone_surrogates",
+    ),
+    (
+        "a capability's row no case marks",
+        editing("| `count` | 10 |", "| `count` | 10 |\n| `nope` | 1 |"),
+        "a row for the capability nope, which no case marks",
+    ),
+    (
+        "a capability's count wrong",
+        editing("| `write_options` | 3 |", "| `write_options` | 4 |"),
+        "write_options marks 3 cases, not 4",
+    ),
+    (
+        "the count's row wrong",
+        editing("| `count` | 10 |", "| `count` | 9 |"),
+        "count marks 10 cases, not 9",
+    ),
+    (
+        "the write_reasons row missing",
+        editing("| `write_reasons` | 5 |\n", ""),
+        "no row for the capability write_reasons",
+    ),
+    (
+        "an option outside the writer's options",
+        replace_format("word", plain_write_options=frozenset()),
+        "write_options marks 4 cases, not 3",
+    ),
+    (
+        "a read's reason of a value counted",
+        editing("| `count` | 10 |", "| `count` | 10 |\n| `CHAR` | 1 |"),
+        "a row for the capability CHAR, which no case marks",
+    ),
+    (
+        "a writer's reason of no value",
+        lambda h: h.cases["w"].remove(h.case("w.v-unspellable")),
+        "no value of word is refused for UNSPELLABLE",
+    ),
+    (
+        "no section of the writer's reasons",
+        editing("## The writer's reasons", "## The writers reasons"),
+        'no section "## The writer\'s reasons"',
+    ),
+    (
+        "the writer's reasons none and some",
+        editing(
+            "| Reason | Of |", "No format of this library has a writer's reason.\n\n| Reason | Of |"
+        ),
+        "says there is none, and lists some",
+    ),
+    (
+        "the writer's reasons none, wrongly",
+        editing(
+            "| Reason | Of | What is wrong |\n|---|---|---|\n"
+            + W_ROW
+            + "| `SAME` | `word` | two letters the same, which a read refuses too |\n",
+            "No format of this library has a writer's reason.\n",
+        ),
+        'no row of "## The writer\'s reasons" for SAME of word',
+    ),
+    (
+        "the writer's reasons neither",
+        editing("| Reason | Of |", "| Name | Of |"),
+        "has no table of reasons, and not",
+    ),
+    (
+        "a writer's reason's row of no one reason",
+        editing(W_ROW, W_ROW + "| none | `word` | x |\n"),
+        "a writer's reason's row ['none'] names no one reason",
+    ),
+    (
+        "a writer's reason of no format",
+        editing(W_ROW, W_ROW + "| `SAME` | none | x |\n"),
+        "the writer's reason SAME is of no format",
+    ),
+    (
+        "a writer's reason of an unknown format",
+        editing(W_ROW, W_ROW + "| `SAME` | `nope` | x |\n"),
+        "the writer's reason SAME is of nope, no format",
+    ),
+    (
+        "a writer's reason of the wrong format",
+        editing(W_ROW, W_ROW + "| `UNSPELLABLE` | `blob` | x |\n"),
+        "UNSPELLABLE is no writer's reason of blob",
+    ),
+    (
+        "a read's reason as a writer's",
+        editing(W_ROW, W_ROW + "| `CHAR` | `word` | x |\n"),
+        "CHAR is no writer's reason of word",
+    ),
+    (
+        "a writer's reason's row dropped",
+        editing(W_ROW, ""),
+        'no row of "## The writer\'s reasons" for UNSPELLABLE of word',
+    ),
+    (
+        "no section of the writer's options",
+        editing("## The writer's options", "## The writers options"),
+        'no section "## The writer\'s options"',
+    ),
+    (
+        "the writer's options none and some",
+        editing("| Option | Of |", "No option of this library is a writer's.\n\n| Option | Of |"),
+        "says there is none, and lists some",
+    ),
+    (
+        "the writer's options none, wrongly",
+        editing(O_TABLE, "No option of this library is a writer's.\n"),
+        'no row of "## The writer\'s options" for allow_upper of word',
+    ),
+    (
+        "the writer's options neither",
+        editing("| Option | Of |", "| Name | Of |"),
+        "has no table of options, and not",
+    ),
+    (
+        "a writer's option's row of no one option",
+        editing(O_ROW, O_ROW + "| none | `word` |\n"),
+        "a writer's option's row ['none'] names no one option",
+    ),
+    (
+        "a writer's option of no format",
+        editing(O_ROW, O_ROW + "| `allow_upper` | none |\n"),
+        "the writer's option allow_upper is of no format",
+    ),
+    (
+        "a writer's option of an unknown format",
+        editing(O_ROW, O_ROW + "| `allow_upper` | `nope` |\n"),
+        "the writer's option allow_upper is of nope, no format",
+    ),
+    (
+        "a writer's option no option of its format",
+        editing(O_ROW, O_ROW + "| `allow_upper` | `blob` |\n"),
+        "allow_upper is no option of blob",
+    ),
+    (
+        "a writer's option check.py does not name",
+        editing(O_ROW, O_ROW + "| `max_length` | `word` |\n"),
+        "max_length is no writer's option of word in check.py",
+    ),
+    (
+        "a writer's option's row dropped",
+        editing(O_ROW, ""),
+        'no row of "## The writer\'s options" for allow_upper of word',
+    ),
+    (
+        "no section of the limits",
+        editing("## The limits", "## Limits"),
+        "no section '## The limits'",
+    ),
+    (
+        "the limits none and some",
+        editing(
+            "| Refusal | Reads |", "No refusal of this library is a limit.\n\n| Refusal | Reads |"
+        ),
+        "says no refusal is a limit, and lists some",
+    ),
+    (
+        "the limits neither",
+        editing("| Refusal | Reads |", "| Name | Reads |"),
+        "has no table of refusals, and not",
+    ),
+    (
+        "a limit's row of no one refusal",
+        editing(
+            "| `LONG` | `word` | a word | 4 |",
+            "| `LONG` | `word` | a word | 4 |\n| none | `word` | x | 1 |",
+        ),
+        "a limit's row ['none'] names no one refusal",
+    ),
+    (
+        "a limit of no format",
+        editing("| `LONG` | `word` | a word | 4 |", "| `LONG` | none | a word | 4 |"),
+        "the limit LONG reads no format",
+    ),
+    (
+        "a limit of an unknown format",
+        editing("| `LONG` | `word` | a word | 4 |", "| `LONG` | `nope` | a word | 4 |"),
+        "the limit LONG reads nope, which is no format",
+    ),
+    (
+        "a limit that is a writer's reason",
+        editing("| `LONG` | `word` | a word | 4 |", "| `UNSPELLABLE` | `word` | a word | 4 |"),
+        "the limit UNSPELLABLE is a writer's reason of word, and a writer's reason is no limit",
+    ),
+    (
+        "a limit no reason of its format",
+        editing("| `LONG` | `word` | a word | 4 |", "| `NOPE` | `word` | a word | 4 |"),
+        "the limit NOPE is no reason of a read of word",
+    ),
+    (
+        "a limit of no constraint of its format",
+        editing("| `LONG` | `word` | a word | 4 |", "| `max_digits` | `word` | a word | 4 |"),
+        "the limit max_digits is no constraint of word",
+    ),
+    (
+        "a limit no text is refused for",
+        editing("| `LONG` | `word` | a word | 4 |", "| `SAME` | `word` | a word | 4 |"),
+        "no text of word is refused for the limit SAME",
+    ),
+    (
+        "a ceiling row of no format",
+        editing("| `word`, `blob` | 8 | 64 |", "| `word`, `blob` | 8 | 64 |\n| none | 8 | 64 |"),
+        "a max_length row ['none'] names no format or a figure",
+    ),
+    (
+        "a ceiling row of no figures",
+        editing("| `word`, `blob` | 8 | 64 |", "| `word`, `blob` | eight | 64 |"),
+        "the max_length row of ['word', 'blob'] has no figures",
+    ),
+    (
+        "a ceiling row of a format of no max_length",
+        editing("| `word`, `blob` | 8 | 64 |", "| `word`, `blob`, `yes` | 8 | 64 |"),
+        "yes has no max_length constraint, and a row",
+    ),
+    (
+        "two ceiling rows",
+        editing(
+            "| `addr`, with `wide` | 8 | 64 |",
+            "| `addr`, with `wide` | 8 | 64 |\n| `word` | 8 | 64 |",
+        ),
+        "word has two max_length rows",
+    ),
+    (
+        "a ceiling not eight times",
+        editing("| `word`, `blob` | 8 | 64 |", "| `word`, `blob` | 8 | 63 |"),
+        "is 63, not eight times its default 8",
+    ),
+    (
+        "no ceiling row",
+        editing("| `addr`, with `wide` | 8 | 64 |\n", ""),
+        "no max_length row for addr",
+    ),
+    # The suite
+    ("no file", lambda h: h.cases.clear(), "no *.json in"),
+    ("no case", lambda h: [c.clear() for c in h.cases.values()], "no case in any file of"),
+]
+
+
+# What each fault the write plant notes is reported as: a part of the note, and of the fault.
+PLANTED = [
+    ("the count dropped", "that holds no count"),
+    ("the count set to", "does not break the"),
+    ("the count moved by one", "is not the text's"),
+    ("a count beside", "which bounds no length"),
+    ("options of a length", "write_options marks"),
+    ("max_length set below", "an accepted text of"),
+    ("the row of the writer's reason", 'no row of "## The writer\'s reasons"'),
+]
+
+
+class TestChecker(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmp = Path(tempfile.mkdtemp(prefix="ltr8cases-test-"))
+
+    def tearDown(self) -> None:
+        shutil.rmtree(self.tmp)
+
+    def test_right(self) -> None:
+        faults, exceptions = check(Hub(), self.tmp / "right")
+        assert faults == [], faults
+        assert exceptions == ["w.exception"], exceptions
+
+    def test_right_marks(self) -> None:
+        hub = Hub()
+        counts: dict[str, int] = {}
+        for cases in hub.cases.values():
+            for case in cases:
+                for mark in lc.marks(case, SPEC):
+                    counts[mark] = counts.get(mark, 0) + 1
+        assert "CHAR" not in counts, "a read's reason of a value marks no capability"
+        assert "DIGIT" not in counts
+        assert counts["write_options"] == 3, counts
+
+    def test_wrong(self) -> None:
+        names = [name for name, _, _ in WRONG]
+        assert len(names) == len(set(names)), "two variants of one name"
+        for name, change, expected in WRONG:
+            with self.subTest(name):
+                hub = Hub()
+                change(hub)
+                faults, _ = check(hub, self.tmp / "wrong")
+                assert any(expected in f for f in faults), (expected, faults[:6])
+
+    def test_both_faults_of_a_refusal(self) -> None:
+        hub = Hub()
+        refusing("w.set", {"constraint": "nope", "count": "x"})(hub)
+        faults, _ = check(hub, self.tmp / "both")
+        assert any("has no constraint 'nope'" in f for f in faults), faults
+        assert any("the count 'x' is no integer" in f for f in faults), faults
+
+    def test_right_variants(self) -> None:
+        """Changes the checker must pass: what it cannot know, and what the contract allows."""
+        right: list[tuple[str, Callable[[Hub], None]]] = [
+            # The count of a refused write is of a text no case states.
+            (
+                "a value's count past its written",
+                refusing("w.v-long", {"constraint": "max_length", "count": 99}),
+            ),
+            # A value length counts octets, which the checker does not count.
+            (
+                "a value length's count not the text's",
+                refusing("b.long", {"constraint": "max_length", "count": 4}),
+            ),
+            # A written that breaks a value length is no spelling out of bounds.
+            ("a value length's written past it", setting("b.ok", "written", "AQIDBA")),
+            # A qualified default holds of no case without its option.
+            (
+                "a long text without the option of a qualified default",
+                both(
+                    setting("a.plain-long", "input", "x" * 20),
+                    setting("a.plain-long", "accepted", "x" * 20),
+                ),
+            ),
+            # A spelling out of bounds under a default is the exception, and no fault.
+            ("a spelling out of bounds under a default", setting("w.ok", "written", "abcdefghi")),
+        ]
+        for name, change in right:
+            with self.subTest(name):
+                hub = Hub()
+                change(hub)
+                faults, _ = check(hub, self.tmp / "right-variant")
+                assert faults == [], faults
+
+    def test_default_exception(self) -> None:
+        hub = Hub()
+        setting("w.ok", "written", "abcdefghi")(hub)
+        _, exceptions = check(hub, self.tmp / "default")
+        assert exceptions == ["w.ok", "w.exception"], exceptions
+
+    def test_answer_capabilities_at_zero(self) -> None:
+        """A suite with no refused value and no count lists both capabilities of an answer at 0."""
+        hub = Hub()
+        for family, cases in hub.cases.items():
+            keep = []
+            for case in cases:
+                refused = case.get("refused", {})
+                if ("value" in case and "refused" in case) or "count" in refused:
+                    continue
+                keep.append(case)
+            hub.cases[family] = keep
+        hub.spec = lc.Spec(
+            {
+                n: dataclasses.replace(
+                    f, write_reasons=frozenset(), plain_write_options=frozenset()
+                )
+                for n, f in SPEC.formats.items()
+            },
+            SPEC.marks,
+        )
+        counts = {f: len(c) for f, c in hub.cases.items()}
+        capabilities: dict[str, int] = {}
+        for cases in hub.cases.values():
+            for case in cases:
+                for mark in lc.marks(case, hub.spec):
+                    capabilities[mark] = capabilities.get(mark, 0) + 1
+        assert "write_reasons" not in capabilities
+        assert "count" not in capabilities
+        rows = "".join(f"| `{k}` | {v} |\n" for k, v in capabilities.items())
+        rows += "| `write_reasons` | 0 |\n| `count` | 0 |\n"
+        families = "".join(f"| [`{f}`]({f}.json) | {n} |\n" for f, n in sorted(counts.items()))
+        hub.readme = (
+            README.split("## The families", maxsplit=1)[0]
+            + "## The families\n\n| Family | Cases |\n|---|---:|\n"
+            + families
+            + f"| Total | {sum(counts.values())} |\n\n## The capabilities\n\n"
+            + "| Capability | Cases |\n|---|---:|\n"
+            + rows
+            + "\n## The writer's reasons\n\nNo format of this library has a writer's reason.\n"
+            + "\n## The writer's options\n\nNo option of this library is a writer's.\n\n"
+            + "## The limits\n\n"
+            + README.split("## The limits\n\n")[1]
+        )
+        faults, _ = check(hub, self.tmp / "zero")
+        assert faults == [], faults
+        hub.edit("| `count` | 0 |\n", "")
+        faults, _ = check(hub, self.tmp / "zero")
+        assert faults == ["README.md: no row for the capability count"], faults
+
+    def test_written(self) -> None:
+        hub = Hub()
+        cases_dir = hub.write(self.tmp / "written")
+        families = [lc.Family(f, ABOUT[f], c) for f, c in hub.cases.items()]
+        faults: list[str] = []
+        lc.check_written(cases_dir, families, faults)
+        assert faults == [], faults
+        families[0].cases = families[0].cases[1:]
+        lc.check_written(cases_dir, families, faults)
+        assert faults == ["w.json: not as write_cases.py writes it"], faults
+
+    def test_text_count(self) -> None:
+        assert lc.text_count({"input": E * 3}) == 3
+        assert lc.text_count({"input": [97, 0xD800, 98]}) == 3
+        assert lc.text_count({"octets": "e282"}) == 1
+        assert lc.text_count({"octets": "eda080"}) == 3
+        assert lc.text_count({"octets": "f09f9880ff"}) == 2
+        assert lc.text_count({"value": "x"}) is None
+
+    def test_written_refusal(self) -> None:
+        fmt = SPEC.formats["word"]
+        defaults = {"word": (8, frozenset()), "blob": (8, frozenset())}
+        case = {
+            "format": "word",
+            "options": {"max_length": 3},
+            "input": "abc",
+            "accepted": {"w": "abc"},
+            "written": "abcd",
+        }
+        assert lc.written_refusal(case, fmt, defaults) == {"constraint": "max_length", "count": 4}
+        case["written"] = "abc"
+        assert lc.written_refusal(case, fmt, defaults) is None
+        blob = {
+            "format": "blob",
+            "options": {"max_length": 1},
+            "input": "AQID",
+            "accepted": "00",
+            "written": "AQIDBAUG",
+        }
+        assert lc.written_refusal(blob, SPEC.formats["blob"], defaults) is None
+
+    def test_length_defaults(self) -> None:
+        lines = README.splitlines()
+        defaults = lc.length_defaults(lines)
+        assert defaults["word"] == (8, frozenset()), defaults
+        assert defaults["addr"] == (8, frozenset({"wide"})), defaults
+        assert lc.length_bound({"format": "addr"}, "max_length", defaults) is None
+        assert (
+            lc.length_bound({"format": "addr", "options": {"wide": True}}, "max_length", defaults)
+            == 8
+        )
+        assert lc.length_bound({"format": "word"}, "min_length", defaults) is None
+
+
+class TestPlant(unittest.TestCase):
+    """Each kind of plant, run on the hub, and the checker on the copy."""
+
+    def setUp(self) -> None:
+        self.tmp = Path(tempfile.mkdtemp(prefix="ltr8cases-plant-"))
+        self.cases = Hub().write(self.tmp / "hub")
+
+    def tearDown(self) -> None:
+        shutil.rmtree(self.tmp)
+
+    def faults_of(self, out: Path, spec: lc.Spec = SPEC) -> list[str]:
+        faults: list[str] = []
+        lc.check_suite(out, spec, faults)
+        return faults
+
+    def test_answer(self) -> None:
+        out = self.tmp / "answer"
+        notes = lc.plant("answer", self.cases, out)
+        assert len(notes) == 7, notes
+        before = {c["id"]: c for cs in CASES.values() for c in cs}
+        after = {
+            c["id"]: c
+            for p in lc.family_files(out)
+            for c in json.loads(p.read_text("ascii"))["cases"]
+        }
+        changed = sorted(i for i in before if before[i] != after.get(i))
+        assert changed == sorted(notes), (changed, notes)
+
+    def test_layout(self) -> None:
+        out = self.tmp / "layout"
+        notes = lc.plant("layout", self.cases, out)
+        assert len(notes) == 4, notes
+        faults = self.faults_of(out)
+        for fault in ("not laid out", "is also in", "a byte that is not printable ASCII"):
+            assert any(fault in f for f in faults), (fault, faults)
+
+    def reported(self, notes: list[str], faults: list[str]) -> None:
+        """Each fault the write plant notes is reported, of the case it names where it names one."""
+        for note in notes:
+            where, what = note.split(": ", 1)
+            expected = next(fault for part, fault in PLANTED if part in what)
+            if where == "README.md" or expected == "write_options marks":
+                found = [f for f in faults if f.startswith("README.md") and expected in f]
+            else:
+                found = [f for f in faults if f"case {where}:" in f and expected in f]
+            assert found, (note, expected, faults)
+
+    def test_write(self) -> None:
+        out = self.tmp / "write"
+        notes = lc.plant("write", self.cases, out, SPEC)
+        assert len(notes) == 7, notes
+        self.reported(notes, self.faults_of(out))
+
+    def test_write_where_lengths_count_the_value(self) -> None:
+        """On a hub whose every length counts the value, the plant plants no text's count and no
+        accepted text's bound, which its checker cannot see, and the checker reports the rest."""
+        formats = {
+            n: dataclasses.replace(f, value_lengths=f.constraints & set(lc.LENGTHS))
+            for n, f in SPEC.formats.items()
+        }
+        blind = lc.Spec(formats, SPEC.marks)
+        out = self.tmp / "write-blind"
+        notes = lc.plant("write", self.cases, out, blind)
+        assert len(notes) == 5, notes
+        assert not any("moved by one" in n or "set below" in n for n in notes), notes
+        self.reported(notes, self.faults_of(out, blind))
+
+    def test_write_where_a_length_counts_two_units(self) -> None:
+        """A bound of two units takes no plant of a count: the checker holds none of its counts."""
+        formats = dict(SPEC.formats)
+        formats["word"] = dataclasses.replace(
+            formats["word"], two_unit_lengths=frozenset({"max_length"})
+        )
+        spec = lc.Spec(formats, SPEC.marks)
+        out = self.tmp / "write-two"
+        notes = lc.plant("write", self.cases, out, spec)
+        before = {c["id"]: c for cs in CASES.values() for c in cs}
+        for note in notes:
+            cid = note.split(": ", 1)[0]
+            if "count" in note and cid in before:
+                case = before[cid]
+                bound = case.get("refused", {}).get("constraint")
+                assert not (case["format"] == "word" and bound == "max_length"), note
+        self.reported(notes, self.faults_of(out, spec))
+
+    def test_write_needs_spec(self) -> None:
+        with self.assertRaises(ValueError):  # noqa: PT027
+            lc.plant("write", self.cases, self.tmp / "none")
+
+    def test_write_from_the_command_line(self) -> None:
+        """The command reads the hub's check.py beside the tool, and the hub's check.py --cases
+        reports what it planted."""
+        tools = self.tmp / "hub" / "conformance" / "tools"
+        tools.mkdir()
+        shutil.copy2(HERE / "ltr8cases.py", tools / "ltr8cases.py")
+        (tools / "check.py").write_text(CHECK, encoding="utf-8")
+        env = {"PYTHONDONTWRITEBYTECODE": "1", "PATH": "/usr/bin:/bin"}
+        out = self.tmp / "planted"
+        run = subprocess.run(
+            [
+                sys.executable,
+                "-I",
+                str(tools / "ltr8cases.py"),
+                "plant",
+                "--kind",
+                "write",
+                "--out",
+                str(out),
+            ],
+            capture_output=True,
+            text=True,
+            env=env,
+            check=False,
+        )
+        assert run.returncode == 0, run.stderr
+        assert len(run.stdout.splitlines()) == 7, run.stdout
+        right = subprocess.run(
+            [sys.executable, "-I", str(tools / "check.py")],
+            capture_output=True,
+            text=True,
+            env=env,
+            check=False,
+        )
+        assert right.returncode == 0, right.stdout + right.stderr
+        assert "1 accepted cases whose written breaks" in right.stdout, right.stdout
+        shutil.rmtree(self.cases)
+        shutil.copytree(out, self.cases)
+        wrong = subprocess.run(
+            [sys.executable, "-I", str(tools / "check.py")],
+            capture_output=True,
+            text=True,
+            env=env,
+            check=False,
+        )
+        assert wrong.returncode == 1, wrong.stdout
+
+    def test_write_without_check(self) -> None:
+        tools = self.tmp / "bare"
+        tools.mkdir()
+        shutil.copy2(HERE / "ltr8cases.py", tools / "ltr8cases.py")
+        run = subprocess.run(
+            [
+                sys.executable,
+                "-I",
+                str(tools / "ltr8cases.py"),
+                "plant",
+                "--kind",
+                "write",
+                "--cases",
+                str(self.cases),
+                "--out",
+                str(self.tmp / "x"),
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+            env={"PYTHONDONTWRITEBYTECODE": "1", "PATH": "/usr/bin:/bin"},
+        )
+        assert run.returncode == 1
+        assert "needs the hub's check.py" in run.stderr, run.stderr
+
+
+class TestMain(unittest.TestCase):
+    def test_main_check_prints_and_exits(self) -> None:
+        tmp = Path(tempfile.mkdtemp(prefix="ltr8cases-main-"))
+        try:
+            cases = Hub().write(tmp / "hub")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out), self.assertRaises(SystemExit) as end:  # noqa: PT027
+                lc.main_check(SPEC, cases, None)
+            assert end.exception.code in (0, None), out.getvalue()
+            assert out.getvalue().splitlines()[-1] == "5 files, 34 cases: no fault", out.getvalue()
+        finally:
+            shutil.rmtree(tmp)
+
+
+if __name__ == "__main__":
+    unittest.main()
