@@ -342,9 +342,9 @@ value the form cannot spell has no text to judge, and a value past the library's
 for it whatever its text's length. So where a value read is refused for a `max`, and the text its
 write would write is shorter than the case's `min_length`, the write is refused for `min_length`. A
 write past a bound on a run of digits is refused for the reason `## The bounds of a run of digits`
-gives, with the port's syntax refusal, the read's kind, and no index is compared (The kind of a
-write's refusal). Its one exception is a spelling out of bounds. The cases state the rule, and the
-reader holds it by them and by the questions below.
+gives, with the read's kind (The kind of a write's refusal), and no index is compared. Its one
+exception is a spelling out of bounds. The cases state the rule, and the reader holds it by them and
+by the questions below.
 
 **The kind of a write's refusal.** A writer's reason, a row of `## The writer's reasons`, is given
 with the port's refusal for a value it cannot write, whose name the hub's `docs/surface.md` gives,
@@ -612,8 +612,14 @@ settings beside them.
 
 `rewrite_refusals` and `takes_rewrite` in `ltr8cases.py` state the rule of a value refused for a
 constraint and written again: what a port's reader takes from that write. No check of a hub calls
-them, since the checker judges no write. They are there for a port's reader to be held against,
-and `test_ltr8cases.py` holds them to the rule.
+them: the checker judges a write only through a hub's own `write`, and only of a `value` case. They
+are there for a port's reader to be held against, and `test_ltr8cases.py` holds them to the rule.
+
+A hub's `write` answers every value of the format's shape, under every option a case may hold, and
+returns: it does not raise or exit. The checker reports a write that raises or exits as a fault of
+the case, and goes on. A generator that stops on what it does not expect is wrapped, and is not
+given as `write` itself. The checker asks the `write` of no disputed case, and of no case it has
+already found a fault in.
 
 ## The versions
 
@@ -622,3 +628,9 @@ and `test_ltr8cases.py` holds them to the rule.
 | 1 | The first |
 | 2 | `accepted` of `false`; a text written as code points within a value, an accepted value or an option; an empty list that admits, refusing the options; a capability of the hub's own; the line stating the version |
 | 3 | `options` beside a `value` in any hub, and `written` beside `accepted` under the case's options; a write's refusal held to its reason or constraint; a writer's reason, apart from a read's; `count` in a refusal for a length; `write_options` and the README's list of the writer's options, and the capabilities of an answer, `write_reasons` and `count`, with their rows at 0; the rule of a write, its order and the kind of its refusal, and a spelling out of bounds; the write of a text; a value refused for a constraint on the value, written again; a writer's reason no case can state; the bounds of a run of digits; a refused write that writes nothing, and one answer from every write and check; and no refusal holds `value` (ltr8-io/ltr8-io-standards#102) |
+
+Version 3 was amended in place on 2026-12-27, by ltr8-io/ltr8-io-standards#105, before any hub's
+`main` was written to it: a writer's reason judged first, a reason no value of the suite's shape can
+reach, a hub's own `write`, the kind of a write past a bound on a run of digits, and a hub's
+`check.py` changed when it moves. A hub's branch synced before it, as ltr8-datetime's
+`feat/case-format-3`, is synced again.
