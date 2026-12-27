@@ -19,12 +19,12 @@ and how fast it runs are each port's own, and no case states them.
   between the same markers, followed by the hub's own sections: its formats, its options, its
   values, its reasons, its families. A reader's author needs that README and nothing else.
 - The shared code is [`../conformance/tools/ltr8cases.py`](../conformance/tools/ltr8cases.py): the
-  layout of a file, the checks of the contract, the check of a README's line stating the version
-  and of its tables of families, of capabilities, of choices, of limits, of the writer's reasons
-  and of the writer's options, and the planted faults. Each hub holds a copy of its version's at
-  `conformance/tools/ltr8cases.py`, byte for byte, so that its tools run with no other repository
-  beside it, in CI among others. A hub's own `write_cases.py` makes its families and its
-  `check.py` names its formats; neither is shared.
+  layout of a file, the checks of the contract, the check of a README's line stating the version and
+  of its tables of families, of capabilities, of choices, of limits, of the writer's reasons, of the
+  writer's options and of the bounds of a run of digits, and the planted faults. Each hub holds a
+  copy of its version's at `conformance/tools/ltr8cases.py`, byte for byte, so that its tools run
+  with no other repository beside it, in CI among others. A hub's own `write_cases.py` makes its
+  families and its `check.py` names its formats; neither is shared.
 - [`../conformance/tools/sync.py`](../conformance/tools/sync.py) writes the copy and the contract
   into each hub found in `../hubs`, or in the directory `LTR8_HUBS` names, and with `--check`
   writes nothing and exits 1 where one differs. It gives each hub the version its README states,
@@ -64,10 +64,10 @@ other is the owner's to confirm. The alternative to each is named.
 | A case on which a port and the standard differ | Out of the suite, in `../disputed/`, until the owner rules | In the suite with the standard's answer, failing that port |
 | A writer's refusal | A `value` case of the format, its reason or constraint held as a read's is, naming no index; a port whose write carries no reason declares `write_reasons` (ltr8-io/ltr8-io-standards#102) | The verdict alone, the port's error its own, as version 2 has it; or a writing format of its own, so that each format's reason names an index or none |
 | A writer's reason | A reason the README's table of the writer's reasons lists, and nothing else: a reason a write gives for a value no read of the format gives. A name is a read's reason and a writer's only where it is the same fault, and it then takes a row and marks its capability. ltr8-datetime's `MAGNITUDE` and `MONTHS_RANGE` are each a read's reason, of a text past the library's range, and a writer's, of a value past it that no read gives, the same fault: each takes a row, and its `value` cases mark its capability, as version 2's rows of them do. A read's reason that a write gives for a value some read gives, as `DIGIT` under a bound on a run of digits, takes no row and marks none. The manager's reading of points 3 and 9, for the owner to confirm (ltr8-io/ltr8-io-standards#102) | A writer's reason defined as one no read gives for that fault, which leaves a name a read and a write both give to each hub's guess, and the capability counts with it |
-| The kind of a write's refusal | The kind its reason or constraint has: a read's reason the port's syntax refusal, a constraint its constraint refusal, each the limit kind where the README lists it as a limit; a writer's reason that is no read's the port's refusal for a value it cannot write. The manager's reading of point 3, for the owner to confirm (ltr8-io/ltr8-io-standards#102) | A kind of its own for every write's refusal, which parts a write from the read whose text it would write |
+| The kind of a write's refusal | A writer's reason, a row of the README's `## The writer's reasons`, gives the port's refusal for a value it cannot write, whether a read has a reason of that name or not; a reason of a read that is no row of that table gives the read's kind, the syntax refusal or the limit refusal where the README lists it as a limit; a constraint gives the constraint refusal, or the limit refusal where it is listed as one. So a limit is a refusal of a read alone, and a write that meets what a read calls a limit states it as a writer's reason of the same name: ltr8-datetime's `MAGNITUDE` and `MONTHS_RANGE`, limits of a read, are given by a write as the Java gives them, its refusal for a value it cannot write. The manager's reading of point 3, for the owner to confirm (ltr8-io/ltr8-io-standards#102) | The read's kind for every reason of that name, which fails a port whose write gives its own refusal for a value it cannot write, as the Java's does for `MAGNITUDE` and `MONTHS_RANGE`; or a kind of its own for every write's refusal, which parts a write from the read whose text it would write |
 | The options of a write | The read's: a `value` case may hold `options` in every hub, asked of the parser made with them, and `written` beside `accepted` is the write under the case's options; a port whose write takes none declares `write_options`, which a `value` holding an option outside the README's list of the writer's options marks. The list holds only options the README listed as a writer's at version 2, as point 9 says, and its form is fixed so that the checker holds `check.py` to it (ltr8-io/ltr8-io-standards#102) | Each hub declaring, format by format, which options its writer takes, as version 2 has it, though a format's write takes every option its read takes; or a list that may grow past version 2's, which point 9 does not give |
 | The rule of a write | A write is bounded and judged as its read is; the one exception is a bound that judges the spelling, a length or a run of digits, which the text read keeps and the text written breaks, and the write is refused for it (ltr8-io/ltr8-io-standards#102) | A write not bounded by the format's length, which puts out a text its own read refuses |
-| The order of a write's judgement | The read's, a length first: a write refuses as the read of the text it would write is refused. So the write again of a value read refused for a constraint refuses with that constraint, or for a length the case sets or that has a default, which the text written breaks, and the reader compares no `count` for such a length. ltr8-datetime's `choice-length-limit.duration.first.3`, `choice-length-limit.period.first.3` and `epoch-seconds-length.first.5` are such: `PT00006S`, refused for `max` under a `min_length` of 8, is written `PT6S`, of 4 code points. The manager's reading of point 2, which governs, for the owner to confirm (ltr8-io/ltr8-io-standards#102) | The case's constraint alone, which a write that judges its text's length first cannot give, and which the Java's runner already does not ask |
+| The order of a write's judgement | The read's, a length first: a write refuses as the read of the text it would write is refused. So the write again of a value read refused for a constraint refuses with that constraint, or for a length the case sets, which the text written breaks, and the reader compares no `count` for such a length. ltr8-datetime's `choice-length-limit.duration.first.3`, `choice-length-limit.period.first.3` and `epoch-seconds-length.first.5` are such: `PT00006S`, refused for `max` under a `min_length` of 8, is written `PT6S`, of 4 code points. The reading first took a length held by its default too, and was narrowed: every ltr8-datetime format has a default `max_length`, so a port that refused every such write for `max_length` would have passed them all. The manager's reading of point 2, which governs, for the owner to confirm (ltr8-io/ltr8-io-standards#102) | The case's constraint alone, which a write that judges its text's length first cannot give, and which the Java's runner already does not ask; or a length held by its default too, which passes a port that refuses every such write for it |
 | A write's index | A `value` case names none and the reader compares none; a port's write may carry one, as into the text a narrower format would write. This sets aside the index into the spelled text that point 5 mentions, as point 3 says a value names none: the manager's reading, for the owner to confirm (ltr8-io/ltr8-io-standards#102) | An index into the text the write would have written, which no case can state, since a refused write states no text |
 | A write of a text | Stated by a rule over the `input` cases, with no case of its own (ltr8-io/ltr8-io-standards#102) | Cases with a key of their own, each repeating an `input` case and its answer |
 | A value refused for a constraint on the value read | Written again under all the case's options, and refused for the same constraint, or for a length by the order of a write, by a rule over the cases (ltr8-io/ltr8-io-standards#102) | A `value` case for each, about 2,000 restating the read cases |
@@ -75,7 +75,7 @@ other is the owner's to confirm. The alternative to each is named.
 | A refusal's figures | `count` in a refusal for a length, of a read and of a write; every other figure by rule, from the option, its default or the list of limits (ltr8-io/ltr8-io-standards#102) | Every figure a key, `count` and `bound`, and a size's `bits` and `signed`, each restating what the case or the README holds |
 | A refused write, and the many writes of a port | A refused write writes nothing, and every write and check of a case gives its one answer, as rules a reader holds (ltr8-io/ltr8-io-standards#102) | Each port's own tests, so that each language states them again |
 | A port that cannot yet give part of an answer | A capability of an answer, `write_reasons` or `count`, which skips no case and leaves that part uncompared. A port may declare one whatever the suite marks, since rules ask refused writes and counts of cases that mark neither, and every README has a row of each, at 0 where no case marks it (ltr8-io/ltr8-io-standards#102) | A capability that skips the cases, which would skip every read case refused for a length; or one declared only where a case marks it, which a port of a suite with no refused `value` could never declare |
-| What version 3 leaves open for ltr8-number's move | The reason and figure of a run of digits out of bounds on a write, and a `max_length` that counts two things, the text in one read and the value's digits in another, as ltr8-number's of `integer` does. Each README with an option that bounds a run of digits says which options do and the reason each gives; the checker refuses a format whose `max_length` counts two units with one fault, and judges none of its counts (ltr8-io/ltr8-io-standards#102) | Each designed here before ltr8-number's cases show what they need |
+| What version 3 leaves open for ltr8-number's move | The reason and figure of a run of digits out of bounds on a write; a `max_length` that counts two things, the text in one read and the value's digits in another, as ltr8-number's of `integer` does; and whether the write again of a value refused for a constraint may refuse for a length held by its default, which the case does not set, as where `1e2` is written `100`. Each README with an option that bounds a run of digits lists it under `## The bounds of a run of digits`, with the reason it gives; the checker refuses a format whose `max_length` counts two units with one fault, and judges none of its counts (ltr8-io/ltr8-io-standards#102) | Each designed here before ltr8-number's cases show what they need |
 | Where an older version is kept | In `conformance/versions/N/` here, while a hub is written to it; `sync.py` gives each hub the version its README states. This is how point 10's "not synced to a hub until the pilot is ready" is kept while version 3 is merged: no hub is synced to it until its README says so. The manager's reading, for the owner to confirm (ltr8-io/ltr8-io-standards#102) | Every hub moved at once by one sync, which raises each hub's version before its cases are written to it; or version 3 held unmerged until the pilot is ready |
 | A rule a parser always holds | A constraint the README lists that no option sets | An option that is always on, with no parser built where it is off |
 | A format that answers only whether | `accepted` is `true` or `false`, and no reason | `accepted` is `true` and a refusal names a reason, which a port answering a boolean cannot give |
@@ -86,10 +86,11 @@ other is the owner's to confirm. The alternative to each is named.
 | An option's default | Stated by the hub's README, and what a case that does not name the option is asked under | Every case names the option, so that none states what a plain read answers |
 | A text refused for a constraint on the text | The constraint refusal, naming the option and no index; the hub's README says which constraints are on the text, and the judgement of a value is not asked of one | A syntax reason, which calls a text malformed that may be of the format; or a fourth kind of refusal, which changes every reader |
 | The version that holds a default and a constraint on the text | 2: a reader of version 2 that knows neither of them reports a fault of each case refused for one, and misreads none | A version of its own, for which the reader of every port of the seven would refuse the whole suite until it was changed |
+| A writer's reason no case can state | Its row's last cell begins `no case` and says why: a value no file of the suite can hold, as ltr8-http-structuredfields' Byte Sequence of more than 134,217,728 octets. No case states it, it marks no capability, no port declares it, and each port's own tests hold it. The mark is for a value a file cannot hold, not for a reason no case was written for. The owner's point is that a write's refusal is stated by the suite; this is the one case the suite cannot state. The manager's reading of point 3, for the owner to confirm (ltr8-io/ltr8-io-standards#102) | A case for each, which no file can hold; or the reason left out of the table, so that nothing names it |
 | A limit: a refusal no option moves | Listed in the hub's README under `## The limits`, and refused as any other: by its reason or its constraint, with no key of its own. A limit is a refusal of a read, and a writer's reason that is no read's is none | A refusal key of its own, which every reader of the seven would refuse the suite for until it was changed |
 | A constraint's name | The option's name, which a port's refusal gives in its own casing | A name of the refusal's own, which each port chooses and a reader maps |
 | An empty list | The set it holds: a list that admits admits nothing, and builds no parser; one that excludes excludes nothing | The option unset, which makes an empty list and no list one answer |
-| A refusal whose index is into a text that the read made of the input, as by normalizing it | Superseded on 2026-12-15 by the owner's rule that a refusal holds nothing of the input: the index is into the caller's own text. The optional `value` stays, for a format whose README declares one, and holds nothing made of the input. It needs no new version: a reader that does not know the key reports a fault, and misreads nothing | The index alone, with the reader left to normalize and so to judge the port by its own host; or an index into the input, where often there is no such place |
+| A refusal whose index is into a text that the read made of the input, as by normalizing it | Superseded on 2026-12-15 by the owner's rule that a refusal holds nothing of the input: the index is into the caller's own text. The optional `value` of a refusal, which no hub's README declared, is no key of version 3: a refusal holding one is a fault | The index alone, with the reader left to normalize and so to judge the port by its own host; or an index into the input, where often there is no such place |
 | A lone surrogate within a value | Any string anywhere in a case is an array of code points exactly when it holds one | Only an `input` or a `written` may hold one, so a value holding one cannot be stated |
 | A choice the library makes within a family of the standard's answers | Listed in the hub's README under `## The choices`, with the ids that hold it, which the checker holds to the suite | Every such case moved into a `choice-` family, which splits a family by a clause |
 
@@ -185,10 +186,6 @@ A case is a JSON object with these keys, in this order:
     this README says the reason names no position. With `value`, the reason is a reason of a read
     of the format or one of its writer's reasons (Judging a case, A writer's reason), the port's
     write refuses the value for it, and `index` is absent: a value has no position.
-  - beside a `reason` and its `index`, possibly `value`, a text value. A case holds it only where
-    this README says that a refusal of the format carries a value, and the value holds nothing made
-    of the input, since a refusal holds nothing of it (Judging a case). The index is into the
-    caller's own text.
   - `constraint`, a string, the name of the option broken, as `options` names it, which the case
     sets or which has a default; or of a rule this README lists for the format: one its parser
     holds every value to, which no option sets. The port refuses with its constraint refusal,
@@ -242,8 +239,7 @@ first `i` code points. A port whose own index counts another unit, UTF-16 units 
 JavaScript or octets in Go and Rust, converts it before comparing. The conversion is exact: an
 index stands before a character or at the end, never inside one. A port's index that falls
 outside the text, or inside a character, fails the case: the reader never reads it as no index.
-A refusal's index is into the text read, the caller's own, whether or not the refusal holds a
-`value`.
+A refusal's index is into the text read, the caller's own.
 
 A length a format judges a text by, a whole number of quanta or a maximum, counts code points too,
 unless this README says otherwise for the format. Most texts are ASCII, where every unit agrees. A
@@ -298,26 +294,25 @@ of the writer's options does not. The reader holds each answer to the case:
 
 - **Refused, with a reason.** The raising read raises the port's syntax refusal for the format,
   whose reason is the case's and whose index is the case's, or has none where the case states
-  none. Where this README says that a refusal of the format carries a value, it has the case's, or
-  none where the case states none. The refusal answered without raising gives the same. Every other
+  none. The refusal answered without raising gives the same. Every other
   read refuses. A port that gives the format no raising read, only a boolean or an absent value, is
   held to the verdict alone.
 - **Refused, with a constraint.** The raising read raises the port's constraint refusal, naming the
-  case's option or rule and carrying the case's `count` where it holds one, and the refusal
-  answered without raising gives the same. Every other read refuses. The judgement of the value
-  names the same too. To have the value, the reader reads the text again with the case's options,
-  leaving out each that names a constraint on the value. One that names a constraint on the text
-  stays, and so does one that says how a text is read. The reader then asks the judgement of that
-  value by all the case's options, and writes that value through every write of the parser made
-  with them all. Each write refuses as the rule of a write (below) says, in the read's order: the
-  reader takes the case's constraint, with the case's `count` where it holds one, or a refusal for
-  a length that the case sets or that has a default, which the text the write would write breaks,
-  and nothing else. For such a length it compares no `count`, since the case states no text
-  written. A length this README says counts the value is a constraint on the value as any other:
-  its value is read again and written again, and the write's `count`, of the same value, is the
-  case's. The reader asks neither where the constraint is on the text, as a length that counts the
-  text is, since no value is judged and a write chooses its own spelling, nor where no read of the
-  port gives the value, as where each holds the rule that is broken.
+  case's option or rule and carrying the case's `count` where it holds one, and the refusal answered
+  without raising gives the same. Every other read refuses. The judgement of the value names the
+  same too. To have the value, the reader reads the text again with the case's options, leaving out
+  each that names a constraint on the value. One that names a constraint on the text stays, and so
+  does one that says how a text is read. The reader then asks the judgement of that value by all the
+  case's options, and writes that value through every write of the parser made with them all. Each
+  write refuses as the rule of a write (below) says, in the read's order: the reader takes the
+  case's constraint, with the case's `count` where it holds one, or a refusal for a length that the
+  case sets, which the text the write would write breaks, and nothing else: a length held by its
+  default, which the case does not set, is none of them. For such a length it compares no `count`,
+  since the case states no text written. A length this README says counts the value is a constraint
+  on the value as any other: its value is read again and written again, and the write's `count`, of
+  the same value, is the case's. The reader asks neither where the constraint is on the text, as a
+  length that counts the text is, since no value is judged and a write chooses its own spelling, nor
+  where no read of the port gives the value, as where each holds the rule that is broken.
 - **Refused, the options.** Making the parser with the case's options is refused. This is a
   verdict alone: a case never states why options admit nothing, and the names a port gives to why
   are its own, in its language's idiom.
@@ -341,15 +336,15 @@ where a value read is refused for a `max`, and the text its write would write is
 case's `min_length`, the write is refused for `min_length`. Its one exception is a spelling out of
 bounds. The cases state the rule, and the reader holds it by them and by the questions below.
 
-**The kind of a write's refusal** is the kind its reason or constraint has. A reason of a read is
-given with the port's syntax refusal, of that reason, and a constraint with its constraint
-refusal, naming it; each with the port's limit refusal instead where this README lists it as a
-limit (A limit). A writer's reason that is no reason of a read is given with the port's refusal for
-a value it cannot write, whose name the hub's `docs/surface.md` gives; one that is a reason of a
-read too is the same fault, and is given with the read's kind. No index of a write's refusal is
-compared. A write that refuses with another kind than this, or with another reason or constraint,
-fails the case, and so does one that refuses where the case states `written`, or writes where it
-states a refusal. A port that declares `write_reasons` is held to the verdict alone.
+**The kind of a write's refusal.** A writer's reason, a row of `## The writer's reasons`, is given
+with the port's refusal for a value it cannot write, whose name the hub's `docs/surface.md` gives,
+whether a read has a reason of that name or not. A reason of a read that is no row of that table is
+given with the port's syntax refusal, of that reason, or with its limit refusal where this README
+lists the reason as a limit (A limit). A constraint is given with the port's constraint refusal,
+naming it, or with its limit refusal where this README lists it as a limit. No index of a write's
+refusal is compared. A write that refuses with another kind than this, or with another reason or
+constraint, fails the case, and so does one that refuses where the case states `written`, or writes
+where it states a refusal. A port that declares `write_reasons` is held to the verdict alone.
 
 **A spelling out of bounds.** A case may hold a bound that judges a text's spelling, a length or
 a run of digits, by setting it or by its default, which the text read keeps and `written` breaks:
@@ -357,7 +352,12 @@ a duration read from `P1D` under a `max_length` of 3 is written `PT24H`. Then th
 value read is refused for that bound. For a length, it is refused with the constraint the bound is
 named for, and the code points of `written` as its `count`. For a run of digits, it is refused with
 the reason this README gives the bound, and no index is compared. This README names each option of
-a format that bounds a run of digits, and the reason each gives. Where the case sets the bound,
+a format that bounds a run of digits, and the reason a run out of bounds gives, under the heading
+`## The bounds of a run of digits`, outside this contract, in a table of `Option`, `Of` and
+`Reason`: the option in backquotes, the formats, each in backquotes, and the reason, a reason of a
+read, in backquotes. The hub's checker holds the table and the bounds its `check.py` names to each
+other. A hub whose formats bound no run of digits has no such section. Where the case sets the
+bound,
 the parser made with the case's options but that one writes exactly `written`. Where the bound is a
 default, the reader asks of `written` the refused write alone, since the case states no figure to
 lift the default to. A length that this README says counts the value judges no spelling, and is no
@@ -381,19 +381,28 @@ and a destination of octets the octets it held. Every write a port asks of a cas
 one answer, through a host type, its parts, a destination of octets and the write of a text alike,
 and the check of a write answers true exactly where the write succeeds.
 
-**A writer's reason** is a reason this README lists under the heading `## The writer's reasons`,
-and nothing else makes one. The hub lists there each reason a write gives for a value that no read
-of the format gives: a year past 9999 where the form has four digits, a lone surrogate in a token.
-A name is a writer's reason and a reason of a read only where it is the same fault in both, as a
-magnitude past the library's range is, and it then takes a row. A reason of a read that a write
-gives for a value some read gives, as a digit the case's options bound, takes none. The list is
-outside this contract and apart from the reasons of a read, in a table of `Reason`, `Of` and
-`What is wrong`: the reason in backquotes, then the formats it is of, each in backquotes. A hub
-whose formats have none says `No format of this library has a writer's reason.` in its place. A
-writer's reason names no index. Each is a capability of its own name (Capabilities), and a reason
-of a read that is no writer's reason is none. The hub's checker holds the table to the suite: each
-reason is a writer's reason of each format its row names, a `value` of each is refused for it, and
-each writer's reason of a format has a row.
+**A writer's reason** is a reason this README lists under the heading `## The writer's reasons`, and
+nothing else makes one. The hub lists there each reason a write gives for a value that no read of
+the format gives: a year past 9999 where the form has four digits, a lone surrogate in a token. A
+name is a writer's reason and a reason of a read only where it is the same fault in both, as a
+magnitude past the library's range is, and it then takes a row, and a write gives it as a writer's
+reason (The kind of a write's refusal). A reason of a read that a write gives for a value some read
+gives, as a digit the case's options bound, takes none. The list is outside this contract and apart
+from the reasons of a read, in a table of `Reason`, `Of` and `What is wrong`: the reason in
+backquotes, then the formats it is of, each in backquotes. A hub whose formats have none says
+`No format of this library has a writer's reason.` in its place. A writer's reason names no index.
+Each that a case states is a capability of its own name (Capabilities), and a reason of a read that
+is no writer's reason is none. The hub's checker holds the table to the suite: each reason is a
+writer's reason of each format its row names, a `value` of each is refused for it, but where its row
+says no case (below), and each writer's reason of a format has a row.
+
+A reason whose value no file of the suite can hold, as a value of more octets than a file is let
+be, has `no case` as the first words of its row's last cell, and the cell says why. No case states
+it, it marks no capability, and no port declares it; the hub's checker holds that no `value` is
+refused for it. Each port's own tests hold it, as the hub's `docs/adding-a-port.md` says: the
+greatest value written, the next refused for the reason, and the refusal holding nothing of the
+value. The mark is for a value a file cannot hold, and never for a reason no one has written a case
+for.
 
 **A refusal's figures** are stated by rule, and only a length's count by a key. A length's bound
 is the option the constraint names, as the case sets it or by the default this README states. A
@@ -408,7 +417,7 @@ nor a run of digits. It cannot judge a `value` by a bound on the value, set or b
 own `check.py` holds where it can.
 
 What a refusal carries, by this contract, is its reason and, of a read, its index; or its
-constraint, and a length's count; and the value of a format whose refusals carry one. A refusal
+constraint, and a length's count. A refusal
 holds nothing of the input, in every port, and is safe to log. Its message states the reason, the
 index, counted in the caller's own text, and a length or a count. No message, field or cause holds
 a character or an octet of the input, quoted or otherwise: no field returns the text, and no
@@ -473,8 +482,10 @@ it.
   first cell names its formats, each in backquotes, and may go on with `with` and options, each in
   backquotes: its default is then a case's only where the case sets each of those options.
 - A limit is a refusal of a read: its remedy is another reader. A writer's reason that is no
-  reason of a read is no limit, and a row of one is a fault. A write refused for a limit's reason
-  or constraint gives the port's limit refusal, as its read does.
+  reason of a read is no limit, and a row of one is a fault. A write refused for a limit's
+  constraint, or for a limit's reason that is no writer's reason, gives the port's limit refusal,
+  as its read does. A write that meets what a read calls a limit, where its name is a writer's
+  reason of the format, gives it as a writer's reason (The kind of a write's refusal).
 - A case refused for a limit states its refusal as any other: a `reason`, or a `constraint`.
 - A reader maps the list onto its port's kind of refusal, and the cases need no other key. A
   limit's bound is the figure the list states. A refusal for a `max_length` at its ceiling holds
@@ -575,8 +586,10 @@ copies into no hub:
   version and at a version kept, moved from one to the other, and with its README's line broken in
   each way `sync.py` refuses. `--check` must write nothing.
 
-They need Python 3.11 and nothing else. From `conformance/tools/`, `python3 -m unittest` runs
-them, and `ruff check` and `ruff format --check` lint them with the settings beside them.
+They need Python 3.11 and nothing else, and a checkout of this repository: `test_sync.py` reads
+the contract and the versions kept around it. From `conformance/tools/` of the checkout,
+`python3 -m unittest` runs them, and `ruff check` and `ruff format --check` lint them with the
+settings beside them.
 
 ## The versions
 
@@ -584,4 +597,4 @@ them, and `ruff check` and `ruff format --check` lint them with the settings bes
 |---|---|
 | 1 | The first |
 | 2 | `accepted` of `false`; a text written as code points within a value, an accepted value or an option; an empty list that admits, refusing the options; a capability of the hub's own; the line stating the version |
-| 3 | `options` beside a `value` in any hub, and `written` beside `accepted` under the case's options; a write's refusal held to its reason or constraint; a writer's reason, apart from a read's; `count` in a refusal for a length; `write_options` and the README's list of the writer's options, and the capabilities of an answer, `write_reasons` and `count`, with their rows at 0; the rule of a write, its order and the kind of its refusal, and a spelling out of bounds; the write of a text; a value refused for a constraint on the value, written again; a refused write that writes nothing, and one answer from every write and check (ltr8-io/ltr8-io-standards#102) |
+| 3 | `options` beside a `value` in any hub, and `written` beside `accepted` under the case's options; a write's refusal held to its reason or constraint; a writer's reason, apart from a read's; `count` in a refusal for a length; `write_options` and the README's list of the writer's options, and the capabilities of an answer, `write_reasons` and `count`, with their rows at 0; the rule of a write, its order and the kind of its refusal, and a spelling out of bounds; the write of a text; a value refused for a constraint on the value, written again; a writer's reason no case can state; the bounds of a run of digits; a refused write that writes nothing, and one answer from every write and check; and no refusal holds `value` (ltr8-io/ltr8-io-standards#102) |
