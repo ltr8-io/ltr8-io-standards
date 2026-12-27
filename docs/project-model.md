@@ -291,9 +291,12 @@ work in the port, and the hub's does not restate it.
   that changes an answer is a minor version.
 - A prerelease is a port's own and claims no alignment. Its spelling is its ecosystem's:
   `1.0.1-SNAPSHOT` in Maven, `1.0.1-rc.0` on npm, `1.0.1rc1` and `1.0.1.dev0` on PyPI.
-- A minor version may add a member to a closed set: an encoding, a reason or a constraint, by the
-  owner's ruling of 2026-12-15. Every port says so where it lists the set, so that a caller who
-  matches every member keeps a default arm. Rust marks such an enum `#[non_exhaustive]`.
+- A minor version may add a member to a closed set: an encoding, a reason, a constraint or a
+  limit, by the owner's ruling of 2026-12-15. The addition is agreed for all five languages at the
+  hub and released in every port together, and a patch never adds, removes or renames a member (the
+  owner, 2026-12-27: "closed for patch releases and open otherwise"). Every port says so where it
+  lists the set, so that a caller who matches every member keeps a default arm. Rust marks such an
+  enum `#[non_exhaustive]`.
 - A new port joins at the current project version, at a patch of its own, once it passes the
   suite: `.0`, or the next its registry admits where that number is taken. ltr8-unicode-identifier's
   TypeScript joined `1.0` as 1.0.1, which npm holds.
