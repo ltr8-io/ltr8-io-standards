@@ -102,7 +102,10 @@ Each port's `README.md` documents its limits where it says what the library refu
 - an example that raises the default, one a developer can paste;
 - that the library does not read a text past the upper bound, which takes a parser of one's own;
 - for a type with no option, what bounds it;
-- that a writer is not limited, where it may write a text longer than a read admits.
+- whether a write is limited: a format's write is held to the format's length bounds
+  (`project-model.md`, A format, The writes), which on 2026-12-27 only the Java has; a port that
+  still has a parser and a separate writer does not limit the writer, where it may write a text
+  longer than a read admits.
 
 A test of the port holds the figures the README states.
 
