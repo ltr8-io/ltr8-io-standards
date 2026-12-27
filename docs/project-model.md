@@ -248,12 +248,12 @@ The rules below are the family's, for every port. The Java's names are given as 
 spelling of them, and are not the rule (Naming).
 
 **What is so on 2026-12-27.** Only the Java has formats: those of ltr8-uuid, ltr8-bytes,
-ltr8-jsonpointer, ltr8-http, ltr8-internet, ltr8-unicode-identifier and ltr8-datetime are on their
-`main`, and ltr8-number's are on a branch of its Java port, not yet merged. No TypeScript, Python,
-Go or Rust port has one. Each hub's `docs/surface.md` still names the parsers. A hub's suite
-states a write only in part (`case-format.md`: a `value` case takes no options unless the hub's
-README says its writer does), and the suites' rule for a write under options is being designed
-apart from this section. So the section states what a port is to build, and describes the Java
+ltr8-jsonpointer, ltr8-http, ltr8-internet, ltr8-unicode-identifier, ltr8-datetime and ltr8-number
+are on their `main`, not released. No TypeScript, Python, Go or Rust port has one. Each hub's
+`docs/surface.md` still names the parsers. A hub's suite states a write only in part
+(`case-format.md`: a `value` case takes no options unless the hub's README says its writer does),
+and the suites' rule for a write under options is ruled in ltr8-io/ltr8-io-standards#102, and no
+hub's suite holds it yet. So the section states what a port is to build, and describes the Java
 alone.
 
 ### The format and its builder

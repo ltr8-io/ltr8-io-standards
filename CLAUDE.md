@@ -26,7 +26,11 @@ libraries. Both are ways to manage a port's work, and the work decides which.
 - The owner says which work is managed here. It is the import of the seven Java ports and of the
   seven TypeScript ports from the TSON implementations, in December 2026, with the fixes their pull
   requests waited on; and then what the seven libraries need before 1.0.0, in their hubs as well:
-  the suite, its tools and the documents (The direction).
+  the suite, its tools and the documents (The direction). It is also the conversion of the Java
+  ports of eight libraries from parsers to formats, in December 2026
+  (ltr8-io/ltr8-io-standards#99), on the owner's words that ltr8-io/ltr8-uuid-java#23 records: "I
+  think we've got enough to keep going to other ltr8-\*-java libraries? Kick off an agent per
+  library?"
 
 ## The projects
 
@@ -102,6 +106,21 @@ libraries. It began on 2026-12-15, when the 23 ports of Python, Go and Rust were
 (`docs/new-languages.md`), and every port of the nine had moved by 2026-12-16: each counts its
 limits in code points, and depends on ltr8-unicode-units where it would call it. None of it is
 released. `docs/length-limits.md` counts in code points.
+
+The Java ports of eight libraries hold formats on their `main` since 2026-12-27, in place of their
+parsers, and none is released: ltr8-io/ltr8-uuid-java#23, ltr8-io/ltr8-jsonpointer-java#24,
+ltr8-io/ltr8-http-java#29, ltr8-io/ltr8-unicode-identifier-java#51,
+ltr8-io/ltr8-datetime-java#25, ltr8-io/ltr8-bytes-java#24, ltr8-io/ltr8-internet-java#29, and
+ltr8-io/ltr8-number-java#31 and ltr8-io/ltr8-number-java#32. The hubs of ltr8-number and
+ltr8-bytes changed for them the same day: ltr8-io/ltr8-number#86, ltr8-io/ltr8-number#87,
+ltr8-io/ltr8-number#88 and ltr8-io/ltr8-bytes#59. The rules are
+[`docs/project-model.md`](docs/project-model.md), A format. The next release of each is a minor
+one, 1.1.0, and 1.2.0 for ltr8-unicode-identifier, by the owner on 2026-12-27
+(`docs/project-model.md`, Versions); no version is set in any. The TypeScript, Python, Go and Rust
+ports still have parsers. How a suite states a write under a format was ruled by the owner on
+2026-12-27, in ltr8-io/ltr8-io-standards#102: the case format goes to version 3, the contract and
+the shared tool here first, then ltr8-datetime as the pilot, and ltr8-number last. No hub is at
+version 3 yet.
 
 ## The notes
 
