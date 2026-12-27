@@ -107,7 +107,7 @@ released. `docs/length-limits.md` counts in code points.
 
 | File | What it holds |
 |---|---|
-| [`docs/project-model.md`](docs/project-model.md) | The shape every project has: hub, ports, names, a parser's options, issues, versions, the flow of a change, the owner's stops, the conventions, the website |
+| [`docs/project-model.md`](docs/project-model.md) | The shape every project has: hub, ports, names, a parser's options, a format, issues, versions, the flow of a change, the owner's stops, the conventions, the website |
 | [`docs/hub-setup.md`](docs/hub-setup.md) | A hub repository file by file, its GitHub settings, labels and milestones, and the two conformance designs |
 | [`docs/port-setup.md`](docs/port-setup.md) | A port repository file by file, for Java, TypeScript, Python, Rust and Go: build, CI, release, `CLAUDE.md` and README sections |
 | [`docs/inconsistencies.md`](docs/inconsistencies.md) | Where the two projects differ from each other, and what a new project has to choose between |
