@@ -1,8 +1,16 @@
 """Writes the shared case format into each hub found in the directory of hubs: ``ltr8cases.py``
-and ``ruff.toml`` into its ``conformance/tools/``, and the contract of ``docs/case-format.md``,
-between its markers, into the same markers of its ``conformance/cases/README.md``.
+and ``ruff.toml`` into its ``conformance/tools/``, and the contract, between its markers, into the
+same markers of its ``conformance/cases/README.md``.
 
 usage: sync.py [--check] [HUB ...]
+
+The version a hub is given is the one its README states, on its line before the contract: ``The
+cases are written to version N of the case format.`` The current version's contract is in
+``docs/case-format.md`` and its code is ``ltr8cases.py`` beside this file. An older version that a
+hub is still written to is kept in ``conformance/versions/N/``: its ``contract.md`` and its
+``ltr8cases.py``, byte for byte as they were. A hub moves to the current version when its README's
+line says so and this writes it. A hub whose README states no version, or one that is neither the
+current one nor kept, is a fault.
 
 The directory of hubs is the one ``LTR8_HUBS`` names, or ``hubs`` beside this repository. A hub
 that is not in it is skipped where no hub is named, and is a fault where it is named. A run that
@@ -16,11 +24,13 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
+VERSIONS = ROOT / "conformance" / "versions"
 HUBS = (
     "ltr8-bytes",
     "ltr8-datetime",
@@ -34,15 +44,52 @@ HUBS = (
     "ltr8-uuid",
 )
 HUBS_VARIABLE = "LTR8_HUBS"
-SHARED = ("ltr8cases.py", "ruff.toml")
+CODE = "ltr8cases.py"
+RUFF = "ruff.toml"
 BEGIN = "<!-- common: begin -->"
 END = "<!-- common: end -->"
+VERSION_LINE = re.compile(r"^The cases are written to version ([0-9]+) of the case format\.$")
+CODE_VERSION = re.compile(r"^VERSION = ([0-9]+)$", re.MULTILINE)
+CONTRACT_VERSION = re.compile(r"^This is version ([0-9]+) of the case format\.", re.MULTILINE)
+
+
+def block(text: str) -> str:
+    """The contract within a text: from its first marker to its last, both held."""
+    start = text.index(BEGIN)
+    return text[start : text.index(END) + len(END)]
 
 
 def contract() -> str:
-    text = (ROOT / "docs" / "case-format.md").read_text(encoding="utf-8")
-    start = text.index(BEGIN)
-    return text[start : text.index(END) + len(END)]
+    return block((ROOT / "docs" / "case-format.md").read_text(encoding="utf-8"))
+
+
+def current() -> int:
+    """The current version: the one ``ltr8cases.py`` checks and the contract states, which must
+    agree."""
+    code = CODE_VERSION.search((HERE / CODE).read_text(encoding="utf-8"))
+    stated = CONTRACT_VERSION.search(contract())
+    if code is None or stated is None or code[1] != stated[1]:
+        sys.exit(f"{CODE} and docs/case-format.md state different versions, or none")
+    return int(code[1])
+
+
+def shared(version: int, latest: int) -> tuple[bytes, str] | None:
+    """The code and the contract of a version: the current one's, or an older one kept; None where
+    the version is neither."""
+    if version == latest:
+        return (HERE / CODE).read_bytes(), contract()
+    kept = VERSIONS / str(version)
+    if not (kept / CODE).is_file() or not (kept / "contract.md").is_file():
+        return None
+    return (kept / CODE).read_bytes(), block((kept / "contract.md").read_text(encoding="utf-8"))
+
+
+def stated_version(readme: str) -> int | None:
+    """The version a hub's README states on its one line before the contract; None where it states
+    none, or more than one."""
+    head = readme[: readme.index(BEGIN)] if BEGIN in readme else readme
+    found = [int(m[1]) for m in map(VERSION_LINE.match, head.splitlines()) if m]
+    return found[0] if len(found) == 1 else None
 
 
 def with_contract(readme: str, common: str) -> str | None:
@@ -58,14 +105,54 @@ def hubs_directory() -> Path:
     return Path(named).resolve() if named else ROOT.parent / "hubs"
 
 
+def sync_hub(name: str, hub: Path, latest: int, check: bool, faults: list[str]) -> None:
+    readme = hub / "conformance" / "cases" / "README.md"
+    if not readme.exists():
+        faults.append(f"{name}: no conformance/cases/README.md")
+        return
+    current_readme = readme.read_text(encoding="utf-8")
+    version = stated_version(current_readme)
+    if version is None:
+        faults.append(f"{name}: conformance/cases/README.md states no one version before {BEGIN}")
+        return
+    found = shared(version, latest)
+    if found is None:
+        faults.append(f"{name}: version {version} is neither the current {latest} nor kept")
+        return
+    code, common = found
+    print(f"{name}: version {version}")
+    for target, content in ((CODE, code), (RUFF, (HERE / RUFF).read_bytes())):
+        copy = hub / "conformance" / "tools" / target
+        if not copy.exists() or copy.read_bytes() != content:
+            if check:
+                faults.append(
+                    f"{name}: conformance/tools/{target} differs from version {version}'s"
+                )
+            else:
+                copy.parent.mkdir(parents=True, exist_ok=True)
+                copy.write_bytes(content)
+                print(f"{name}: wrote conformance/tools/{target}")
+    synced = with_contract(current_readme, common)
+    if synced is None:
+        faults.append(f"{name}: conformance/cases/README.md holds no {BEGIN} ... {END}")
+    elif synced != current_readme:
+        if check:
+            faults.append(
+                f"{name}: conformance/cases/README.md's contract differs from version {version}'s"
+            )
+        else:
+            readme.write_text(synced, encoding="utf-8")
+            print(f"{name}: wrote version {version}'s contract into conformance/cases/README.md")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--check", action="store_true")
     parser.add_argument("hubs", nargs="*")
     args = parser.parse_args()
-    common = contract()
+    latest = current()
     directory = hubs_directory()
-    faults = []
+    faults: list[str] = []
     found = 0
     for name in args.hubs or HUBS:
         hub = directory / name
@@ -76,30 +163,7 @@ def main() -> None:
                 print(f"{name}: not in {directory}, skipped")
             continue
         found += 1
-        for shared in SHARED:
-            copy = hub / "conformance" / "tools" / shared
-            content = (HERE / shared).read_bytes()
-            if not copy.exists() or copy.read_bytes() != content:
-                if args.check:
-                    faults.append(f"{name}: conformance/tools/{shared} differs")
-                else:
-                    copy.parent.mkdir(parents=True, exist_ok=True)
-                    copy.write_bytes(content)
-                    print(f"{name}: wrote conformance/tools/{shared}")
-        readme = hub / "conformance" / "cases" / "README.md"
-        if not readme.exists():
-            faults.append(f"{name}: no conformance/cases/README.md")
-            continue
-        current = readme.read_text(encoding="utf-8")
-        synced = with_contract(current, common)
-        if synced is None:
-            faults.append(f"{name}: conformance/cases/README.md holds no {BEGIN} ... {END}")
-        elif synced != current:
-            if args.check:
-                faults.append(f"{name}: conformance/cases/README.md's contract differs")
-            else:
-                readme.write_text(synced, encoding="utf-8")
-                print(f"{name}: wrote the contract into conformance/cases/README.md")
+        sync_hub(name, hub, latest, args.check, faults)
     if not found:
         faults.append(
             f"no hub in {directory}: {HUBS_VARIABLE} names the directory that holds the hubs"
