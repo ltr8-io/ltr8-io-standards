@@ -18,6 +18,7 @@ import sys
 import tempfile
 import unittest
 from collections.abc import Callable
+from fractions import Fraction
 from pathlib import Path
 
 import ltr8cases as lc
@@ -534,6 +535,120 @@ def counting_twice(hub: Hub) -> None:
     hub.cases["w"] += [copy.deepcopy(DIGITS_OUT), copy.deepcopy(DIGITS_DEFAULT)]
     hub.edit("| [`w`](w.json) | 28 |", "| [`w`](w.json) | 30 |")
     hub.edit("| Total | 40 |", "| Total | 42 |")
+
+
+UNBROKEN_ROW = (
+    "| `refuse_breaks` | `blob` | a write writes no line break, which is all it refuses |\n"
+)
+UNBROKEN = (
+    "\n## The constraints no write breaks\n\n"
+    "| Constraint | Of | Why no write of a value breaks it |\n|---|---|---|\n" + UNBROKEN_ROW
+)
+
+
+def unbreakable(hub: Hub) -> None:
+    """The fixture's blob with a constraint of a read alone, which no write of a value can break,
+    and the README's row that says so."""
+    formats = dict(hub.spec.formats)
+    blob = formats["blob"]
+    formats["blob"] = dataclasses.replace(
+        blob,
+        options={**blob.options, "refuse_breaks": lc.a_bool},
+        constraints=blob.constraints | {"refuse_breaks"},
+    )
+    hub.spec = lc.Spec(formats, hub.spec.marks)
+    hub.readme += UNBROKEN
+
+
+def writing_addr(hub: Hub) -> None:
+    """The fixture's addr writes values, through value cases, while its reads hold no written."""
+    replace_format("addr", writes=True)(hub)
+    hub.cases["a"] += [
+        {"id": "a.v", "format": "addr", "value": "xx", "written": "xx"},
+        {
+            "id": "a.v-long",
+            "format": "addr",
+            "options": {"max_length": 1},
+            "value": "xx",
+            "refused": {"constraint": "max_length", "count": 2},
+        },
+    ]
+    for old, new in (
+        ("| [`a`](a.json) | 2 |", "| [`a`](a.json) | 4 |"),
+        ("| Total | 40 |", "| Total | 42 |"),
+        ("| `count` | 15 |", "| `count` | 16 |"),
+        ("| `write_options` | 8 |", "| `write_options` | 9 |"),
+        ("| `write_reasons` | 10 |", "| `write_reasons` | 11 |"),
+    ):
+        hub.edit(old, new)
+
+
+def num_write(value: int, options: dict) -> tuple:
+    """The fixture's write of a whole number: refused for a step its text is no multiple of."""
+    step = options.get("step")
+    if step is not None and Fraction(value) % Fraction(step):
+        return ("constraint", "step", None)
+    return ("written", str(value))
+
+
+EXACT_ROW = "| `step` | `num` |\n"
+NUM_CASES = [
+    {"id": "n.ok", "format": "num", "input": "3", "accepted": 3, "written": "3"},
+    # 4.5 is three steps of 1.5, and is read as 4, whose text is no multiple of the step.
+    {
+        "id": "n.round",
+        "format": "num",
+        "options": {"step": "1.5"},
+        "input": "4.5",
+        "accepted": 4,
+        "written": "4",
+    },
+    {
+        "id": "n.partner",
+        "format": "num",
+        "options": {"step": "1.5"},
+        "input": "4",
+        "refused": {"constraint": "step"},
+    },
+    {"id": "n.v", "format": "num", "value": 3, "written": "3"},
+    {
+        "id": "n.v-step",
+        "format": "num",
+        "options": {"step": "1.5"},
+        "value": 4,
+        "refused": {"constraint": "step"},
+    },
+]
+
+
+def rounding(hub: Hub, write=num_write) -> None:
+    """A format that rounds the number it reads to a whole one, with a step that judges the
+    text's exact value: a text of three steps is read as a value whose text is no multiple."""
+    formats = dict(hub.spec.formats)
+    formats["num"] = lc.Format(
+        "num",
+        writes=True,
+        written=True,
+        options={"step": lc.a_string()},
+        reasons={"CHAR": True},
+        constraints=frozenset({"step"}),
+        value=lc.an_int(0),
+        write=write,
+        exact_bounds=frozenset({"step"}),
+    )
+    hub.spec = lc.Spec(formats, hub.spec.marks)
+    hub.cases["n"] = copy.deepcopy(NUM_CASES)
+    hub.about["n"] = "Whole numbers, rounded."
+    for old, new in (
+        ("| [`m`](m.json) | 1 |", "| [`m`](m.json) | 1 |\n| [`n`](n.json) | 5 |"),
+        ("| Total | 40 |", "| Total | 45 |"),
+        ("| `write_options` | 8 |", "| `write_options` | 9 |"),
+        ("| `write_reasons` | 10 |", "| `write_reasons` | 11 |"),
+    ):
+        hub.edit(old, new)
+    hub.readme += (
+        "\n## The bounds of a text's exact value\n\n| Option | Of |\n|---|---|\n" + EXACT_ROW
+    )
 
 
 def replace_format(name: str, **changes) -> Callable[[Hub], None]:
@@ -1218,6 +1333,132 @@ WRONG: list[tuple[str, Callable[[Hub], None], str]] = [
         "b: case b.short: a count beside min_length, whose text of 4 code points is within its",
     ),
     (
+        "a constraint no write breaks with no row",
+        both(unbreakable, editing(UNBROKEN_ROW, "")),
+        "blob: no `value` case is refused for refuse_breaks, which its write of a value judges",
+    ),
+    (
+        "a value refused for a constraint no write breaks",
+        both(
+            unbreakable,
+            adding(
+                {
+                    "id": "b.v-breaks",
+                    "format": "blob",
+                    "options": {"refuse_breaks": True},
+                    "value": "0001",
+                    "refused": {"constraint": "refuse_breaks"},
+                }
+            ),
+        ),
+        "README.md: a value of blob is refused for refuse_breaks, which its row of",
+    ),
+    (
+        "a constraint no write breaks that is no constraint of the format",
+        both(unbreakable, editing(UNBROKEN_ROW, "| `allow_upper` | `blob` | x |\n")),
+        "README.md: allow_upper is no constraint of blob",
+    ),
+    (
+        "a constraint no write breaks of a format that writes no value",
+        both(unbreakable, editing(UNBROKEN_ROW, "| `max_length` | `addr` | x |\n")),
+        "README.md: addr writes no value, so no row of",
+    ),
+    (
+        "a constraint no write breaks of no format",
+        both(unbreakable, editing(UNBROKEN_ROW, "| `refuse_breaks` | `nope` | x |\n")),
+        "README.md: refuse_breaks no write breaks is of nope, no format",
+    ),
+    (
+        "a constraint no write breaks of a row that names no format",
+        both(unbreakable, editing(UNBROKEN_ROW, "| `refuse_breaks` | none | x |\n")),
+        "README.md: the row of refuse_breaks under",
+    ),
+    (
+        "a constraint no write breaks that says not why",
+        both(unbreakable, editing(UNBROKEN_ROW, "| `refuse_breaks` | `blob` | |\n")),
+        "says not why",
+    ),
+    (
+        "a row of the constraints no write breaks that names none",
+        both(unbreakable, editing(UNBROKEN_ROW, "| none | `blob` | x |\n")),
+        "names no one constraint",
+    ),
+    (
+        "the constraints no write breaks with no table",
+        both(
+            unbreakable,
+            editing("| Constraint | Of | Why no write of a value breaks it |\n|---|---|---|\n", ""),
+        ),
+        "README.md: ## The constraints no write breaks has no table of constraints",
+    ),
+    (
+        "an accepted read of a format whose reads hold no written, holding one",
+        both(writing_addr, setting("a.plain-long", "written", "xxxxxxxxxx")),
+        "case a.plain-long:",
+    ),
+    (
+        "a case refused for a step of an exact value with no partner",
+        both(rounding, lambda hub: hub.cases["n"].remove(hub.case("n.partner"))),
+        "case n.round: its value's write is refused for step, and no case reads its written '4'",
+    ),
+    (
+        "a partner under other options",
+        both(rounding, setting("n.partner", "options", {"step": "0.75"})),
+        "case n.round: its value's write is refused for step, and no case reads its written '4'",
+    ),
+    (
+        "a partner refused for another",
+        both(rounding, refusing("n.partner", {"reason": "CHAR", "index": 0})),
+        "case n.partner: reads the written of n.round under its options, and is not refused for",
+    ),
+    (
+        "a bound of an exact value with no row",
+        both(rounding, editing(EXACT_ROW, "")),
+        'README.md: no row of "## The bounds of a text\'s exact value" for step of num',
+    ),
+    (
+        "a bound of an exact value with no section",
+        both(
+            rounding,
+            editing(
+                "\n## The bounds of a text's exact value\n\n| Option | Of |\n|---|---|\n"
+                + EXACT_ROW,
+                "",
+            ),
+        ),
+        'README.md: no section "## The bounds of a text\'s exact value"',
+    ),
+    (
+        "a bound of an exact value check.py does not name",
+        both(rounding, editing(EXACT_ROW, EXACT_ROW + "| `max_length` | `word` |\n")),
+        "README.md: max_length of word judges no text's exact value in check.py",
+    ),
+    (
+        "a bound of an exact value of no format",
+        both(rounding, editing(EXACT_ROW, EXACT_ROW + "| `step` | `nope` |\n")),
+        "README.md: the bound step is of nope, no format",
+    ),
+    (
+        "a bound of an exact value of a row that names no option",
+        both(rounding, editing(EXACT_ROW, EXACT_ROW + "| none | `num` |\n")),
+        "names no option",
+    ),
+    (
+        "a bound of an exact value of a row that names no format",
+        both(rounding, editing(EXACT_ROW, EXACT_ROW + "| `step` | none |\n")),
+        "README.md: the bound of a text's exact value step is of no format",
+    ),
+    (
+        "the bounds of an exact value with no table",
+        both(rounding, editing("| Option | Of |\n|---|---|\n" + EXACT_ROW, "")),
+        "README.md: ## The bounds of a text's exact value has no table of options",
+    ),
+    (
+        "a hub's write that cannot judge a value read",
+        both(rounding, replace_format("num", write=raising)),
+        "case n.round: the hub's write cannot judge the value read",
+    ),
+    (
         "a refusal with no count where no length counts two units",
         both(adding(DIGITS_OUT), editing("| [`w`](w.json) | 28 |", "| [`w`](w.json) | 29 |")),
         "w: case w.digits-out: a refusal for max_length, a length, that holds no count",
@@ -1634,6 +1875,7 @@ PLANTED = [
     ("options of a length", "write_options marks"),
     ("max_length set below", "an accepted text of"),
     ("the row of the writer's reason", 'no row of "## The writer\'s reasons"'),
+    ("no write breaks dropped", "which its write of a value judges"),
 ]
 
 
@@ -1869,6 +2111,76 @@ class TestChecker(unittest.TestCase):
         assert any("no *.json in" in f for f in faults), faults
         assert not any(UNJUDGED in f for f in faults), faults
 
+    def test_unbroken(self) -> None:
+        """A constraint the README says no write of a value can break holds no value case, and
+        the duty is not asked of it."""
+        hub = Hub()
+        unbreakable(hub)
+        faults, _ = check(hub, self.tmp / "unbroken")
+        assert faults == [], faults
+
+    def test_writes_with_no_written(self) -> None:
+        """A format may write values, through value cases, while its reads hold no written."""
+        hub = Hub()
+        writing_addr(hub)
+        faults, _ = check(hub, self.tmp / "addr-writes")
+        assert faults == [], faults
+
+    def test_rounding(self) -> None:
+        """A case read under a step of an exact value, whose value's write is refused for it, has
+        its partner; a format with no write of the hub's own is not held to one."""
+        hub = Hub()
+        rounding(hub)
+        faults, _ = check(hub, self.tmp / "rounding")
+        assert faults == [], faults
+        hub = Hub()
+        rounding(hub, write=None)
+        hub.cases["n"].remove(hub.case("n.partner"))
+        hub.edit("| [`n`](n.json) | 5 |", "| [`n`](n.json) | 4 |")
+        hub.edit("| Total | 45 |", "| Total | 44 |")
+        faults, _ = check(hub, self.tmp / "rounding-unwritten")
+        assert faults == [], faults
+        for name, value in (("options", {"step": 2}), ("options", {"nope": "1"}), ("accepted", -1)):
+            hub = Hub()
+            rounding(hub, write=raising)
+            setting("n.round", name, value)(hub)
+            faults, _ = check(hub, self.tmp / "rounding-faulted")
+            assert faults, (name, value)
+            assert not any("cannot judge the value read" in f for f in faults), faults
+        hub = Hub()
+        rounding(hub)
+        setting("n.round", "options", {"step": "0.5"})(hub)
+        faults, _ = check(hub, self.tmp / "rounding-whole")
+        assert faults == [], faults
+
+    def test_rounding_asks_only_its_bound(self) -> None:
+        """No partner is asked of a case that does not set the bound, nor of a write refused for
+        another constraint than the bound."""
+
+        def other(value: int, options: dict) -> tuple:
+            if value == 4 and "wide" in options:
+                return ("constraint", "step", None)
+            if value == 4:
+                return ("constraint", "min", None)
+            return num_write(value, options)
+
+        hub = Hub()
+        rounding(hub, write=other)
+        formats = dict(hub.spec.formats)
+        num = formats["num"]
+        formats["num"] = dataclasses.replace(
+            num, options={**num.options, "wide": lc.a_bool}, constraints=num.constraints | {"min"}
+        )
+        hub.spec = lc.Spec(formats, hub.spec.marks)
+        hub.cases["n"].remove(hub.case("n.partner"))
+        hub.cases["n"].remove(hub.case("n.v-step"))
+        hub.cases["n"].append(
+            {"id": "n.wide", "format": "num", "options": {"wide": True}, "input": "4.5",
+             "accepted": 4, "written": "4"}
+        )  # fmt: skip
+        faults, _ = check(hub, self.tmp / "rounding-bound")
+        assert not any("no case reads its written" in f for f in faults), faults
+
     def test_two_units(self) -> None:
         """A length of two units: a refusal whose text is within it holds no count, and one whose
         text breaks it holds the text's; the right suite so made passes."""
@@ -2016,7 +2328,9 @@ class TestPlant(unittest.TestCase):
         for note in notes:
             where, what = note.split(": ", 1)
             expected = next(fault for part, fault in PLANTED if part in what)
-            if where == "README.md" or expected == "write_options marks":
+            if expected == "which its write of a value judges":
+                found = [f for f in faults if expected in f]
+            elif where == "README.md" or expected == "write_options marks":
                 found = [f for f in faults if f.startswith("README.md") and expected in f]
             else:
                 found = [f for f in faults if f"case {where}:" in f and expected in f]
@@ -2053,6 +2367,17 @@ class TestPlant(unittest.TestCase):
         put = "w.digits-out: a count put beside a length of two units the text is within"
         assert put in notes, notes
         assert any("the count dropped where a length of two units needs one" in n for n in notes)
+        self.reported(notes, self.faults_of(out, hub.spec))
+
+    def test_write_of_a_constraint_no_write_breaks(self) -> None:
+        """The row of a constraint no write breaks is dropped, and the duty is then reported."""
+        hub = Hub()
+        unbreakable(hub)
+        cases = hub.write(self.tmp / "unbroken")
+        out = self.tmp / "write-unbroken"
+        notes = lc.plant("write", cases, out, hub.spec)
+        row = "README.md: the row of the constraint refuse_breaks no write breaks dropped"
+        assert row in notes, notes
         self.reported(notes, self.faults_of(out, hub.spec))
 
     def test_write_of_a_refusal_with_no_count(self) -> None:
