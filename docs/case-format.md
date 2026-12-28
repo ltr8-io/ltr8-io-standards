@@ -373,18 +373,17 @@ of the writer's options does not. The reader holds each answer to the case:
 - **Refused, the options.** Making the parser with the case's options is refused. This is a
   verdict alone: a case never states why options admit nothing, and the names a port gives to why
   are its own, in its language's idiom.
-- **Accepted.** Every read accepts, and the value read equals `accepted` as this README says for
-  the format; the judgement of it by the case's options names nothing. Where the case holds
-  `written`, every write of the parser the case is asked of, given the value read, writes exactly
-  that text, but where the case is a spelling out of bounds (below). Wherever a reader asks a parser
-  to write `written`, here and in a spelling out of bounds, it asks that same parser to read
-  `written`, and holds the value it reads to the value the case's read gave, as the rule of a write
-  says: the same value. The equality is of the values, as this README states them. Where `accepted`
-  states a form and not only a value, as of a part not written or a magnitude as written, the read
-  back is held to what this README says a read back of the form gives, and not to the form: a hub
-  whose `accepted` is a form states that in its README. A `value` case is no part of this: its write may
-  round. A format that answers whether answers `true` or `false` through every read, as `accepted`
-  states.
+- **Accepted.** Every read accepts, and the value read equals `accepted` as this README says for the
+  format; the judgement of it by the case's options names nothing. Where the case holds `written`,
+  every write of the parser the case is asked of, given the value read, writes exactly that text,
+  but where the case is a spelling out of bounds (below). Wherever a reader asks a parser to write
+  `written`, here and in a spelling out of bounds, it asks that same parser to read `written`, and
+  holds the value it reads to the value the case's read gave, as the rule of a write says: the same
+  value. The equality is of the values, as this README states them. Where `accepted` states a form
+  and not only a value, as of a part not written or a magnitude as written, the read back is held to
+  what this README says a read back of the form gives, and not to the form: a hub whose `accepted`
+  is a form states that in its README. A `value` case is no part of this: its write may round. A
+  format that answers whether answers `true` or `false` through every read, as `accepted` states.
 - **A value.** The reader makes the port's value from `value`, as this README says, and writes it
   through every write of the parser the case is asked of: each writes exactly `written`, or each
   refuses as `refused` states. A refusal with a reason gives that reason; one with a constraint
