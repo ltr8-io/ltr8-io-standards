@@ -62,8 +62,9 @@ dependency on ltr8-number though." Its hub was created the same day, under the n
 owner's word: "create a hub project for ltr8-http-structured-fields  and have it start on the
 corpus." Its Java port's repository was created the same day, on the owner's word: "create the
 ltr8-io/ltr8-http-structured-fields-java. repo." Its first implementation is on its `main`, not
-released, and reads every case of the hub's suite. It builds against ltr8-number, ltr8-datetime and
-ltr8-bytes at commits of their Java ports' `main`, which no release holds yet, so it cannot be
+released, and reads every case of the hub's suite at the commit it pins, which is written to version
+2 of the case format; the hub's `main` is at version 3. It builds against ltr8-number, ltr8-datetime
+and ltr8-bytes at commits of their Java ports' `main`, which no release holds yet, so it cannot be
 released before they are. Its package, `io.ltr8.http.structuredfields`, is its writer's, on the
 owner's words "structuredfields is probably a good idea.. what would it look like across languages?
 ltr8-structuredfields?" The project was created on 2026-12-22 as ltr8-http-structured-fields, and
@@ -117,10 +118,28 @@ ltr8-io/ltr8-number#88 and ltr8-io/ltr8-bytes#59. The rules are
 [`docs/project-model.md`](docs/project-model.md), A format. The next release of each is a minor
 one, 1.1.0, and 1.2.0 for ltr8-unicode-identifier, by the owner on 2026-12-27
 (`docs/project-model.md`, Versions); no version is set in any. The TypeScript, Python, Go and Rust
-ports still have parsers. How a suite states a write under a format was ruled by the owner on
-2026-12-27, in ltr8-io/ltr8-io-standards#102: the case format goes to version 3, the contract and
-the shared tool here first, then ltr8-datetime as the pilot, and ltr8-number last. No hub is at
-version 3 yet.
+ports still have parsers on their `main`, and are on hold, by the owner on 2026-12-28: "restart any
+hub work and any Java work. leave the ports on hold for now." Their draft pull requests for the
+formats, in ltr8-bytes, ltr8-datetime, ltr8-http, ltr8-internet, ltr8-jsonpointer and
+ltr8-unicode-identifier, stay open and unmerged.
+
+How a suite states a write under a format was ruled by the owner on 2026-12-27, in
+ltr8-io/ltr8-io-standards#102: the case format goes to version 3, the contract and the shared tool
+here first, then ltr8-datetime as the pilot, and ltr8-number last. Version 3 was written by
+ltr8-io/ltr8-io-standards#104 and amended in place four times, by ltr8-io/ltr8-io-standards#105,
+ltr8-io/ltr8-io-standards#106, ltr8-io/ltr8-io-standards#107 and ltr8-io/ltr8-io-standards#108
+(`docs/case-format.md`, The versions). Every hub moved to it between 2026-12-27 and 2026-12-28,
+ltr8-datetime first (ltr8-io/ltr8-datetime#62), and ltr8-number last, in two parts
+(ltr8-io/ltr8-number#97 and ltr8-io/ltr8-number#98). So the ten hubs of the case format are at
+version 3. ltr8-iregex's suite is not of the case format: it is the model the format generalises
+from (`docs/case-format.md`).
+
+The suite's reader of seven Java ports reads version 3 on their `main`, not released:
+ltr8-io/ltr8-datetime-java#26, ltr8-io/ltr8-uuid-java#25, ltr8-io/ltr8-jsonpointer-java#25,
+ltr8-io/ltr8-http-java#30, ltr8-io/ltr8-bytes-java#25, ltr8-io/ltr8-internet-java#31 and
+ltr8-io/ltr8-unicode-identifier-java#52. ltr8-number-java has its count fix on its `main`
+(ltr8-io/ltr8-number-java#37), and its reader still reads version 2, its move to come. The readers
+of ltr8-unicode-units-java and ltr8-http-structuredfields-java read version 2 and have not moved.
 
 ## The notes
 
@@ -175,6 +194,10 @@ it is an open issue at that project's hub (`docs/inconsistencies.md`, Raised as 
   another type or another reader. Each library has a sealed base for its refusals, and a library
   with a limit a limit kind; every limit and every `max_length` refusal carries its figure as data
   ([`docs/limits.md`](docs/limits.md)).
+- **A length refusal carries the count.** Every library's own refusal for a length holds the count
+  beside the bound, and the count is absent on every other constraint: the manager's
+  recommendation, to which the owner answered on 2026-12-27 "yes.. agree."
+  ([`docs/project-model.md`](docs/project-model.md), A format, Refusals).
 - **A boolean option is off when unset, and off is the standard's reading.** `allow_x` admits what
   the standard refuses, and `refuse_x` refuses what it admits. A choice between readings is a named
   value, and a bound or a set keeps the name of what it holds. An option that changes what the

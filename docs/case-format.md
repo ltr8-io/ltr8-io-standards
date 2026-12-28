@@ -1,11 +1,11 @@
 # The case format
 
-The suite of stated cases that the hubs of ltr8-bytes, ltr8-datetime, ltr8-http, ltr8-internet,
-ltr8-jsonpointer, ltr8-number, ltr8-unicode-identifier, ltr8-unicode-units and ltr8-uuid hold in
-`conformance/cases/`, and the tools that keep it. The hub of ltr8-http-structuredfields holds the
-contract and the shared code, and no case yet. ltr8-iregex's suite
-(`../hubs/ltr8-iregex/conformance/cases/README.md`) is the model; its design is the one this format
-generalises from one question, a pattern's verdict, to many formats, each read, written or both.
+The suite of stated cases that the hubs of ltr8-bytes, ltr8-datetime, ltr8-http,
+ltr8-http-structuredfields, ltr8-internet, ltr8-jsonpointer, ltr8-number, ltr8-unicode-identifier,
+ltr8-unicode-units and ltr8-uuid hold in `conformance/cases/`, and the tools that keep it.
+ltr8-iregex's suite (`../hubs/ltr8-iregex/conformance/cases/README.md`) is the model; its design is
+the one this format generalises from one question, a pattern's verdict, to many formats, each read,
+written or both.
 
 A case states a text or a value, the question asked of it, and the answer: the value read, the
 text written, or the refusal, its reason and index or its constraint. A refusal holds nothing of
