@@ -592,6 +592,9 @@ def num_write(value: int, options: dict) -> tuple:
 
 
 EXACT_ROW = "| `step` | `num` |\n"
+EXACT_SECTION = (
+    "\n## The bounds of a text's exact value\n\n| Option | Of |\n|---|---|\n" + EXACT_ROW
+)
 NUM_CASES = [
     {"id": "n.ok", "format": "num", "input": "3", "accepted": 3, "written": "3"},
     # 4.5 is three steps of 1.5, and is read as 4, whose text is no multiple of the step.
@@ -609,6 +612,15 @@ NUM_CASES = [
         "options": {"step": "1.5"},
         "input": "4",
         "refused": {"constraint": "step"},
+    },
+    # Its written is its input: it is no partner of its own, nor needs one.
+    {
+        "id": "n.exact",
+        "format": "num",
+        "options": {"step": "1.5"},
+        "input": "3",
+        "accepted": 3,
+        "written": "3",
     },
     {"id": "n.v", "format": "num", "value": 3, "written": "3"},
     {
@@ -640,15 +652,21 @@ def rounding(hub: Hub, write=num_write) -> None:
     hub.cases["n"] = copy.deepcopy(NUM_CASES)
     hub.about["n"] = "Whole numbers, rounded."
     for old, new in (
-        ("| [`m`](m.json) | 1 |", "| [`m`](m.json) | 1 |\n| [`n`](n.json) | 5 |"),
-        ("| Total | 40 |", "| Total | 45 |"),
+        ("| [`m`](m.json) | 1 |", "| [`m`](m.json) | 1 |\n| [`n`](n.json) | 6 |"),
+        ("| Total | 40 |", "| Total | 46 |"),
         ("| `write_options` | 8 |", "| `write_options` | 9 |"),
         ("| `write_reasons` | 10 |", "| `write_reasons` | 11 |"),
     ):
         hub.edit(old, new)
-    hub.readme += (
-        "\n## The bounds of a text's exact value\n\n| Option | Of |\n|---|---|\n" + EXACT_ROW
-    )
+    hub.readme += EXACT_SECTION
+
+
+def partner_elsewhere(hub: Hub) -> None:
+    """The partner of n.round moved to a format of the same options and reads, which is no num."""
+    formats = dict(hub.spec.formats)
+    formats["other"] = dataclasses.replace(formats["num"], name="other")
+    hub.spec = lc.Spec(formats, hub.spec.marks)
+    hub.case("n.partner")["format"] = "other"
 
 
 def replace_format(name: str, **changes) -> Callable[[Hub], None]:
@@ -1374,6 +1392,39 @@ WRONG: list[tuple[str, Callable[[Hub], None], str]] = [
         "README.md: the row of refuse_breaks under",
     ),
     (
+        "a constraint no write breaks in a table with no cell of why",
+        both(
+            unbreakable,
+            editing(
+                "| Constraint | Of | Why no write of a value breaks it |\n|---|---|---|\n"
+                + UNBROKEN_ROW,
+                "| Constraint | Of |\n|---|---|\n| `refuse_breaks` | `blob` |\n",
+            ),
+        ),
+        "README.md: the row of refuse_breaks under '## The constraints no write breaks' has no"
+        " cell that says why",
+    ),
+    (
+        "the constraints no write breaks given twice",
+        both(unbreakable, lambda hub: setattr(hub, "readme", hub.readme + UNBROKEN)),
+        "README.md: ## The constraints no write breaks is given 2 times",
+    ),
+    (
+        "a constraint no write breaks with two rows",
+        both(unbreakable, editing(UNBROKEN_ROW, UNBROKEN_ROW + UNBROKEN_ROW)),
+        "README.md: refuse_breaks has two rows under",
+    ),
+    (
+        "a constraint no write breaks of a format named twice",
+        both(unbreakable, editing(UNBROKEN_ROW, "| `refuse_breaks` | `blob`, `blob` | x |\n")),
+        "README.md: blob is named twice in the row of refuse_breaks under",
+    ),
+    (
+        "the constraints no write breaks with a table of no row",
+        both(unbreakable, editing(UNBROKEN_ROW, "")),
+        "README.md: ## The constraints no write breaks has a table of no row",
+    ),
+    (
         "a constraint no write breaks that says not why",
         both(unbreakable, editing(UNBROKEN_ROW, "| `refuse_breaks` | `blob` | |\n")),
         "says not why",
@@ -1409,7 +1460,60 @@ WRONG: list[tuple[str, Callable[[Hub], None], str]] = [
     (
         "a partner refused for another",
         both(rounding, refusing("n.partner", {"reason": "CHAR", "index": 0})),
-        "case n.partner: reads the written of n.round under its options, and is not refused for",
+        "case n.round: its value's write is refused for step, and no case reads its written '4'",
+    ),
+    (
+        "a partner refused for another constraint",
+        both(
+            rounding,
+            lambda hub: replace_format(
+                "num",
+                options={**hub.spec.formats["num"].options, "min": lc.a_string()},
+                constraints=frozenset({"step", "min"}),
+            )(hub),
+            refusing("n.partner", {"constraint": "min"}),
+        ),
+        "case n.round: its value's write is refused for step, and no case reads its written '4'",
+    ),
+    (
+        "a partner that is accepted",
+        both(
+            rounding,
+            lambda hub: hub.case("n.partner").pop("refused"),
+            setting("n.partner", "accepted", 4),
+            setting("n.partner", "written", "4"),
+        ),
+        "case n.round: its value's write is refused for step, and no case reads its written '4'",
+    ),
+    (
+        "a partner of another format",
+        both(rounding, partner_elsewhere),
+        "case n.round: its value's write is refused for step, and no case reads its written '4'",
+    ),
+    (
+        "a bound of an exact value with a default",
+        both(rounding, replace_format("num", defaults=frozenset({"step"}))),
+        "num: step judges a text's exact value, and such a bound has no default",
+    ),
+    (
+        "the bounds of an exact value given twice",
+        both(rounding, editing(EXACT_ROW, EXACT_ROW + EXACT_SECTION)),
+        "README.md: ## The bounds of a text's exact value is given 2 times",
+    ),
+    (
+        "a bound of an exact value with two rows",
+        both(rounding, editing(EXACT_ROW, EXACT_ROW + EXACT_ROW)),
+        "README.md: step has two rows under",
+    ),
+    (
+        "a bound of an exact value of a format named twice",
+        both(rounding, editing(EXACT_ROW, "| `step` | `num`, `num` |\n")),
+        "README.md: num is named twice in the row of step under",
+    ),
+    (
+        "the bounds of an exact value with a table of no row",
+        both(rounding, editing(EXACT_ROW, "")),
+        "README.md: ## The bounds of a text's exact value has a table of no row",
     ),
     (
         "a bound of an exact value with no row",
@@ -2136,17 +2240,27 @@ class TestChecker(unittest.TestCase):
         hub = Hub()
         rounding(hub, write=None)
         hub.cases["n"].remove(hub.case("n.partner"))
-        hub.edit("| [`n`](n.json) | 5 |", "| [`n`](n.json) | 4 |")
-        hub.edit("| Total | 45 |", "| Total | 44 |")
+        hub.edit("| [`n`](n.json) | 6 |", "| [`n`](n.json) | 5 |")
+        hub.edit("| Total | 46 |", "| Total | 45 |")
         faults, _ = check(hub, self.tmp / "rounding-unwritten")
         assert faults == [], faults
-        for name, value in (("options", {"step": 2}), ("options", {"nope": "1"}), ("accepted", -1)):
+        faulted = (
+            ("options", {"step": 2}),
+            ("options", {"nope": "1"}),
+            ("options", {"step": "1.5", "wide": "x"}),
+            ("accepted", -1),
+        )
+        for name, value in faulted:
             hub = Hub()
             rounding(hub, write=raising)
+            num = hub.spec.formats["num"]
+            wide = dataclasses.replace(num, options={**num.options, "wide": lc.a_bool})
+            hub.spec = lc.Spec({**hub.spec.formats, "num": wide}, hub.spec.marks)
             setting("n.round", name, value)(hub)
             faults, _ = check(hub, self.tmp / "rounding-faulted")
             assert faults, (name, value)
-            assert not any("cannot judge the value read" in f for f in faults), faults
+            judged = "case n.round: the hub's write cannot judge the value read"
+            assert not any(judged in f for f in faults), faults
         hub = Hub()
         rounding(hub)
         setting("n.round", "options", {"step": "0.5"})(hub)

@@ -101,7 +101,7 @@ other is the owner's to confirm. The alternative to each is named.
 | A write of a value that skips its judgement | The suite asks a write of a value only of values a read gives or a `value` case states (ltr8-io/ltr8-internet#83). A hub states, for each constraint of a format that writes a value, at least one `value` case refused for it, and the hub's checker holds it, naming the format and the constraint. The write again of a value refused for a constraint on the value reaches such a write too, and a write that skips a judgement only on a path no case reaches is the port's own tests' to hold. The eight hubs whose `main` is written to version 3, and the pull request ltr8-io/ltr8-http-structuredfields#12, already hold such a case for each, or write no value, as ltr8-unicode-units; ltr8-internet's four formats written as their text write no value, and the write of a text reaches them. ltr8-number's draft, ltr8-io/ltr8-number#97, is the one hub the checker faults: its `uint64` has no `value` case refused for `min`, which its write of a value judges. The manager's reading, for the owner to confirm (ltr8-io/ltr8-io-standards#102) | No duty, which left a write that skips a judgement to the cases a hub chose to write, though it cost the merged hubs no case |
 | A constraint no write breaks | A hub lists, under `## The constraints no write breaks`, each constraint of a format that writes a value that no write of a value can break, with why. The duty of a `value` case refused for each constraint skips it, and a `value` case refused for one is a fault. ltr8-number's `refuse_overflow` of `binary64` and `binary32` is the first: a finite float's shortest text reads back to the same float, and an infinity is a special value, refused for the reason `INFINITY` or written under `allow_special_values`, so the constraint is judged of a text's rounding, in a read alone. The manager's reading, for the owner to confirm (ltr8-io/ltr8-io-standards#102) | A `value` case of each, which no write can be refused for; or a mark in `check.py` alone, which a reader of the README does not see |
 | Which reads hold `written` | The README says, format by format, whether an accepted read holds `written`, and the hub's `check.py` gives the format the same. A format may write values, through `value` cases, while its reads hold none, as ltr8-number's `rational`: a port whose host type reduces a rational and one that keeps the terms as read write two texts for a read of `6/4`, so its write is asked through `value` cases alone. The owner's words: "For languages without Rational I don't think we should be requiring calculation." The manager's reading of what follows from them, for the owner to confirm (ltr8-io/ltr8-io-standards#102) | `written` beside every read of a format that writes, which would hold every port to one host's reduction |
-| A bound of a text's exact value | A step that judges the text's exact value, where the value read is rounded, is a spelling out of bounds of its own, which the README names under `## The bounds of a text's exact value`: in ltr8-number's `at-a-bound.binary64.rounded.85`, the text `1.99999999999999988897769753748434595763683319091796875` is a multiple of the case's step and is read, and the value's text `2` is not, so the write of the value read is refused for `multiple_of`. The suite states the read of `written` under the case's options, refused for that bound, and a reader finds it by format, options and text, so that it computes no step and no case gains a key, which a reader of the third would not know. The manager's reading, for the owner to confirm (ltr8-io/ltr8-io-standards#102) | A reader that computes the step, which needs exact arithmetic of each; or a key naming the partner case |
+| A bound of a text's exact value | A step that judges the text's exact value, where the value read is rounded, is a spelling out of bounds, which the README names under `## The bounds of a text's exact value`: in ltr8-number's `at-a-bound.binary64.rounded.85`, the text `1.99999999999999988897769753748434595763683319091796875` is a multiple of the case's step and is read, and the value's text `2` is not, so the write of the value read is refused for `multiple_of`. Such a bound has no default. The suite states the read of `written` under the case's options, refused for that bound, and a reader finds it by format, options and text among the cases refused for that bound, so that an accepted case is never its own partner, so that it computes no step and no case gains a key, which a reader of the third would not know. The manager's reading, for the owner to confirm (ltr8-io/ltr8-io-standards#102) | A reader that computes the step, which needs exact arithmetic of each; or a key naming the partner case |
 | A writer's reason no case can state | Its row's last cell begins `no case:` and says why: a value no file of the suite can hold, as ltr8-http-structuredfields' Byte Sequence of more than 134,217,728 octets. No case states it, it marks no capability, no port declares it, and each port's own tests hold it. The mark is for a value a file cannot hold, not for a reason no case was written for. Point 3 is that a write's refusal is stated by the suite; this is the one case the suite cannot state. The manager's reading of point 3, for the owner to confirm (ltr8-io/ltr8-io-standards#102) | A case for each, which no file can hold; or the reason left out of the table, so that nothing names it |
 | A reason no value of the suite's shape can reach | No writer's reason of the suite, and no row: a reason a port's write gives only for a host value that the README's shape cannot state, as ltr8-datetime's Java gives `OFFSET_SECONDS` for an offset with seconds, where the shape holds whole minutes, and `DAYS` for a period with days, where the value is its months (ltr8-io/ltr8-datetime#62). The hub's `docs/differences.md` names it, and the port's own tests hold it. A value the shape can state is no such value, however rare, and its reason takes a row and a case. The manager's reading of point 3, for the owner to confirm (ltr8-io/ltr8-io-standards#102) | A row marked `no case:`, which is for a value no file can hold and not for one the shape cannot state; or a wider shape, holding a value no other host may have |
 | A value written, judged by the hub's own means | Where a hub's `check.py` gives a format a `write`, its own means of a write of a value under options, the shared checker holds every `value` case of the format to it, both ways: written or refused, for which reason or constraint, which text and which count. Without one it judges no write. The means is the hub's second, beside its generator, and the shared tool only compares. ltr8-datetime's pilot wrote a check of its own, which judged one direction and whose early exit hid the shared checker's faults (ltr8-io/ltr8-datetime#62). The manager's reading, for the owner to confirm (ltr8-io/ltr8-io-standards#102) | Each hub's own check of its values; or the shared checker judging writes itself, which needs every format's rules |
@@ -398,13 +398,15 @@ refusal is compared. A write that refuses with another kind than this, or with a
 constraint, fails the case, and so does one that refuses where the case states `written`, or writes
 where it states a refusal. A port that declares `write_reasons` is held to the verdict alone.
 
-**A spelling out of bounds.** A case may hold a bound that judges a text's spelling, a length or a
-run of digits, by setting it or by its default, which the text read keeps and `written` breaks: a
-duration read from `P1D` under a `max_length` of 3 is written `PT24H`. Then the write of the value
-read is refused for that bound. For a length, it is refused with the constraint the bound is named
-for, and the code points of `written` as its `count`. For a run of digits, it is refused with the
-reason this README gives the bound, and no index is compared. This README names each option of a
-format that bounds a run of digits, and the reason a run out of bounds gives, under the heading
+**A spelling out of bounds.** A case may hold a bound that judges a text's spelling, a length, a run
+of digits or a text's exact value, by setting it or, but for a text's exact value, by its default,
+which the text read keeps and `written` breaks: a duration read from `P1D` under a `max_length` of 3
+is written `PT24H`. Then the write of the value read is refused for that bound. For a length, it is
+refused with the constraint the bound is named for, and the code points of `written` as its `count`.
+For a run of digits, it is refused with the reason this README gives the bound, and no index is
+compared. For a text's exact value, it is refused with the constraint the bound is named for, and no
+count, where the suite states it so (below). This README names each option of a format that bounds a
+run of digits, and the reason a run out of bounds gives, under the heading
 `## The bounds of a run of digits`, outside this contract, in a table of `Option`, `Of` and
 `Reason`: the option in backquotes, the formats, each in backquotes, and the reason, a reason of a
 read, in backquotes. The hub's checker holds the table and the bounds its `check.py` names to each
@@ -414,20 +416,23 @@ bound is a default, the reader asks of `written` the refused write alone, since 
 figure to lift the default to. A length that this README says counts the value judges no spelling,
 and is no part of this exception: the value read is the value written.
 
-A bound may judge a text's exact value where the value read is rounded, as a step does: a text
-that is a multiple of the step may be read as a value whose own text is not. This README names each
-such option of a format under the heading `## The bounds of a text's exact value`, outside this
-contract, in a table of `Option` and `Of`: the option in backquotes, and the formats, each in
-backquotes. The hub's checker holds the table and the bounds its `check.py` names to each other.
-For an accepted case that sets such a bound and holds `written`, the parser made with the case's
-options but that one writes exactly `written`, and the write under the case's options follows the
-rule of a write: it refuses as the read of `written` under those options refuses. The suite states
-that read. Where the write is refused, it holds a case of the same format and options whose `input`
-is that `written`, refused for that bound. A reader finds it by its format, its options and its
-text. Where there is one, the reader expects the write of the value read refused for that
-constraint, and compares no count; where there is none, the write writes `written`. A reader
-computes no step. Where the hub gives its own `write`, the hub's checker holds that each accepted
-case whose value it refuses for such a bound has that case.
+A bound may judge a text's exact value where the value read is rounded, as a step does: a text that
+is a multiple of the step may be read as a value whose own text is not. This README names each such
+option of a format under the heading `## The bounds of a text's exact value`, outside this contract,
+in a table of `Option` and `Of`: the option in backquotes, and the formats, each in backquotes. Such
+a bound has no default. The hub's checker holds the table and the bounds its `check.py` names to
+each other, and faults such a bound that has a default. For an accepted case that sets such a bound
+and holds `written`, the parser made with the case's options but that one writes exactly `written`,
+and the write under the case's options follows the rule of a write: it refuses as the read of
+`written` under those options refuses. The suite states that read. Where the write is refused, it
+holds a case of the same format and options whose `input` is that `written`, and whose `refused` is
+that bound alone. A reader looks for it by its format, its options and its text among the cases
+refused for that bound: the accepted case itself, whose `written` may be its `input`, is none, and
+nor is a case of another format or of other options. Where there is one so refused, the reader
+expects the write of the value read refused for that constraint, and compares no count; where there
+is none, the write writes `written`. A reader computes no step. Where the hub gives its own `write`,
+the hub's checker holds that each accepted case whose value it refuses for such a bound has that
+case.
 
 **A write of a text.** For every case with `input`, a port that has a write of a text asks it of the
 parser the case is asked of. Where the case is accepted, the write appends the input exactly as
@@ -492,6 +497,9 @@ its sink. A comparison that no planted answer fails compares nothing. The tests 
   ends whatever the library answers, and a test plants each answer that would keep it going: a start
   before the last end, an end not past its start, and an end past the range. A fault of the library
   fails a case by name, and does not hang the run or exhaust its memory;
+- the case a reader takes as the partner of a bound of a text's exact value is one refused for that
+  bound: an accepted case whose `written` is its `input` is not taken for its own partner, and a
+  case of another format or of other options is not taken;
 - this README's sections are checked inside the entry point that every test uses.
 
 **A writer's reason** is a reason this README lists under the heading `## The writer's reasons`, and

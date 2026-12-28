@@ -1211,7 +1211,12 @@ def check_exact_bounds(lines: list[str], spec: Spec, faults: list[str]) -> None:
     """The README's table of the options that judge a text's exact value against the hub's
     formats, both ways: each row's option is one of ``exact_bounds`` of each format it names, and
     each one ``check.py`` names has a row. A hub whose formats have none has no such section."""
-    section = section_of(lines, EXACT_BOUNDS)
+    for name, fmt in sorted(spec.formats.items()):
+        for option in sorted(fmt.exact_bounds & fmt.defaults):
+            faults.append(
+                f"{name}: {option} judges a text's exact value, and such a bound has no default"
+            )
+    section = single_section(lines, EXACT_BOUNDS, faults)
     having = any(f.exact_bounds for f in spec.formats.values())
     if section is None:
         if having:
@@ -1220,12 +1225,16 @@ def check_exact_bounds(lines: list[str], spec: Spec, faults: list[str]) -> None:
     rows = table_rows(section, "Option")
     if rows is None:
         faults.append(f"README.md: {EXACT_BOUNDS} has no table of options")
+    elif not rows:
+        faults.append(f"README.md: {EXACT_BOUNDS} has a table of no row, where none has no section")
     listed: set[tuple[str, str]] = set()
+    seen: set[str] = set()
     for cells in rows or []:
         if len(cells) < 2 or len(names_in(cells[0])) != 1:
             faults.append(f"README.md: a bound of a text's exact value {cells[:1]} names no option")
             continue
         option, formats = names_in(cells[0])[0], leading_names(cells[1])
+        once_each(EXACT_BOUNDS, option, formats, seen, faults)
         if not formats:
             faults.append(f"README.md: the bound of a text's exact value {option} is of no format")
         for name in formats:
@@ -1247,8 +1256,10 @@ def check_exact_partners(cases_dir: Path, spec: Spec, faults: list[str]) -> None
     """Each accepted case that holds ``written`` and sets an option that judges a text's exact
     value, whose value the hub's ``write`` refuses for that option under the case's options, has a
     partner: a case of the same format and options whose ``input`` is that ``written``, refused
-    for that option. A case whose value or options are faulted is not asked of the ``write``. A
-    format with no ``write`` is not held here: the hub's generator holds it."""
+    for that option alone. Only a case so refused is a partner: the accepted case itself, whose
+    ``written`` may be its ``input``, is none, and nor is a case of another format or options. A
+    case whose value or options are faulted is not asked of the ``write``. A format with no
+    ``write`` is not held here: the hub's generator holds it."""
     cases = []
     for path in family_files(cases_dir):
         data = read_file(path, [])
@@ -1259,10 +1270,14 @@ def check_exact_partners(cases_dir: Path, spec: Spec, faults: list[str]) -> None
         options = case.get("options", {})
         return case.get("format"), json.dumps(options, sort_keys=True), tuple(code_points(text))
 
-    read: dict[tuple, dict] = {}
+    refused_for: dict[tuple, set[str]] = {}
     for case in cases:
-        if isinstance(case.get("input"), (str, list)) and isinstance(case.get("options", {}), dict):
-            read.setdefault(key(case, case["input"]), case)
+        refused = case.get("refused")
+        alone = isinstance(refused, dict) and list(refused) == ["constraint"]
+        text = case.get("input")
+        held = alone and isinstance(text, (str, list)) and isinstance(case.get("options", {}), dict)
+        if held and isinstance(refused["constraint"], str):
+            refused_for.setdefault(key(case, text), set()).add(refused["constraint"])
     for case in cases:
         fmt = spec.formats.get(case.get("format"))
         options = case.get("options")
@@ -1288,16 +1303,10 @@ def check_exact_partners(cases_dir: Path, spec: Spec, faults: list[str]) -> None
             continue
         if got[1] not in set_here:
             continue
-        partner = read.get(key(case, case["written"]))
-        if partner is None:
+        if got[1] not in refused_for.get(key(case, case["written"]), set()):
             faults.append(
                 f"case {case.get('id')}: its value's write is refused for {got[1]}, and no case"
                 f" reads its written {case['written']!r} under its options, refused for it"
-            )
-        elif partner.get("refused") != {"constraint": got[1]}:
-            faults.append(
-                f"case {partner.get('id')}: reads the written of {case.get('id')} under its"
-                f" options, and is not refused for {got[1]} alone"
             )
 
 
@@ -1441,6 +1450,23 @@ def check_suite(
     return counts
 
 
+def single_section(lines: list[str], heading: str, faults: list[str]) -> list[str] | None:
+    """The README's section under ``heading``, as ``section_of`` finds it, with a fault where the
+    heading is given more than once."""
+    if lines.count(heading) > 1:
+        faults.append(f"README.md: {heading} is given {lines.count(heading)} times")
+    return section_of(lines, heading)
+
+
+def once_each(heading: str, name: str, formats: list[str], seen: set, faults: list[str]) -> None:
+    """Faults a row's name given twice under ``heading``, and a format given twice in one row."""
+    if name in seen:
+        faults.append(f"README.md: {name} has two rows under {heading!r}")
+    seen.add(name)
+    for twice in sorted({f for f in formats if formats.count(f) > 1}):
+        faults.append(f"README.md: {twice} is named twice in the row of {name} under {heading!r}")
+
+
 def unbroken_constraints(
     lines: list[str], spec: Spec, value_refusals: set[tuple[str, str]], faults: list[str]
 ) -> set[tuple[str, str]]:
@@ -1448,19 +1474,29 @@ def unbroken_constraints(
     formats its row names: a constraint of a format that writes a value, which no write of a value
     can break, with the row's last cell saying why. No ``value`` case is refused for one. A README
     with no such section lists none."""
-    section = section_of(lines, UNBROKEN)
+    section = single_section(lines, UNBROKEN, faults)
     if section is None:
         return set()
     rows = table_rows(section, "Constraint")
     if rows is None:
         faults.append(f"README.md: {UNBROKEN} has no table of constraints")
         return set()
+    if not rows:
+        faults.append(f"README.md: {UNBROKEN} has a table of no row, where none has no section")
     marked: set[tuple[str, str]] = set()
+    seen: set[str] = set()
     for cells in rows:
-        if len(cells) < 3 or len(names_in(cells[0])) != 1:
+        if len(names_in(cells[0])) != 1:
             faults.append(f"README.md: a row of {UNBROKEN!r} {cells[:1]} names no one constraint")
             continue
+        if len(cells) < 3:
+            faults.append(
+                f"README.md: the row of {names_in(cells[0])[0]} under {UNBROKEN!r} has no cell"
+                " that says why"
+            )
+            continue
         constraint, formats = names_in(cells[0])[0], leading_names(cells[1])
+        once_each(UNBROKEN, constraint, formats, seen, faults)
         if not cells[-1].strip():
             faults.append(f"README.md: the row of {constraint} under {UNBROKEN!r} says not why")
         if not formats:
