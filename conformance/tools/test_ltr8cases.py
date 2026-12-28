@@ -61,11 +61,11 @@ SPEC = lc.Spec(
             "blob",
             writes=True,
             written=True,
-            options={"max_length": lc.an_int(0)},
+            options={"max_length": lc.an_int(0), "min_length": lc.an_int(0)},
             reasons={"CHAR": True},
-            constraints=frozenset({"max_length"}),
+            constraints=frozenset({"max_length", "min_length"}),
             defaults=frozenset({"max_length"}),
-            value_lengths=frozenset({"max_length"}),
+            value_lengths=frozenset({"max_length", "min_length"}),
             value=lc.a_string(),
         ),
         "addr": lc.Format(
@@ -234,6 +234,27 @@ CASES: dict[str, list[dict]] = {
             "value": {"w": "a123"},
             "refused": {"reason": "DIGIT"},
         },
+        {
+            "id": "w.v-short",
+            "format": "word",
+            "options": {"min_length": 4},
+            "value": {"w": "abc"},
+            "refused": {"constraint": "min_length", "count": 3},
+        },
+        {
+            "id": "w.v-exact",
+            "format": "word",
+            "options": {"length": 2},
+            "value": {"w": "abc"},
+            "refused": {"constraint": "length", "count": 3},
+        },
+        {
+            "id": "w.v-set",
+            "format": "word",
+            "options": {"set": ["x"]},
+            "value": {"w": "abc"},
+            "refused": {"constraint": "set"},
+        },
     ],
     "b": [
         {
@@ -252,6 +273,28 @@ CASES: dict[str, list[dict]] = {
             "written": "AQID",
         },
         {"id": "b.v", "format": "blob", "value": "0001", "written": "AAE="},
+        # Its text of four code points is within the bound, and its one octet is not.
+        {
+            "id": "b.short",
+            "format": "blob",
+            "options": {"min_length": 2},
+            "input": "AA==",
+            "refused": {"constraint": "min_length", "count": 1},
+        },
+        {
+            "id": "b.v-long",
+            "format": "blob",
+            "options": {"max_length": 1},
+            "value": "0001",
+            "refused": {"constraint": "max_length", "count": 2},
+        },
+        {
+            "id": "b.v-short",
+            "format": "blob",
+            "options": {"min_length": 3},
+            "value": "0001",
+            "refused": {"constraint": "min_length", "count": 2},
+        },
     ],
     "a": [
         {"id": "a.plain-long", "format": "addr", "input": "xxxxxxxxxx", "accepted": "xxxxxxxxxx"},
@@ -304,11 +347,11 @@ The contract.
 | Family | Cases |
 |---|---:|
 | [`a`](a.json) | 2 |
-| [`b`](b.json) | 3 |
+| [`b`](b.json) | 6 |
 | [`m`](m.json) | 1 |
-| [`w`](w.json) | 25 |
+| [`w`](w.json) | 28 |
 | [`y`](y.json) | 3 |
-| Total | 34 |
+| Total | 40 |
 
 ## The capabilities
 
@@ -318,10 +361,10 @@ The contract.
 | `lone_surrogates` | 1 |
 | `UNSPELLABLE` | 1 |
 | `SAME` | 1 |
-| `write_options` | 3 |
+| `write_options` | 8 |
 | `upper` | 2 |
-| `write_reasons` | 5 |
-| `count` | 10 |
+| `write_reasons` | 10 |
+| `count` | 15 |
 
 ## The writer's reasons
 
@@ -460,6 +503,37 @@ def two_units(hub: Hub) -> None:
         formats["word"], two_unit_lengths=frozenset({"max_length"})
     )
     hub.spec = lc.Spec(formats, SPEC.marks)
+
+
+UNJUDGED = "which its write of a value judges"
+
+# A text within a max_length of two units whose value, written out, broke it: refused, no count.
+DIGITS_OUT = {
+    "id": "w.digits-out",
+    "format": "word",
+    "options": {"max_length": 3},
+    "input": "a1e",
+    "refused": {"constraint": "max_length"},
+}
+
+
+# The same, within the default: a read again at the default is refused too, so a reader asks only
+# its write of a text, which refuses as the read does, with no count.
+DIGITS_DEFAULT = {
+    "id": "w.digits-default",
+    "format": "word",
+    "input": "a1e",
+    "refused": {"constraint": "max_length"},
+}
+
+
+def counting_twice(hub: Hub) -> None:
+    """The fixture's word with a max_length of two units, and two cases of it refused with no
+    count: one within a bound the case sets, one within the default."""
+    two_units(hub)
+    hub.cases["w"] += [copy.deepcopy(DIGITS_OUT), copy.deepcopy(DIGITS_DEFAULT)]
+    hub.edit("| [`w`](w.json) | 28 |", "| [`w`](w.json) | 30 |")
+    hub.edit("| Total | 40 |", "| Total | 42 |")
 
 
 def replace_format(name: str, **changes) -> Callable[[Hub], None]:
@@ -1093,9 +1167,60 @@ WRONG: list[tuple[str, Callable[[Hub], None], str]] = [
         "the value's written breaks its min_length",
     ),
     (
-        "a max_length that counts two units",
-        two_units,
-        "its max_length counts the text in one read and the value in another",
+        "a count beside a length of two units that the text is within",
+        both(counting_twice, refusing("w.digits-out", {"constraint": "max_length", "count": 3})),
+        "w: case w.digits-out: a count beside max_length, whose text of 3 code points is within its"
+        " bound of 3: the value written out broke it, and the refusal holds none",
+    ),
+    (
+        "no count where the text breaks a length of two units",
+        both(counting_twice, refusing("w.long", {"constraint": "max_length"})),
+        "w: case w.long: a refusal for max_length, a length, that holds no count",
+    ),
+    (
+        "a write refused for a length of two units with no count",
+        both(counting_twice, refusing("w.v-long", {"constraint": "max_length"})),
+        "w: case w.v-long: a refusal for max_length, a length, that holds no count",
+    ),
+    (
+        "a text's count of a length of two units that is not its code points",
+        both(counting_twice, refusing("w.long", {"constraint": "max_length", "count": 10})),
+        "w: case w.long: the count 10 is not the text's 9 code points",
+    ),
+    (
+        "a write's count of a length of two units that does not break it",
+        both(counting_twice, refusing("w.v-long", {"constraint": "max_length", "count": 2})),
+        "w: case w.v-long: the count 2 does not break the max_length of 2",
+    ),
+    (
+        "an accepted text past a length of two units",
+        both(counting_twice, setting("w.exception", "options", {"max_length": 2})),
+        "w: case w.exception: an accepted text of 3 code points breaks its max_length",
+    ),
+    (
+        "a value's written past a length of two units",
+        both(counting_twice, setting("w.v-options", "options", {"max_length": 2})),
+        "w: case w.v-options: the value's written breaks its max_length",
+    ),
+    (
+        "a constraint of a format that writes a value with no value case refused for it",
+        lambda hub: hub.cases["w"].remove(hub.case("w.v-set")),
+        "word: no `value` case is refused for set, which its write of a value judges",
+    ),
+    (
+        "a value-length constraint with no value case refused for it",
+        lambda hub: hub.cases["b"].remove(hub.case("b.v-short")),
+        "blob: no `value` case is refused for min_length, which its write of a value judges",
+    ),
+    (
+        "b.short's text within its min_length, were that a length of two units",
+        both(two_units, replace_format("blob", two_unit_lengths=frozenset({"min_length"}))),
+        "b: case b.short: a count beside min_length, whose text of 4 code points is within its",
+    ),
+    (
+        "a refusal with no count where no length counts two units",
+        both(adding(DIGITS_OUT), editing("| [`w`](w.json) | 28 |", "| [`w`](w.json) | 29 |")),
+        "w: case w.digits-out: a refusal for max_length, a length, that holds no count",
     ),
     # The README
     ("no README", lambda h: setattr(h, "readme", None), "README.md: missing"),
@@ -1149,8 +1274,8 @@ WRONG: list[tuple[str, Callable[[Hub], None], str]] = [
     ),
     (
         "the total wrong",
-        editing("| Total | 34 |", "| Total | 35 |"),
-        "the total is 34 cases, not 35",
+        editing("| Total | 40 |", "| Total | 41 |"),
+        "the total is 40 cases, not 41",
     ),
     (
         "a choice naming no case",
@@ -1169,32 +1294,32 @@ WRONG: list[tuple[str, Callable[[Hub], None], str]] = [
     ),
     (
         "a capability's row no case marks",
-        editing("| `count` | 10 |", "| `count` | 10 |\n| `nope` | 1 |"),
+        editing("| `count` | 15 |", "| `count` | 15 |\n| `nope` | 1 |"),
         "a row for the capability nope, which no case marks",
     ),
     (
         "a capability's count wrong",
-        editing("| `write_options` | 3 |", "| `write_options` | 4 |"),
-        "write_options marks 3 cases, not 4",
+        editing("| `write_options` | 8 |", "| `write_options` | 9 |"),
+        "write_options marks 8 cases, not 9",
     ),
     (
         "the count's row wrong",
-        editing("| `count` | 10 |", "| `count` | 9 |"),
-        "count marks 10 cases, not 9",
+        editing("| `count` | 15 |", "| `count` | 14 |"),
+        "count marks 15 cases, not 14",
     ),
     (
         "the write_reasons row missing",
-        editing("| `write_reasons` | 5 |\n", ""),
+        editing("| `write_reasons` | 10 |\n", ""),
         "no row for the capability write_reasons",
     ),
     (
         "an option outside the writer's options",
         replace_format("word", plain_write_options=frozenset()),
-        "write_options marks 4 cases, not 3",
+        "write_options marks 9 cases, not 8",
     ),
     (
         "a read's reason of a value counted",
-        editing("| `count` | 10 |", "| `count` | 10 |\n| `CHAR` | 1 |"),
+        editing("| `count` | 15 |", "| `count` | 15 |\n| `CHAR` | 1 |"),
         "a row for the capability CHAR, which no case marks",
     ),
     (
@@ -1501,6 +1626,7 @@ WRONG: list[tuple[str, Callable[[Hub], None], str]] = [
 
 # What each fault the write plant notes is reported as: a part of the note, and of the fault.
 PLANTED = [
+    ("a count put beside", "the value written out broke it"),
     ("the count dropped", "that holds no count"),
     ("the count set to", "does not break the"),
     ("the count moved by one", "is not the text's"),
@@ -1532,7 +1658,7 @@ class TestChecker(unittest.TestCase):
                     counts[mark] = counts.get(mark, 0) + 1
         assert "CHAR" not in counts, "a read's reason of a value marks no capability"
         assert "DIGIT" not in counts
-        assert counts["write_options"] == 3, counts
+        assert counts["write_options"] == 8, counts
 
     def test_wrong(self) -> None:
         names = [name for name, _, _ in WRONG]
@@ -1633,10 +1759,12 @@ class TestChecker(unittest.TestCase):
             + "## The limits\n\n"
             + README.split("## The limits\n\n")[1]
         )
-        faults, _ = check(hub, self.tmp / "zero")
+        # A suite with no refused value has none for each constraint, which a format that writes a
+        # value is held to: those faults are not this test's.
+        faults = [f for f in check(hub, self.tmp / "zero")[0] if UNJUDGED not in f]
         assert faults == [], faults
         hub.edit("| `count` | 0 |\n", "")
-        faults, _ = check(hub, self.tmp / "zero")
+        faults = [f for f in check(hub, self.tmp / "zero")[0] if UNJUDGED not in f]
         assert faults == ["README.md: no row for the capability count"], faults
 
     def test_written(self) -> None:
@@ -1728,9 +1856,37 @@ class TestChecker(unittest.TestCase):
         said = former(writer_options=True)
         assert "Format takes no ['writer_options'] at version 3" in said, said
         assert "writer_options is plain_write_options" in said, said
+        assert "A hub that moves to version 3 changes its check.py" in said, said
         said = former(nope=1)
         assert "nope is no field" in said, said
         assert "A hub that moves" not in said, said
+
+    def test_no_file_holds_no_value_constraint(self) -> None:
+        """A suite of no file is faulted for that, and not for each constraint with no value."""
+        hub = Hub()
+        hub.cases.clear()
+        faults, _ = check(hub, self.tmp / "none")
+        assert any("no *.json in" in f for f in faults), faults
+        assert not any(UNJUDGED in f for f in faults), faults
+
+    def test_two_units(self) -> None:
+        """A length of two units: a refusal whose text is within it holds no count, and one whose
+        text breaks it holds the text's; the right suite so made passes."""
+        hub = Hub()
+        counting_twice(hub)
+        faults, _ = check(hub, self.tmp / "two")
+        assert faults == [], faults
+
+    def test_write_after_another_fault(self) -> None:
+        """The hub's write judges each case on its own: a fault in an earlier case leaves a later
+        case still held to the write."""
+        hub = Hub()
+        WRITING(hub)
+        refusing("a.wide-long", [])(hub)
+        setting("w.v-ok", "written", "abd")(hub)
+        faults, _ = check(hub, self.tmp / "after")
+        assert any("case a.wide-long: refused is no object" in f for f in faults), faults
+        assert any("case w.v-ok: written 'abd', where the hub's write" in f for f in faults), faults
 
     def test_no_case(self) -> None:
         """A writer's reason no file can hold a value for: its row says no case, and no case
@@ -1739,12 +1895,12 @@ class TestChecker(unittest.TestCase):
         hub.cases["w"].remove(hub.case("w.v-unspellable"))
         hub.edit(W_ROW, "| `UNSPELLABLE` | `word` | no case: a value no file can hold |\n")
         hub.edit("| `UNSPELLABLE` | 1 |\n", "")
-        hub.edit("| `write_reasons` | 5 |", "| `write_reasons` | 4 |")
-        hub.edit("| [`w`](w.json) | 25 |", "| [`w`](w.json) | 24 |")
-        hub.edit("| Total | 34 |", "| Total | 33 |")
+        hub.edit("| `write_reasons` | 10 |", "| `write_reasons` | 9 |")
+        hub.edit("| [`w`](w.json) | 28 |", "| [`w`](w.json) | 27 |")
+        hub.edit("| Total | 40 |", "| Total | 39 |")
         faults, _ = check(hub, self.tmp / "no-case")
         assert faults == [], faults
-        hub.edit("| `count` | 10 |", "| `count` | 10 |\n| `UNSPELLABLE` | 0 |")
+        hub.edit("| `count` | 15 |", "| `count` | 15 |\n| `UNSPELLABLE` | 0 |")
         faults, _ = check(hub, self.tmp / "no-case")
         assert faults == ["README.md: a row for the capability UNSPELLABLE, which no case marks"]
 
@@ -1775,6 +1931,36 @@ class TestChecker(unittest.TestCase):
         assert not lc.takes_rewrite(octets, blob, {"constraint": "max_length"})
         assert lc.rewrite_refusals({"format": "word", "input": "a!", "refused": {"reason": "CHAR",
                                     "index": 1}}, word) == []  # fmt: skip
+
+    def test_rewrite_of_two_units(self) -> None:
+        """A read refused for a length of two units that its text is within is read again, and
+        its write's refusal is taken with a count that breaks the case's bound, by its options or
+        by the default."""
+        word = dataclasses.replace(SPEC.formats["word"], two_unit_lengths=frozenset({"max_length"}))
+        defaults = lc.length_defaults(README.splitlines())
+        set_bound = DIGITS_OUT
+        assert lc.takes_rewrite(set_bound, word, {"constraint": "max_length", "count": 4})
+        assert lc.takes_rewrite(set_bound, word, {"constraint": "max_length", "count": 4}, defaults)
+        assert not lc.takes_rewrite(set_bound, word, {"constraint": "max_length", "count": 3})
+        assert not lc.takes_rewrite(set_bound, word, {"constraint": "max_length"})
+        assert not lc.takes_rewrite(set_bound, word, {"constraint": "max_length", "count": "4"})
+        assert not lc.takes_rewrite(set_bound, word, {"constraint": "set", "count": 4})
+        odd = {"constraint": "max_length", "count": 4, "index": 0}
+        assert not lc.takes_rewrite(set_bound, word, odd)
+        by_default = DIGITS_DEFAULT
+        assert lc.takes_rewrite(
+            by_default, word, {"constraint": "max_length", "count": 9}, defaults
+        )
+        assert not lc.takes_rewrite(
+            by_default, word, {"constraint": "max_length", "count": 8}, defaults
+        )
+        for count, taken in ((-1, False), (0, True), (5, True), (True, False)):
+            refusal = {"constraint": "max_length", "count": count}
+            assert lc.takes_rewrite(by_default, word, refusal) is taken, ("no bound", count)
+            assert not lc.takes_rewrite(by_default, word, refusal, defaults), ("by default", count)
+        assert lc.takes_rewrite(by_default, word, {"constraint": "max_length", "count": 8})
+        plain = SPEC.formats["word"]
+        assert not lc.takes_rewrite(set_bound, plain, {"constraint": "max_length", "count": 4})
 
     def test_length_defaults(self) -> None:
         lines = README.splitlines()
@@ -1857,22 +2043,62 @@ class TestPlant(unittest.TestCase):
         self.reported(notes, self.faults_of(out, blind))
 
     def test_write_where_a_length_counts_two_units(self) -> None:
-        """A bound of two units takes no plant of a count: the checker holds none of its counts."""
-        formats = dict(SPEC.formats)
-        formats["word"] = dataclasses.replace(
-            formats["word"], two_unit_lengths=frozenset({"max_length"})
-        )
-        spec = lc.Spec(formats, SPEC.marks)
+        """A bound of two units takes a count where none may be, and loses one where one must be,
+        and the checker reports each."""
+        hub = Hub()
+        counting_twice(hub)
+        cases = hub.write(self.tmp / "two")
         out = self.tmp / "write-two"
-        notes = lc.plant("write", self.cases, out, spec)
-        before = {c["id"]: c for cs in CASES.values() for c in cs}
-        for note in notes:
-            cid = note.split(": ", 1)[0]
-            if "count" in note and cid in before:
-                case = before[cid]
-                bound = case.get("refused", {}).get("constraint")
-                assert not (case["format"] == "word" and bound == "max_length"), note
-        self.reported(notes, self.faults_of(out, spec))
+        notes = lc.plant("write", cases, out, hub.spec)
+        put = "w.digits-out: a count put beside a length of two units the text is within"
+        assert put in notes, notes
+        assert any("the count dropped where a length of two units needs one" in n for n in notes)
+        self.reported(notes, self.faults_of(out, hub.spec))
+
+    def test_write_of_a_refusal_with_no_count(self) -> None:
+        """A suite whose refusal for a length holds no count, as a suite at version 2 or a faulty
+        one may, takes the write's plants without raising, and drops no count from it."""
+        hub = Hub()
+        refusing("a.wide-long", {"constraint": "max_length"})(hub)
+        cases = hub.write(self.tmp / "uncounted")
+        notes = lc.plant("write", cases, self.tmp / "write-uncounted", SPEC)
+        assert notes, notes
+        assert not any(n.startswith("a.wide-long: the count dropped") for n in notes), notes
+
+    def test_write_where_nothing_fits(self) -> None:
+        """A suite that holds nothing a fault of a write needs says so, and plants nothing."""
+        cases = self.tmp / "bare"
+        cases.mkdir()
+        about = "Whether a text is a yes."
+        yes = [c for c in CASES["y"] if "refused" not in c]
+        (cases / "y.json").write_text(lc.dump_family("y", about, yes), "ascii")
+        (cases / "README.md").write_text("# The cases\n", "utf-8")
+        out = self.tmp / "write-bare"
+        notes = lc.plant("write", cases, out, SPEC)
+        assert notes == [
+            "the suite: no case and no row holds what a fault of a write needs, so none planted"
+        ], notes
+        assert (out / "y.json").read_text("ascii") == (cases / "y.json").read_text("ascii")
+
+    def test_write_drops_no_count_that_is_not_there(self) -> None:
+        """Where the first refusal for a length is one of two units that holds no count, the plant
+        drops a count from another."""
+        hub = Hub()
+        counting_twice(hub)
+        for family in ("a", "b"):
+            hub.cases[family] = [
+                c
+                for c in hub.cases[family]
+                if c.get("refused", {}).get("constraint") not in lc.LENGTHS
+            ]
+        hub.cases["w"].insert(0, hub.cases["w"].pop())
+        cases = hub.write(self.tmp / "two-first")
+        out = self.tmp / "write-two-first"
+        notes = lc.plant("write", cases, out, hub.spec)
+        dropped = [n for n in notes if n.startswith("w.") and "the count dropped from" in n]
+        assert dropped, notes
+        assert not dropped[0].startswith("w.digits-"), notes
+        self.reported(notes, self.faults_of(out, hub.spec))
 
     def test_write_beside_a_plain_max_length(self) -> None:
         """A format whose writer's options hold max_length takes no plant of options of a length
@@ -1993,7 +2219,7 @@ class TestMain(unittest.TestCase):
             with contextlib.redirect_stdout(out), self.assertRaises(SystemExit) as end:  # noqa: PT027
                 lc.main_check(SPEC, cases, None)
             assert end.exception.code in (0, None), out.getvalue()
-            assert out.getvalue().splitlines()[-1] == "5 files, 34 cases: no fault", out.getvalue()
+            assert out.getvalue().splitlines()[-1] == "5 files, 40 cases: no fault", out.getvalue()
         finally:
             shutil.rmtree(tmp)
 
