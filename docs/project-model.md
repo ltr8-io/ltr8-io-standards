@@ -247,15 +247,15 @@ those quoted here among them, are recorded with what was asked in ltr8-io/ltr8-n
 The rules below are the family's, for every port. The Java's names are given as its
 spelling of them, and are not the rule (Naming).
 
-**What is so on 2026-12-27.** Only the Java has formats: those of ltr8-uuid, ltr8-bytes,
+**What is so on 2026-12-28.** Only the Java has formats: those of ltr8-uuid, ltr8-bytes,
 ltr8-jsonpointer, ltr8-http, ltr8-internet, ltr8-unicode-identifier, ltr8-datetime and ltr8-number
-are on their `main`, not released. No TypeScript, Python, Go or Rust port has one. Each hub's
-`docs/surface.md` still names the parsers. A hub's suite states a write only in part (version 2 of
-the case format, kept in `conformance/versions/2/contract.md`, to which every hub is written: a
-`value` case takes no options unless the hub's README says its writer does). The suites' rule for a
-write under options is ruled in ltr8-io/ltr8-io-standards#102 and is version 3 of the case format,
-and no hub's suite is written to it yet. So the section states what a port is to build, and
-describes the Java alone.
+are on their `main`, not released. No TypeScript, Python, Go or Rust port has one on its `main`:
+their drafts stay open, and those ports are on hold by the owner (`CLAUDE.md`). Each hub's
+`docs/surface.md` names the parsers those ports hold, and the Java's formats where it has them.
+The suites' rule for a write under options is ruled in ltr8-io/ltr8-io-standards#102 and is
+version 3 of the case format, to which every hub's suite is written. The suite's reader of seven of
+the eight Java ports reads it; ltr8-number's still reads version 2. So the section states what a
+port is to build, and describes the Java alone.
 
 ### The format and its builder
 
@@ -352,6 +352,26 @@ where the form has four digits, is refused through `unwritable` (Refusals) and i
 no write raises anything else for it but where the host raises for an argument that is no value
 at all.
 
+**What a number format writes** is ltr8-number's, and its hub's `conformance/cases/README.md`,
+Writing, holds the detail. Asked on 2026-12-28 "Do you agree that a format writes a float in the
+ECMAScript layout with negative zero kept as `-0` and a 32-bit float in its own shortest digits,
+and a decimal with its scale kept and a lowercase `e`, including `0e+3` for zero?", the owner
+answered "yes.. agree with both recommendations."; the question's last words, `0e+3` for zero,
+rested on a wrong premise and the manager withdrew them, since the hub's read gives a zero no
+power of ten above 0. Of a rational: "For languages without Rational I don't think we should be
+requiring calculation." No port is required to reduce one, and a port writes the terms it holds.
+Of `refuse_exponent`: "this is correct. if what is written can't be written to a value that can be
+read the write should be rejected." and then "if the source is a BigDecimal and is stored as
+1x10^3 and it is being written to a decimal format with refuse_exponent true, why refuse it?  1000
+is a valid number that another program reading with the same schema could read. So why reject
+it?" So the number is written plain, and a write is refused only where no text the format reads
+holds the number. And: "I would accept that implementation is too difficult as the answer too."
+By the manager's reading, a port whose host makes one of these hard may refuse there, and its
+hub's `docs/differences.md` records it. A float's bounds are rounded once to the read's width and
+judge the float the text rounds to, in every language, by the owner on ltr8-io/ltr8-number#93:
+"yes.. the Java reading is the right approach for every language." (ltr8-number's
+`docs/surface.md`, A float's bound).
+
 **The check of a write** calls no refusal and makes no exception. Of a text it answers as the
 check of a read does, since a text is written where it is read.
 
@@ -377,12 +397,25 @@ value, keep readRefusal and writeRefusal".
   text. A write of a value or of its parts hands the text the write would have appended had it
   not been refused: the format's spelling, its spelling options applied and its bounds ignored,
   spelt only when the refusal is to be called. A write's refusal is handed a whole text, its
-  indexes counted from that text's start.
+  indexes counted from that text's start. Where a write by parts takes a range of a larger text,
+  as ltr8-http's of a media type, the library's own refusal counts its index from the larger
+  text's start, as a read of the range does, and a caller's refusal is handed the range's text,
+  its index from that text's start. ltr8-http's Java does so (its hub's `docs/surface.md`); that
+  every library does is the manager's reading, and not the owner's ruling.
 - **A write's `length` is handed no text**, of a value or of a text alike: the format, which bound,
   the count and the bound. A read's `length` keeps its text and range, which copy nothing.
 - **A broken bound is handed with the format.** The owner, 2026-12-27: "the format and the bound
   that was broken is still requried." A bound on the value is handed in its own type, through
   `bound`.
+- **A length refusal carries the count.** Every library's own refusal for a length, of a read and
+  of a write, holds the count beside the bound: the text's length, in the unit the format counts.
+  On every other constraint the count is absent, in the host's idiom: -1 in the Java and the Go,
+  `undefined` in the TypeScript, `None` in the Python, an `Option` in the Rust. A limit carries its
+  own figure (`limits.md`). The owner agreed to the manager's recommendation on 2026-12-27:
+  "yes.. agree." Of a length of two units, a `max_length` whose text is within the bound and
+  whose value written out broke it, the refusal holds no count, and carries the absent figure of
+  its language. The owner: "agree with no count when the value written out broke it"
+  (`case-format.md`, What ltr8-number's move settles).
 
 | Method | Reached by | Handed, after the text and the format |
 |---|---|---|
@@ -442,9 +475,21 @@ changed for it.
 The verbs `read`, `tryRead`, `isValid` and `write` are in use and not ruled by the owner; every
 port released `parse` as a read's verb at 1.0.0. Of the name, the owner: "I'm sure our
 DecimalFormat and java.text.DecimalFormat do basically the same thing, and they won't be used
-together (same with DateFormat), so I think the name is right." No name is decided for the
-TypeScript, Python, Go or Rust: each port's names are its hub's to settle, in its language's idiom,
-and a host spells an option's name in its own case (Options).
+together (same with DateFormat), so I think the name is right."
+
+The names in the TypeScript, Python, Go and Rust are by four recommendations of the manager, which
+the owner accepted on 2026-12-27: "\"all four recommendations\" sound good to me. :)"
+
+- The Go keeps `Parse` and `Append` as the verbs of a read and a write.
+- The Python names the read and the write of the format's own type bare `read` and `write`.
+- The Rust has no refusal of the caller's: a caller maps the library's error with `map_err`.
+- A format is named after the hub's name for what it reads, the same in every language, and not
+  after the host's value type.
+
+ltr8-internet's `IriFormat` keeps its name in every language, though its hub names two formats,
+`uri-reference` and `iri-reference`, which one format reads by its `grammar` option. The owner:
+"yes.. agree. Use IriFormat." The rest of a port's names are its hub's to settle, in its
+language's idiom, and a host spells an option's name in its own case (Options).
 
 ### Where the libraries differ
 

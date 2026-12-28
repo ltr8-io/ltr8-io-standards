@@ -132,8 +132,11 @@ public sealed abstract class MediaTypeParserException extends IllegalArgumentExc
 - **Every port has the same kinds in its own idiom:** an exception hierarchy in Python and in
   TypeScript, the targets of `errors.As` in Go, an enum with a variant for each kind in Rust.
 - **Every limit and every `max_length` refusal carries its figure as data.** The figure is the
-  bound, not anything of the input, by the rule of 2026-12-15. ltr8-bytes' `count` stays. Each
-  hub's `docs/surface.md` names each port's shape.
+  bound, not anything of the input, by the rule of 2026-12-15. A refusal for a length carries the
+  count beside it, the text's length in the unit the format counts, a number that holds nothing of
+  the text: every library's own, by the owner on 2026-12-27, and none where the text is within the
+  bound and the value written out broke it (`project-model.md`, A format, Refusals). ltr8-bytes'
+  `count` stays. Each hub's `docs/surface.md` names each port's shape.
 
 Today the figure is carried unevenly. By the survey and the Java session's review:
 
