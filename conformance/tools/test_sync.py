@@ -120,6 +120,24 @@ class Sync(unittest.TestCase):
         assert code == 0, out
         assert f"{HUB}: version {CURRENT}" in out
 
+    def test_quoted_marker(self) -> None:
+        """A marker quoted within a line, before the contract or after it, is no marker: the sync
+        replaces the contract between the lines that are markers, and keeps the quotes."""
+        before_line = f"The contract runs from `{BEGIN}` to `{END}`."
+        after_line = f"It ends at `{END}`, before `{BEGIN}`."
+        self.make(readme(CURRENT).replace(f"{BEGIN}\n", f"{before_line}\n\n{BEGIN}\n"))
+        self.readme_path.write_text(
+            self.readme_path.read_text("utf-8") + after_line + "\n", "utf-8"
+        )
+        code, out = self.run_sync(HUB)
+        assert code == 0, out
+        text = self.readme_path.read_text("utf-8")
+        assert f"{line(CURRENT)}\n\n{before_line}\n\n{BEGIN}\n## The version\n" in text, text[:300]
+        assert text.endswith(f"{END}\n\n## The hub's own\n{after_line}\n"), text[-300:]
+        assert "not yet synced" not in text
+        code, out = self.check_only(HUB)
+        assert code == 0, out
+
     def test_kept(self) -> None:
         self.make(readme(OLD))
         code, out = self.run_sync(HUB)
@@ -215,7 +233,9 @@ class Sync(unittest.TestCase):
     def test_no_markers(self) -> None:
         """The README is reported and never written; the tools are written as for any hub."""
         self.make(readme(CURRENT).replace(END, ""))
-        expected = f"{HUB}: conformance/cases/README.md holds no {BEGIN} ... {END}"
+        expected = (
+            f"{HUB}: conformance/cases/README.md holds no one line {BEGIN} before one line {END}"
+        )
         code, out = self.check_only(HUB)
         assert code == 1, out
         assert expected in out, out
@@ -224,6 +244,27 @@ class Sync(unittest.TestCase):
         assert code == 1, out
         assert expected in out, out
         assert self.readme_path.read_bytes() == before
+
+    def test_markers_not_one_line_each(self) -> None:
+        """Markers given twice, in the wrong order, or only quoted within a line, are reported,
+        and the README is never written; the tools are written as for any hub."""
+        expected = (
+            f"{HUB}: conformance/cases/README.md holds no one line {BEGIN} before one line {END}"
+        )
+        twice = readme(CURRENT) + f"{BEGIN}\nagain\n{END}\n"
+        swapped = readme(CURRENT).replace(BEGIN, "@@").replace(END, BEGIN).replace("@@", END)
+        quoted = readme(CURRENT).replace(f"{BEGIN}\n", f"From `{BEGIN}`:\n")
+        for text in (twice, swapped, quoted):
+            with self.subTest(text=text):
+                self.make(text)
+                code, out = self.check_only(HUB)
+                assert code == 1, out
+                assert expected in out, out
+                before = self.readme_path.read_bytes()
+                code, out = self.run_sync(HUB)
+                assert code == 1, out
+                assert expected in out, out
+                assert self.readme_path.read_bytes() == before
 
     def test_carriage_return(self) -> None:
         self.make(readme(CURRENT).replace("\n", "\r\n"))

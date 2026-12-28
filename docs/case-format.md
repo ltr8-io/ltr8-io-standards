@@ -19,12 +19,15 @@ and how fast it runs are each port's own, and no case states them.
   between the same markers, followed by the hub's own sections: its formats, its options, its
   values, its reasons, its families. A reader's author needs that README and nothing else.
 - The shared code is [`../conformance/tools/ltr8cases.py`](../conformance/tools/ltr8cases.py): the
-  layout of a file, the checks of the contract, the check of a README's line stating the version and
-  of its tables of families, of capabilities, of choices, of limits, of the writer's reasons, of the
-  writer's options and of the bounds of a run of digits, and the planted faults. Each hub holds a
-  copy of its version's at `conformance/tools/ltr8cases.py`, byte for byte, so that its tools run
-  with no other repository beside it, in CI among others. A hub's own `write_cases.py` makes its
-  families and its `check.py` names its formats; neither is shared.
+  layout of a file, the checks of the contract, the check of a README's line stating the version, of
+  the contract between its markers and of its tables of families, of capabilities, of choices, of
+  limits and ceilings, of the writer's reasons, of the writer's options and of the bounds of a run
+  of digits, and the planted faults. Each hub holds a copy of its version's at
+  `conformance/tools/ltr8cases.py`, byte for byte, so that its tools run with no other repository
+  beside it, in CI among others. A hub's own `write_cases.py` makes its families and its `check.py`
+  names its formats; neither is shared. The shared code carries the digest of its version's
+  contract, so that a hub's own `check.py` holds the contract in its README as `sync.py --check`
+  does here, and its tests hold the digest to the contract below.
 - [`../conformance/tools/sync.py`](../conformance/tools/sync.py) writes the copy and the contract
   into each hub found in `../hubs`, or in the directory `LTR8_HUBS` names, and with `--check`
   writes nothing and exits 1 where one differs. It gives each hub the version its README states,
@@ -97,11 +100,16 @@ other is the owner's to confirm. The alternative to each is named.
 | A constraint judged of the text before its form | A length in the value's unit counted from the text's size, as ltr8-bytes' lengths in octets, is judged of the text before its form: the text is refused for it whether or not it is of the format, and a text not of the format gives no value, so no value is judged or written again (ltr8-io/ltr8-bytes#60). The manager's reading, for the owner to confirm (ltr8-io/ltr8-io-standards#102) | The value read first, by which 481 of ltr8-bytes' cases refused for a length would be refused as syntax |
 | A value's own text | A port's writer of the text of a value the caller already holds, outside a format, as a value's string conversion, takes no format and no option, and is no write the suite asks: it is held to no length, and no `value` case asks it (ltr8-io/ltr8-jsonpointer#54). The manager's reading, for the owner to confirm (ltr8-io/ltr8-io-standards#102) | A write of the suite, which would hold a string conversion to a format's options it does not take |
 | A format whose value holds its text as given | Written by the contract's write of a text over every `input` case: the README says so of the format, and not of each case, no case of it holds `written` or `value`, and its `check.py` gives the format neither `writes` nor `written`, as ltr8-internet's `mailbox`, `uri-reference`, `iri-reference` and `uri-template` and ltr8-unicode-identifier's `identifier` do. The manager's reading, for the owner to confirm (ltr8-io/ltr8-io-standards#102) | A `value` case of each, which restates an `input` case and its answer |
-| A length left out of the read again | Where the constraint of a case refused for a constraint on the value is itself a length, the read again holds that length at its default, as for any option the case does not set, unless the README says it sets a figure of its own: ltr8-unicode-identifier's sets the format's greatest length, 2,048, which gives 44 of its 68 cases refused for a length a value where the default gives 26; a reader of either fails no case. The manager's reading, for the owner to confirm (ltr8-io/ltr8-io-standards#102) | The greatest length always, which a hub whose read again needs the default could not state |
+| A length left out of the read again | Where the constraint of a case refused for a constraint on the value is itself a length, the read again holds that length at its default, as for any option the case does not set, unless the README says it sets a figure of its own: ltr8-unicode-identifier's sets the format's greatest length, 2,048, which gives 44 of its 68 cases refused for a length a value where the default gives 26; a reader of either fails no case. The read again takes no ceiling, which a spelling out of bounds of `max_length` alone takes (A spelling out of bounds of `max_length`). The manager's reading, for the owner to confirm (ltr8-io/ltr8-io-standards#102) | The greatest length always, which a hub whose read again needs the default could not state |
 | A write of a value that skips its judgement | The suite asks a write of a value only of values a read gives or a `value` case states (ltr8-io/ltr8-internet#83). A hub states, for each constraint of a format that writes a value, at least one `value` case refused for it, and the hub's checker holds it, naming the format and the constraint. The write again of a value refused for a constraint on the value reaches such a write too, and a write that skips a judgement only on a path no case reaches is the port's own tests' to hold. The eight hubs whose `main` is written to version 3, and the pull request ltr8-io/ltr8-http-structuredfields#12, already hold such a case for each, or write no value, as ltr8-unicode-units; ltr8-internet's four formats written as their text write no value, and the write of a text reaches them. ltr8-number's draft, ltr8-io/ltr8-number#97, is the one hub the checker faults: its `uint64` has no `value` case refused for `min`, which its write of a value judges. The manager's reading, for the owner to confirm (ltr8-io/ltr8-io-standards#102) | No duty, which left a write that skips a judgement to the cases a hub chose to write, though it cost the merged hubs no case |
 | A constraint no write breaks | A hub lists, under `## The constraints no write breaks`, each constraint of a format that writes a value that no write of a value can break, with why. The duty of a `value` case refused for each constraint skips it, and a `value` case refused for one is a fault. ltr8-number's `refuse_overflow` of `binary64` and `binary32` is the first: a finite float's shortest text reads back to the same float, and an infinity is a special value, refused for the reason `INFINITY` or written under `allow_special_values`, so the constraint is judged of a text's rounding, in a read alone. The manager's reading, for the owner to confirm (ltr8-io/ltr8-io-standards#102) | A `value` case of each, which no write can be refused for; or a mark in `check.py` alone, which a reader of the README does not see |
 | Which reads hold `written` | The README says, format by format, whether an accepted read holds `written`, and the hub's `check.py` gives the format the same. A format may write values, through `value` cases, while its reads hold none, as ltr8-number's `rational`: a port whose host type reduces a rational and one that keeps the terms as read write two texts for a read of `6/4`, so its write is asked through `value` cases alone. The owner's words: "For languages without Rational I don't think we should be requiring calculation." The manager's reading of what follows from them, for the owner to confirm (ltr8-io/ltr8-io-standards#102) | `written` beside every read of a format that writes, which would hold every port to one host's reduction |
 | A bound of a text's exact value | A step that judges the text's exact value, where the value read is rounded, is a spelling out of bounds, which the README names under `## The bounds of a text's exact value`: in ltr8-number's `at-a-bound.binary64.rounded.85`, the text `1.99999999999999988897769753748434595763683319091796875` is a multiple of the case's step and is read, and the value's text `2` is not, so the write of the value read is refused for `multiple_of`. Such a bound has no default. The suite states the read of `written` under the case's options, refused for that bound, and a reader finds it by format, options and text among the cases refused for that bound, so that an accepted case is never its own partner, so that it computes no step and no case gains a key, which a reader of the third would not know. The manager's reading, for the owner to confirm (ltr8-io/ltr8-io-standards#102) | A reader that computes the step, which needs exact arithmetic of each; or a key naming the partner case |
+| A spelling out of bounds of `max_length` | The parser that writes `written` holds `max_length` at the format's ceiling, eight times its default, whether the case sets the bound or holds it by its default, and not unset: unset, it holds the default, which `written` may break too. ltr8-number's `choice-length-limit.higher.11` reads a `complex` of 129 code points under a `max_length` of 129 and writes it in 130, and `.19` an `integer` of 129 in 153: the parser with `max_length` left out holds 128, and refuses both. Where `written` is longer than the ceiling, no parser reads it, and the reader asks the refused write alone: `.57`, `.65`, `choice-length-limit.decimal-value.95` and `choice-integer-size.integer.signed-3401.6` write 1,025 or 1,231 code points past a ceiling of 1,024. A bound but `max_length` keeps the rule it had: left out where the case sets it, and the refused write alone where it holds by its default. The ceiling is the spelling's alone: the read again of a value refused for a constraint, and its write again, take none. The manager's reading, for the owner to confirm (ltr8-io/ltr8-io-standards#102) | `max_length` left out, which holds its default and refuses a `written` past it; or the refused write alone, which asks no write of `written` at all |
+| The read back of `written` | Wherever a reader asks a parser to write `written`, in the Accepted answer and in a spelling out of bounds, it asks the same parser to read `written`, and holds the value it reads to the value the case's read gave: the same value, as the rule of a write says, and not the same form. ltr8-number's `complex` states `accepted` as a form, a part not written absent and a magnitude as written, and writes both parts always: `choice-complex.strict.3` reads `4i` and writes `0+4i`, whose read is another form of the same two parts, which that README says a read back gives. A hub whose `accepted` is a form says what a read back of it gives. A `value` case is no part of this, since its write may round. The shared tool holds no read of a hub's, and judges none of this. The manager's reading, for the owner to confirm (ltr8-io/ltr8-io-standards#102) | The read back held to the form of `accepted`, which 409 of ltr8-number's 492 accepted `complex` cases that hold `written` break; or no read back asked, which leaves a `written` no parser reads unjudged |
+| A `max_length` past its ceiling | Builds no parser: a case that sets one holds no `input`, `octets` or `value`, and is refused its options, and the hub's checker holds it. So no parser reads a text longer than the ceiling of a `max_length` on the text, and none writes one. Every hub's suite holds it already, by the rule of the length limits (`length-limits.md`). The manager's reading, for the owner to confirm (ltr8-io/ltr8-io-standards#102) | Left to each hub's own check of an option's value, which the shared checker does not see |
+| The contract in a hub's README | Held by the hub's own `check.py`, by the digest of the version's contract that the shared code carries, and by `sync.py --check` here: an edit to it in a hub fails that hub's own check, in its CI. A marker is a whole line, once: a marker quoted within a line of prose is none, in the check and in `sync.py`. A hub whose contract is of an earlier amendment of the version fails the check, and its manager runs the sync. Found by the assessments of 2026-12-28 | `sync.py --check` alone, which runs only where a clone of every hub is beside it, and in no hub's CI |
+| A section or a row given twice, and a table of no row | A fault of the hub's checker: a heading given twice, of each section of the README it reads; a row of a family, a capability, a limit or a ceiling given twice; and a table of no row, which is written as the section's sentence of none, or as no section. A table of no row is a fault in the table of ceilings and under `## The choices`, `## The limits`, `## The writer's reasons`, `## The writer's options`, `## The bounds of a run of digits`, `## The bounds of a text's exact value` and `## The constraints no write breaks`. The tables of families and of capabilities have no such fault of their own, since every file of the suite and both capabilities of an answer have a row there, and a table of none is a fault of a row missing. Found by the assessments of 2026-12-28 | The last one read, which hides a row from the checker that a reader may take |
 | A writer's reason no case can state | Its row's last cell begins `no case:` and says why: a value no file of the suite can hold, as ltr8-http-structuredfields' Byte Sequence of more than 134,217,728 octets. No case states it, it marks no capability, no port declares it, and each port's own tests hold it. The mark is for a value a file cannot hold, not for a reason no case was written for. Point 3 is that a write's refusal is stated by the suite; this is the one case the suite cannot state. The manager's reading of point 3, for the owner to confirm (ltr8-io/ltr8-io-standards#102) | A case for each, which no file can hold; or the reason left out of the table, so that nothing names it |
 | A reason no value of the suite's shape can reach | No writer's reason of the suite, and no row: a reason a port's write gives only for a host value that the README's shape cannot state, as ltr8-datetime's Java gives `OFFSET_SECONDS` for an offset with seconds, where the shape holds whole minutes, and `DAYS` for a period with days, where the value is its months (ltr8-io/ltr8-datetime#62). The hub's `docs/differences.md` names it, and the port's own tests hold it. A value the shape can state is no such value, however rare, and its reason takes a row and a case. The manager's reading of point 3, for the owner to confirm (ltr8-io/ltr8-io-standards#102) | A row marked `no case:`, which is for a value no file can hold and not for one the shape cannot state; or a wider shape, holding a value no other host may have |
 | A value written, judged by the hub's own means | Where a hub's `check.py` gives a format a `write`, its own means of a write of a value under options, the shared checker holds every `value` case of the format to it, both ways: written or refused, for which reason or constraint, which text and which count. Without one it judges no write. The means is the hub's second, beside its generator, and the shared tool only compares. ltr8-datetime's pilot wrote a check of its own, which judged one direction and whose early exit hid the shared checker's faults (ltr8-io/ltr8-datetime#62). The manager's reading, for the owner to confirm (ltr8-io/ltr8-io-standards#102) | Each hub's own check of its values; or the shared checker judging writes itself, which needs every format's rules |
@@ -294,8 +302,8 @@ and a write, a length of two units is a length on the text. A read whose text br
 refused for a constraint on the text, and is not read again. A read whose text is within the bound
 is refused for a constraint on the value, which broke it: it is read again and written again
 (Judging a case, Refused, with a constraint), the length left out holding its default, or the figure
-this README gives the read again, and the write's refusal is taken by its constraint and a count
-that breaks the case's bound, since the case states none.
+this README gives the read again, and not its ceiling, and the write's refusal is taken by its
+constraint and a count that breaks the case's bound, since the case states none.
 
 ## Judging a case
 
@@ -342,7 +350,9 @@ of the writer's options does not. The reader holds each answer to the case:
   the reader reads the text again with the case's options, leaving out each that names a constraint
   on the value. One that names a constraint on the text stays, and so does one that says how a text
   is read. The reader then asks the judgement of that value by all the case's options, and writes
-  that value through every write of the parser made with them all. Each write refuses as the rule of
+  that value through every write of the parser made with them all, and of no other: no bound is
+  lifted for the write again, as a spelling out of bounds lifts one, and nothing it refuses is read
+  back. Each write refuses as the rule of
   a write (below) says, in the read's order: the reader takes the case's constraint, with the case's
   `count` where it holds one, and of a length of two units the case holds no count for, with a count
   that breaks the case's bound, or a refusal for a length that the case sets, which the text the
@@ -358,16 +368,22 @@ of the writer's options does not. The reader holds each answer to the case:
   is judged and a write chooses its own spelling, nor where no read of the port gives the value, as
   where each holds the rule that is broken, or where the text, read without the constraint, is
   refused. Where a constraint left out is itself a length, its default holds in the read again, as
-  for any option the case does not set; where this README says the read again sets it to a figure of
-  its own, as the format's greatest length, the reader reads again so.
+  for any option the case does not set, and not its ceiling; where this README says the read again
+  sets it to a figure of its own, as the format's greatest length, the reader reads again so.
 - **Refused, the options.** Making the parser with the case's options is refused. This is a
   verdict alone: a case never states why options admit nothing, and the names a port gives to why
   are its own, in its language's idiom.
-- **Accepted.** Every read accepts, and the value read equals `accepted` as this README says for
-  the format; the judgement of it by the case's options names nothing. Where the case holds
-  `written`, every write of the parser the case is asked of, given the value read, writes exactly
-  that text, but where the case is a spelling out of bounds (below). A format that answers whether
-  answers `true` or `false` through every read, as `accepted` states.
+- **Accepted.** Every read accepts, and the value read equals `accepted` as this README says for the
+  format; the judgement of it by the case's options names nothing. Where the case holds `written`,
+  every write of the parser the case is asked of, given the value read, writes exactly that text,
+  but where the case is a spelling out of bounds (below). Wherever a reader asks a parser to write
+  `written`, here and in a spelling out of bounds, it asks that same parser to read `written`, and
+  holds the value it reads to the value the case's read gave, as the rule of a write says: the same
+  value. The equality is of the values, as this README states them. Where `accepted` states a form
+  and not only a value, as of a part not written or a magnitude as written, the read back is held to
+  what this README says a read back of the form gives, and not to the form: a hub whose `accepted`
+  is a form states that in its README. A `value` case is no part of this: its write may round. A
+  format that answers whether answers `true` or `false` through every read, as `accepted` states.
 - **A value.** The reader makes the port's value from `value`, as this README says, and writes it
   through every write of the parser the case is asked of: each writes exactly `written`, or each
   refuses as `refused` states. A refusal with a reason gives that reason; one with a constraint
@@ -410,11 +426,22 @@ run of digits, and the reason a run out of bounds gives, under the heading
 `## The bounds of a run of digits`, outside this contract, in a table of `Option`, `Of` and
 `Reason`: the option in backquotes, the formats, each in backquotes, and the reason, a reason of a
 read, in backquotes. The hub's checker holds the table and the bounds its `check.py` names to each
-other. A hub whose formats bound no run of digits has no such section. Where the case sets the
-bound, the parser made with the case's options but that one writes exactly `written`. Where the
-bound is a default, the reader asks of `written` the refused write alone, since the case states no
-figure to lift the default to. A length that this README says counts the value judges no spelling,
-and is no part of this exception: the value read is the value written.
+other. A hub whose formats bound no run of digits has no such section.
+
+The parser that writes `written` is made with the case's options, each bound that `written` breaks
+lifted: a `max_length` on the text, which the case sets or which holds by its default, to the
+format's ceiling (A limit), since no parser of the format is made with more, and any other bound
+that the case sets, a `min_length`, a `length`, a bound on a run of digits or of a text's exact
+value, left out. It writes exactly `written`, and reads `written` back as the value read (Accepted).
+Where `written` is longer than the ceiling, no parser can be made that reads it; where this README
+states no ceiling for the case's options, as where each row of the format in the table of ceilings
+names a `with` option the case does not set, the case has no figure to lift `max_length` to; and
+where it breaks a bound but `max_length` that holds by its default, the case states no figure to
+lift the default to: then the reader asks the refused write alone, and no parser is asked to write
+`written` or to read it back. A length that this README says counts the value judges no spelling,
+and is no part of this exception: the value read is the value written. The ceiling is this
+exception's alone: the read again of a value refused for a constraint, and its write again, take
+none (Refused, with a constraint).
 
 A bound may judge a text's exact value where the value read is rounded, as a step does: a text that
 is a multiple of the step may be read as a value whose own text is not. This README names each such
@@ -423,16 +450,16 @@ in a table of `Option` and `Of`: the option in backquotes, and the formats, each
 a bound has no default. The hub's checker holds the table and the bounds its `check.py` names to
 each other, and faults such a bound that has a default. For an accepted case that sets such a bound
 and holds `written`, the parser made with the case's options but that one writes exactly `written`,
-and the write under the case's options follows the rule of a write: it refuses as the read of
-`written` under those options refuses. The suite states that read. Where the write is refused, it
-holds a case of the same format and options whose `input` is that `written`, and whose `refused` is
-that bound alone. A reader looks for it by its format, its options and its text among the cases
-refused for that bound: the accepted case itself, whose `written` may be its `input`, is none, and
-nor is a case of another format or of other options. Where there is one so refused, the reader
-expects the write of the value read refused for that constraint, and compares no count; where there
-is none, the write writes `written`. A reader computes no step. Where the hub gives its own `write`,
-the hub's checker holds that each accepted case whose value it refuses for such a bound has that
-case.
+and reads it back as the value read (Accepted), and the write under the case's options follows the
+rule of a write: it refuses as the read of `written` under those options refuses. The suite states
+that read. Where the write is refused, it holds a case of the same format and options whose `input`
+is that `written`, and whose `refused` is that bound alone. A reader looks for it by its format, its
+options and its text among the cases refused for that bound: the accepted case itself, whose
+`written` may be its `input`, is none, and nor is a case of another format or of other options.
+Where there is one so refused, the reader expects the write of the value read refused for that
+constraint, and compares no count; where there is none, the write writes `written`. A reader
+computes no step. Where the hub gives its own `write`, the hub's checker holds that each accepted
+case whose value it refuses for such a bound has that case.
 
 **A write of a text.** For every case with `input`, a port that has a write of a text asks it of the
 parser the case is asked of. Where the case is accepted, the write appends the input exactly as
@@ -612,8 +639,9 @@ it.
   backquotes, and the formats it applies to. A hub with no limit says `No refusal of this library
   is a limit.` in its place. A second table, of `` `max_length` of ``, `Default` and `Ceiling`,
   gives the ceiling of each format that holds a `max_length`, eight times its default. A row's
-  first cell names its formats, each in backquotes, and may go on with `with` and options, each in
-  backquotes: its default is then a case's only where the case sets each of those options.
+  first cell names its formats, each in backquotes, and may go on with `with` and one or more
+  options, each in backquotes, each an option of each of its formats: its default and its ceiling
+  are then a case's only where the case sets each of those options, to other than `false`.
 - A limit is a refusal of a read: its remedy is another reader. A writer's reason that is no
   reason of a read is no limit, and a row of one is a fault. A write refused for a limit's
   constraint, or for a limit's reason that is no writer's reason, gives the port's limit refusal,
@@ -623,9 +651,16 @@ it.
 - A reader maps the list onto its port's kind of refusal, and the cases need no other key. A
   limit's bound is the figure the list states. A refusal for a `max_length` at its ceiling holds
   its `count` as every refusal for a length does.
+- A `max_length` past its ceiling builds no parser: a case that sets one holds no `input`, `octets`
+  or `value`, and is refused its options. So no parser reads a text longer than the ceiling of a
+  `max_length` on the text, and none writes one: a case states of such a text a refusal alone, of a
+  read, of a write of a value, or of the write of the value read where its `written` is past the
+  ceiling (Judging a case, A spelling out of bounds).
 - The hub's checker holds the list to the suite: each reason or constraint is one of each format
   the row reads, and a text of each format is refused with it; each ceiling is eight times its
-  default; and each format with a `max_length` has a row.
+  default, and each option a row names after `with` is one of its formats; each format with a
+  `max_length` has a row, whose default the hub's `check.py` names; and a case that sets a
+  `max_length` past its ceiling holds no subject.
 
 ## Families
 
@@ -635,7 +670,8 @@ departs from its standard, is named `choice-…`, and its row in this README's t
 document that makes the choice. Where such a choice is met within a family of the standard's
 answers, this README lists it instead, under the heading `## The choices`, in a table of one row a
 choice whose last cell names, each in backquotes, the ids of the cases that rest on it; the hub's
-checker holds each id to the suite. Every other answer is the standard's.
+checker holds each id to the suite. A hub with no such choice has no such section. Every other
+answer is the standard's.
 
 A case on which a port and the standard, or the suite's own derivation, disagree is not in the
 suite. It is in `../disputed/`, laid out as a family's file, each case holding after its other keys
@@ -724,15 +760,36 @@ copies into no hub:
   refused within the bound it sets and one within its default. In chosen tests it adds a constraint
   no write breaks, a format that writes values while its reads hold no `written`, and a format that
   rounds what it reads, with a step of the text's exact value and a `write` of its own. A `Format`
-  given a field of version 2 must stop with the message of what the field became.
+  given a field of version 2 must stop with the message of what the field became. Its README holds
+  the contract above between the markers, and a test holds the digest the tool carries to it, so
+  that a change to the contract that leaves the digest as it was fails here and not in a hub. Its
+  wrong variants give each section the checker reads twice, a row of a family, a capability, a
+  limit and a ceiling twice, each table of no row, a ceiling's row with an option of no format of
+  it and with `with` and no option, a `max_length` past its ceiling beside a subject and in a
+  disputed case, and the contract edited, without a marker, with the markers twice, a lone first
+  marker after the last, and the markers in the wrong order; and its right variants a marker
+  quoted within a line before the contract and after it.
 - `test_sync.py` runs `sync.py` on copies of a small hub in a directory of its own: at the current
   version and at a version kept, moved from one to the other, and with its README's line broken in
-  each way `sync.py` refuses. `--check` must write nothing.
+  each way `sync.py` refuses, its markers among them: given twice, in the wrong order, and only
+  quoted within a line. A marker quoted within a line beside the contract is kept, and the contract
+  is written between the lines that are markers. `--check` must write nothing.
 
 They need Python 3.11 and nothing else, and a checkout of this repository: `test_sync.py` reads
 the contract and the versions kept around it. From `conformance/tools/` of the checkout,
 `python3 -m unittest` runs them, and `ruff check` and `ruff format --check` lint them with the
 settings beside them.
+
+`spelt_options` and `length_ceilings` in `ltr8cases.py` state the rule of a spelling out of bounds
+of a length: the options of the parser that writes an accepted case's `written`, a `max_length` it
+breaks at the format's ceiling and another bound it breaks that the case sets left out, or none
+where only the refused write is asked. No check of a hub calls `spelt_options`; it is there for a
+port's reader to be held against, as the two below are.
+
+A hub's `check.py` gives `main_check` the faults its own checks found, as `hub_faults`, so that the
+last line it prints says no fault only where neither the hub's checks nor the shared check found
+one, and the run exits 1 where either did. A hub that gives none has the line name the shared
+check, whose verdict it is, so that it does not say no fault below the hub's own faults.
 
 `rewrite_refusals` and `takes_rewrite` in `ltr8cases.py` state the rule of a value refused for a
 constraint and written again: what a port's reader takes from that write. Of a length of two units,
@@ -785,3 +842,18 @@ breaks a reader of the third on a hub's `main`: the first is the hub's checker's
 alone; the second says what the tool already held, format by format; and no hub's `main` holds a
 case of the third, which only ltr8-number's floats, not yet merged, hold. The hubs are synced again
 after it.
+
+It was amended in place a fifth time on 2026-12-29, by ltr8-io/ltr8-io-standards#110, when all ten
+hubs' `main` were written to it: a spelling out of bounds of `max_length`, written at the format's
+ceiling where the case sets the bound or holds it by its default, and asked only as the refused
+write where `written` is past the ceiling or the README states no ceiling for the case's options; a
+`max_length` past its ceiling, which builds no parser; and the read back of `written`, asked of the
+parser that writes it and held to the same value, not to the form of `accepted`. In the shared code
+alone, a hub's own check holds the contract between the markers, each a whole line, a section or a
+row given twice and a table of no row are faults, a ceiling's row names options of its formats alone
+and names one after each `with`, and `main_check` takes the hub's own faults. `sync.py` takes a
+marker only as a whole line. No stated case of a hub's `main` changes its answer. A reader of the
+fourth asks less of seven cases whose `max_length` holds by its default, five of ltr8-number and one
+each of ltr8-http and ltr8-http-structuredfields, of which the reader now asks a write at the
+ceiling too; and it could not pass six of ltr8-number whose case sets the bound, which the parser
+with `max_length` left out, at its default, refuses. The hubs are synced again after it.

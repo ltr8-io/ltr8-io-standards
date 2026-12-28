@@ -54,10 +54,27 @@ CODE_VERSION = re.compile(r"^VERSION = ([1-9][0-9]*)$", re.MULTILINE)
 CONTRACT_VERSION = re.compile(r"^This is version ([1-9][0-9]*) of the case format\.", re.MULTILINE)
 
 
+def span(text: str) -> tuple[int, int] | None:
+    """Where the contract is within a text: from the start of the one line that is its first
+    marker to the end of the one line that is its last, after it. A marker quoted within a line
+    is no marker. None where either is not one whole line, once, or the last is before the
+    first."""
+    lines = text.split("\n")
+    if lines.count(BEGIN) != 1 or lines.count(END) != 1:
+        return None
+    first, last = lines.index(BEGIN), lines.index(END)
+    if first > last:
+        return None
+    start = sum(len(line) + 1 for line in lines[:first])
+    return start, sum(len(line) + 1 for line in lines[:last]) + len(END)
+
+
 def block(text: str) -> str:
     """The contract within a text: from its first marker to its last, both held."""
-    start = text.index(BEGIN)
-    return text[start : text.index(END) + len(END)]
+    found = span(text)
+    if found is None:
+        raise ValueError(f"no one line {BEGIN} before one line {END}")
+    return text[found[0] : found[1]]
 
 
 def contract() -> str:
@@ -96,16 +113,17 @@ def shared(version: int, latest: int) -> tuple[bytes, str] | str:
 def stated_version(readme: str) -> int | None:
     """The version a hub's README states on its one line before the contract; None where it states
     none, or more than one."""
-    head = readme[: readme.index(BEGIN)] if BEGIN in readme else readme
+    found = span(readme)
+    head = readme[: found[0]] if found else readme
     found = [int(m[1]) for m in map(VERSION_LINE.match, head.splitlines()) if m]
     return found[0] if len(found) == 1 else None
 
 
 def with_contract(readme: str, common: str) -> str | None:
-    if BEGIN not in readme or END not in readme:
+    found = span(readme)
+    if found is None:
         return None
-    start = readme.index(BEGIN)
-    return readme[:start] + common + readme[readme.index(END) + len(END) :]
+    return readme[: found[0]] + common + readme[found[1] :]
 
 
 def hubs_directory() -> Path:
@@ -147,7 +165,9 @@ def sync_hub(name: str, hub: Path, latest: int, check: bool, faults: list[str]) 
                 print(f"{name}: wrote conformance/tools/{target}")
     synced = with_contract(current_readme, common)
     if synced is None:
-        faults.append(f"{name}: conformance/cases/README.md holds no {BEGIN} ... {END}")
+        faults.append(
+            f"{name}: conformance/cases/README.md holds no one line {BEGIN} before one line {END}"
+        )
     elif synced != current_readme:
         if check:
             faults.append(

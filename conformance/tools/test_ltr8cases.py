@@ -9,6 +9,7 @@ from __future__ import annotations
 import contextlib
 import copy
 import dataclasses
+import hashlib
 import io
 import itertools
 import json
@@ -22,8 +23,11 @@ from fractions import Fraction
 from pathlib import Path
 
 import ltr8cases as lc
+import sync
 
 HERE = Path(__file__).resolve().parent
+# The contract of docs/case-format.md, from its first marker to its last, as sync.py writes it.
+CONTRACT = sync.contract()
 
 # The hub's check.py, as source: the tests run it, and the plant reads it from beside the tool.
 CHECK = """
@@ -335,13 +339,14 @@ DISPUTED = [
     },
 ]
 
-README = """# Cases
+README = (
+    """# Cases
 
 The cases are written to version 3 of the case format.
 
-<!-- common: begin -->
-The contract.
-<!-- common: end -->
+"""
+    + CONTRACT
+    + """
 
 ## The families
 
@@ -403,6 +408,7 @@ The contract.
 |---|---|---|
 | `max_digits` | `word` | `DIGIT` |
 """
+)
 
 
 class Hub:
@@ -1591,7 +1597,7 @@ WRONG: list[tuple[str, Callable[[Hub], None], str]] = [
         "the version line in the contract",
         both(
             editing("The cases are written to version 3 of the case format.\n\n<!--", "<!--"),
-            editing("The contract.", "The cases are written to version 3 of the case format."),
+            editing(lc.BEGIN + "\n", lc.BEGIN + "\n" + VERSION_LINE),
         ),
         "no one line before the contract",
     ),
@@ -1717,7 +1723,7 @@ WRONG: list[tuple[str, Callable[[Hub], None], str]] = [
     ),
     (
         "no section of the bounds of a run of digits",
-        editing("## The bounds of a run of digits", "## Digits"),
+        editing("\n## The bounds of a run of digits\n", "\n## Digits\n"),
         "no section '## The bounds of a run of digits'",
     ),
     (
@@ -1770,7 +1776,7 @@ WRONG: list[tuple[str, Callable[[Hub], None], str]] = [
     ),
     (
         "no section of the writer's reasons",
-        editing("## The writer's reasons", "## The writers reasons"),
+        editing("\n## The writer's reasons\n", "\n## The writers reasons\n"),
         'no section "## The writer\'s reasons"',
     ),
     (
@@ -1827,7 +1833,7 @@ WRONG: list[tuple[str, Callable[[Hub], None], str]] = [
     ),
     (
         "no section of the writer's options",
-        editing("## The writer's options", "## The writers options"),
+        editing("\n## The writer's options\n", "\n## The writers options\n"),
         'no section "## The writer\'s options"',
     ),
     (
@@ -1877,7 +1883,7 @@ WRONG: list[tuple[str, Callable[[Hub], None], str]] = [
     ),
     (
         "no section of the limits",
-        editing("## The limits", "## Limits"),
+        editing("\n## The limits\n", "\n## Limits\n"),
         "no section '## The limits'",
     ),
     (
@@ -1962,6 +1968,169 @@ WRONG: list[tuple[str, Callable[[Hub], None], str]] = [
         "no ceiling row",
         editing("| `addr`, with `wide` | 8 | 64 |\n", ""),
         "no max_length row for addr",
+    ),
+    # The ceilings of max_length
+    (
+        "a max_length past its ceiling beside a text",
+        adding(
+            {
+                "id": "w.past-ceiling",
+                "format": "word",
+                "options": {"max_length": 65},
+                "input": "abc",
+                "accepted": {"w": "abc"},
+                "written": "abc",
+            }
+        ),
+        "w: case w.past-ceiling: a max_length of 65, past its ceiling of 64, builds no parser",
+    ),
+    (
+        "a max_length past its ceiling beside a value",
+        setting("w.v-options", "options", {"max_length": 65}),
+        "w: case w.v-options: a max_length of 65, past its ceiling of 64, builds no parser",
+    ),
+    (
+        "a max_length past a qualified ceiling beside a text",
+        setting("a.wide-long", "options", {"max_length": 65, "wide": True}),
+        "a: case a.wide-long: a max_length of 65, past its ceiling of 64, builds no parser",
+    ),
+    (
+        "a ceiling's row with an option that is not of its format",
+        editing("| `addr`, with `wide` | 8 | 64 |", "| `addr`, with `narrow` | 8 | 64 |"),
+        "README.md: the max_length row of addr is with narrow, no option of addr",
+    ),
+    (
+        "a ceiling's row with an option of another format alone",
+        editing("| `word`, `blob` | 8 | 64 |", "| `word`, `blob`, with `allow_upper` | 8 | 64 |"),
+        "README.md: the max_length row of blob is with allow_upper, no option of blob",
+    ),
+    (
+        "a ceiling's row with `with` and no option after it",
+        editing("| `addr`, with `wide` | 8 | 64 |", "| `addr`, with | 8 | 64 |"),
+        "README.md: the max_length row of ['addr'] is with no option",
+    ),
+    (
+        "a disputed case past its ceiling",
+        lambda h: h.disputed[0].__setitem__("options", {"max_length": 65}),
+        "case w.disputed: a max_length of 65, past its ceiling of 64, builds no parser",
+    ),
+    (
+        "the choices with a table of no row",
+        editing("| A word of three letters | `w.ok` |\n", ""),
+        "README.md: ## The choices has a table of no row, where none has no section",
+    ),
+    (
+        "a ceiling's row whose default check.py does not name",
+        replace_format("blob", defaults=frozenset()),
+        "README.md: the max_length row gives blob a default, which check.py does not name",
+    ),
+    (
+        "a table of ceilings of no row",
+        editing("| `word`, `blob` | 8 | 64 |\n| `addr`, with `wide` | 8 | 64 |\n", ""),
+        "README.md: the table of ceilings under '## The limits' has no row",
+    ),
+    # A section given twice, a row given twice and a table of no row
+    *(
+        (
+            f"{heading} given twice",
+            lambda hub, heading=heading: setattr(hub, "readme", hub.readme + f"\n{heading}\n"),
+            f"README.md: {heading} is given 2 times",
+        )
+        for heading in (
+            lc.CAPABILITIES,
+            lc.CHOICES,
+            lc.LIMITS,
+            lc.WRITER_REASONS,
+            lc.WRITER_OPTIONS,
+            lc.DIGIT_BOUNDS,
+        )
+    ),
+    (
+        "a capability's row given twice",
+        editing("| `octets` | 2 |\n", "| `octets` | 2 |\n| `octets` | 2 |\n"),
+        "README.md: the capability octets has two rows",
+    ),
+    (
+        "a capability's row given twice with another figure",
+        editing("| `octets` | 2 |\n", "| `octets` | 3 |\n| `octets` | 2 |\n"),
+        "README.md: the capability octets has two rows",
+    ),
+    (
+        "a family's row given twice",
+        editing("| [`a`](a.json) | 2 |\n", "| [`a`](a.json) | 2 |\n| [`a`](a.json) | 2 |\n"),
+        "README.md: a has two rows in the table of families",
+    ),
+    (
+        "a limit's row given twice",
+        editing("| `LONG` | `word` | a word | 4 |", "| `LONG` | `word` | a word | 4 |\n" * 2),
+        "README.md: the limit LONG of word is given twice",
+    ),
+    (
+        "a limit's row that names its format twice",
+        editing("| `LONG` | `word` | a word | 4 |", "| `LONG` | `word`, `word` | a word | 4 |"),
+        "README.md: the limit LONG of word is given twice",
+    ),
+    (
+        "the limits with a table of no row",
+        editing("| `LONG` | `word` | a word | 4 |\n", ""),
+        "README.md: ## The limits has a table of no row, where none says",
+    ),
+    (
+        "the writer's reasons with a table of no row",
+        editing(
+            W_ROW + "| `SAME` | `word` | two letters the same, which a read refuses too |\n", ""
+        ),
+        "README.md: ## The writer's reasons has a table of no row, where none says",
+    ),
+    (
+        "the writer's options with a table of no row",
+        editing(O_ROW, ""),
+        "README.md: ## The writer's options has a table of no row, where none says",
+    ),
+    (
+        "the bounds of a run of digits with a table of no row",
+        editing(D_ROW, ""),
+        "README.md: ## The bounds of a run of digits has a table of no row, where none has no",
+    ),
+    # The contract between the markers
+    (
+        "the contract edited in the hub",
+        editing("\n## Discovery\n", "\n## Discovery of the suite\n"),
+        "README.md: the contract between the markers is not the contract of version 3 as it stands",
+    ),
+    (
+        "the contract with a line added at its end",
+        editing("\n" + lc.END, "\n.\n" + lc.END),
+        "README.md: the contract between the markers is not the contract of version 3 as it stands",
+    ),
+    (
+        "no end marker",
+        editing(lc.END, ""),
+        "README.md: no one line '<!-- common: begin -->' before one line '<!-- common: end -->'",
+    ),
+    (
+        "the markers given twice",
+        lambda hub: setattr(hub, "readme", hub.readme + CONTRACT + "\n"),
+        "README.md: no one line '<!-- common: begin -->' before one line '<!-- common: end -->'",
+    ),
+    (
+        "the markers in the wrong order",
+        lambda hub: setattr(
+            hub,
+            "readme",
+            hub.readme.replace(lc.BEGIN, "@@").replace(lc.END, lc.BEGIN).replace("@@", lc.END),
+        ),
+        "README.md: no one line '<!-- common: begin -->' before one line '<!-- common: end -->'",
+    ),
+    (
+        "a lone first marker after the last",
+        lambda hub: setattr(hub, "readme", hub.readme + lc.BEGIN + "\n"),
+        "README.md: no one line '<!-- common: begin -->' before one line '<!-- common: end -->'",
+    ),
+    (
+        "a marker within a line",
+        editing(lc.BEGIN + "\n", lc.BEGIN + " \n"),
+        "README.md: no one line '<!-- common: begin -->' before one line '<!-- common: end -->'",
     ),
     # The suite
     ("no file", lambda h: h.cases.clear(), "no *.json in"),
@@ -2048,6 +2217,64 @@ class TestChecker(unittest.TestCase):
             ),
             # A spelling out of bounds under a default is the exception, and no fault.
             ("a spelling out of bounds under a default", setting("w.ok", "written", "abcdefghi")),
+            # A written past the ceiling: the write is refused, and no parser writes it.
+            ("a written past the ceiling", setting("w.exception", "written", "a" * 65)),
+            # A max_length at its ceiling builds a parser.
+            ("a max_length at its ceiling", setting("w.v-options", "options", {"max_length": 64})),
+            # Options past the ceiling build no parser, which a case of no subject states.
+            (
+                "a max_length past its ceiling refused its options",
+                both(
+                    adding(
+                        {
+                            "id": "w.past-ceiling",
+                            "format": "word",
+                            "options": {"max_length": 65},
+                            "refused": {"options": True},
+                        }
+                    ),
+                    editing("| [`w`](w.json) | 28 |", "| [`w`](w.json) | 29 |"),
+                    editing("| Total | 40 |", "| Total | 41 |"),
+                ),
+            ),
+            # A ceiling qualified by an option holds of no case that does not set it.
+            (
+                "a max_length past a qualified ceiling, without its option",
+                both(
+                    setting("a.wide-long", "options", {"max_length": 65}),
+                    setting("a.wide-long", "input", "x" * 66),
+                    refusing("a.wide-long", {"constraint": "max_length", "count": 66}),
+                ),
+            ),
+            # A marker quoted within a line, before the contract or after it, is no marker.
+            (
+                "a marker quoted before the contract and after it",
+                both(
+                    editing(lc.BEGIN + "\n", f"It runs from `{lc.BEGIN}`.\n\n{lc.BEGIN}\n"),
+                    editing(lc.END + "\n", f"{lc.END}\n\nIt ends at `{lc.END}`.\n"),
+                ),
+            ),
+            # One limit of two formats, a row of each.
+            (
+                "a limit of two formats in two rows",
+                both(
+                    replace_format("blob", reasons={"CHAR": True, "LONG": False}),
+                    editing(
+                        "| `LONG` | `word` | a word | 4 |",
+                        "| `LONG` | `word` | a word | 4 |\n| `LONG` | `blob` | a blob | 4 |",
+                    ),
+                    adding(
+                        {
+                            "id": "b.limit",
+                            "format": "blob",
+                            "input": "zzzz",
+                            "refused": {"reason": "LONG"},
+                        }
+                    ),
+                    editing("| [`b`](b.json) | 6 |", "| [`b`](b.json) | 7 |"),
+                    editing("| Total | 40 |", "| Total | 41 |"),
+                ),
+            ),
         ]
         for name, change in right:
             with self.subTest(name):
@@ -2400,6 +2627,65 @@ class TestChecker(unittest.TestCase):
         )
         assert lc.length_bound({"format": "word"}, "min_length", defaults) is None
 
+    def test_length_ceilings(self) -> None:
+        ceilings = lc.length_ceilings(README.splitlines())
+        assert ceilings == {
+            "word": (64, frozenset()),
+            "blob": (64, frozenset()),
+            "addr": (64, frozenset({"wide"})),
+        }, ceilings
+        assert lc.length_ceiling({"format": "addr"}, ceilings) is None
+        assert lc.length_ceiling({"format": "addr", "options": {"wide": True}}, ceilings) == 64
+        assert lc.length_ceiling({"format": "addr", "options": {"wide": False}}, ceilings) is None
+        # A row of two cells is no row of the table.
+        row = "| `addr`, with `wide` | 8 | 64 |"
+        lines = README.replace(row, row + "\n| `yes` | 8 |").splitlines()
+        assert "yes" not in lc.length_ceilings(lines), lc.length_ceilings(lines)
+        assert "yes" not in lc.length_defaults(lines), lc.length_defaults(lines)
+        assert lc.length_ceiling({"format": "yes"}, ceilings) is None
+
+    def test_spelt_options(self) -> None:
+        """The parser that writes an accepted case's written: a max_length it breaks, set or by
+        its default, at the ceiling; another bound it breaks that the case sets left out; and none
+        where it is past the ceiling, or breaks another bound held by its default."""
+        lines = README.splitlines()
+        defaults, ceilings = lc.length_defaults(lines), lc.length_ceilings(lines)
+        word, blob = SPEC.formats["word"], SPEC.formats["blob"]
+
+        def spelt(written: str, fmt: lc.Format = word, **options) -> dict | None:
+            case = {"format": fmt.name, "input": "abc", "accepted": {"w": "abc"}}
+            case = {**case, "written": written, **({"options": options} if options else {})}
+            return lc.spelt_options(case, fmt, defaults, ceilings)
+
+        assert spelt("abc") == {}, "no spelling out of bounds: the case's own options"
+        assert spelt("abc", allow_upper=True) == {"allow_upper": True}
+        assert spelt("abcd", max_length=3) == {"max_length": 64}, "set"
+        assert spelt("abcd", max_length=3, set=["x"]) == {"max_length": 64, "set": ["x"]}
+        assert spelt("a" * 9) == {"max_length": 64}, "by its default"
+        assert spelt("a" * 64, max_length=3) == {"max_length": 64}, "at the ceiling"
+        assert spelt("a" * 65, max_length=3) is None, "past the ceiling, set"
+        assert spelt("a" * 65) is None, "past the ceiling, by its default"
+        assert spelt("ab", min_length=3) == {}, "another bound set, left out"
+        assert spelt("abcd", length=3) == {}
+        assert spelt("a" * 9, length=3) == {"max_length": 64}, "two bounds, each lifted"
+        assert spelt("ab", min_length=3, max_length=5) == {"max_length": 5}
+        # A bound on the value judges no spelling.
+        assert spelt("AQIDBAUGBwgJ", blob, max_length=1) == {"max_length": 1}
+        addr = {"format": "addr", "options": {"max_length": 3}, "input": "xxx", "accepted": "xxx"}
+        assert lc.spelt_options({**addr, "written": "xxxx"}, SPEC.formats["addr"], {}, {}) is None
+        assert lc.spelt_options({**addr, "written": "xxx"}, SPEC.formats["addr"], {}, {}) == {
+            "max_length": 3
+        }
+        assert lc.spelt_options({"format": "word", "input": "a"}, word, defaults, ceilings) is None
+
+    def test_contract_digest(self) -> None:
+        """The digest the tool carries is of the contract of docs/case-format.md, as sync.py writes
+        it into each hub's README."""
+        digest = hashlib.sha256(CONTRACT.encode("utf-8")).hexdigest()
+        assert digest == lc.CONTRACT_DIGEST, "the contract changed: set CONTRACT_DIGEST to this"
+        assert CONTRACT.startswith(lc.BEGIN), CONTRACT[:40]
+        assert CONTRACT.endswith(lc.END), CONTRACT[-40:]
+
 
 class TestPlant(unittest.TestCase):
     """Each kind of plant, run on the hub, and the checker on the copy."""
@@ -2650,17 +2936,37 @@ class TestPlant(unittest.TestCase):
 
 
 class TestMain(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmp = Path(tempfile.mkdtemp(prefix="ltr8cases-main-"))
+
+    def tearDown(self) -> None:
+        shutil.rmtree(self.tmp)
+
+    def run_check(self, hub: Hub, hub_faults: list[str] | None) -> tuple[int, str]:
+        cases = hub.write(self.tmp / "hub")
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), self.assertRaises(SystemExit) as end:  # noqa: PT027
+            lc.main_check(SPEC, cases, None, hub_faults)
+        return end.exception.code or 0, out.getvalue().splitlines()[-1]
+
     def test_main_check_prints_and_exits(self) -> None:
-        tmp = Path(tempfile.mkdtemp(prefix="ltr8cases-main-"))
-        try:
-            cases = Hub().write(tmp / "hub")
-            out = io.StringIO()
-            with contextlib.redirect_stdout(out), self.assertRaises(SystemExit) as end:  # noqa: PT027
-                lc.main_check(SPEC, cases, None)
-            assert end.exception.code in (0, None), out.getvalue()
-            assert out.getvalue().splitlines()[-1] == "5 files, 40 cases: no fault", out.getvalue()
-        finally:
-            shutil.rmtree(tmp)
+        assert self.run_check(Hub(), None) == (0, "5 files, 40 cases: no fault of the shared check")
+        assert self.run_check(Hub(), []) == (0, "5 files, 40 cases: no fault")
+
+    def test_main_check_with_the_hub_faults(self) -> None:
+        """A hub's own faults, given, make the run fail and the summary say so, though the shared
+        check found none; without them the summary names the shared check, whose verdict it is."""
+        said = "5 files, 40 cases: FAULTS, 2 of the hub's and 0 of the shared"
+        assert self.run_check(Hub(), ["one", "two"]) == (1, said)
+        wrong = Hub()
+        setting("w.v-ok", "written", "abcdefghij")(wrong)
+        said = "5 files, 40 cases: FAULTS, 1 of the hub's and 1 of the shared"
+        assert self.run_check(wrong, ["one"]) == (1, said)
+        assert self.run_check(wrong, None) == (1, "5 files, 40 cases: FAULTS of the shared check")
+        assert self.run_check(wrong, []) == (
+            1,
+            "5 files, 40 cases: FAULTS, 0 of the hub's and 1 of the shared",
+        )
 
 
 if __name__ == "__main__":
