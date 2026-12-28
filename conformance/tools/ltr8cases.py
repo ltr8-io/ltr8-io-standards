@@ -746,12 +746,26 @@ def rewrite_refusals(case: dict, fmt: Format) -> list[dict]:
     return out
 
 
-def takes_rewrite(case: dict, fmt: Format, refusal: dict) -> bool:
+def takes_rewrite(case: dict, fmt: Format, refusal: dict, defaults: dict | None = None) -> bool:
     """Whether a reader takes ``refusal`` from the write again of a case's value: one of
     ``rewrite_refusals``, a length's compared by its constraint alone where the case states no
-    count for it."""
+    count for it. A case refused for a length of two units with no count, whose value written out
+    broke it, takes that constraint with a count that breaks the case's bound, by its options or
+    by ``defaults``, the README's table of ceilings: the write's refusal of a value holds one."""
+    refused = case.get("refused")
     for taken in rewrite_refusals(case, fmt):
-        if COUNT in taken or taken == case.get("refused"):
+        name = taken["constraint"]
+        if taken == refused and name in fmt.two_unit_lengths and COUNT not in taken:
+            count = refusal.get(COUNT)
+            bound = length_bound(case, name, defaults or {})
+            if (
+                refusal.get("constraint") == name
+                and set(refusal) <= {"constraint", COUNT}
+                and type(count) is int
+                and (bound is None or breaks(name, bound, count))
+            ):
+                return True
+        elif COUNT in taken or taken == refused:
             if refusal == taken:
                 return True
         elif refusal.get("constraint") == taken["constraint"] and set(refusal) <= {
@@ -847,9 +861,9 @@ def check_file(
 ) -> tuple[str, int]:
     """Checks a family's file, counting in ``capabilities``, where given, the cases each marks;
     noting in ``refusals``, where given, each format's reason or constraint a text is refused for,
-    and in ``value_refusals`` each format's reason a ``value`` is refused for. Given ``defaults``,
-    it holds each case's lengths, noting in ``exceptions`` each accepted case whose ``written``
-    breaks its own bound (``check_case``)."""
+    and in ``value_refusals`` each format's reason or constraint a ``value`` is refused for. Given
+    ``defaults``, it holds each case's lengths, noting in ``exceptions`` each accepted case whose
+    ``written`` breaks its own bound (``check_case``)."""
     data = read_file(path, faults)
     if data is None:
         return path.stem, 0
@@ -881,8 +895,10 @@ def check_file(
                         refusals.add((case.get("format"), refused[key]))
         if value_refusals is not None and isinstance(case, dict) and "value" in case:
             refused = case.get("refused")
-            if isinstance(refused, dict) and isinstance(refused.get("reason"), str):
-                value_refusals.add((case.get("format"), refused["reason"]))
+            if isinstance(refused, dict):
+                for key in ("reason", "constraint"):
+                    if isinstance(refused.get(key), str):
+                        value_refusals.add((case.get("format"), refused[key]))
     if isinstance(about, str) and all(isinstance(c, dict) for c in cases):
         try:
             laid_out = dump_family(family, about, cases)
@@ -1312,11 +1328,28 @@ def check_suite(
     elif not sum(counts.values()):
         faults.append(f"no case in any file of {cases_dir}")
     check_readme(cases_dir, counts, capabilities, ids, faults, spec, refusals, value_refusals)
+    if counts:
+        check_value_constraints(spec, value_refusals, faults)
     disputed = cases_dir.parent / "disputed"
     if disputed.is_dir():
         for path in family_files(disputed):
             check_file(path, spec, {}, faults, disputed=True, defaults=defaults)
     return counts
+
+
+def check_value_constraints(
+    spec: Spec, value_refusals: set[tuple[str, str]], faults: list[str]
+) -> None:
+    """Each constraint of a format that writes a value has a ``value`` case refused for it, so that
+    a write of a value that skips that judgement fails a reader."""
+    for name, fmt in sorted(spec.formats.items()):
+        if fmt.writes:
+            for constraint in sorted(fmt.constraints):
+                if (name, constraint) not in value_refusals:
+                    faults.append(
+                        f"{name}: no `value` case is refused for {constraint}, which its write of a"
+                        " value judges"
+                    )
 
 
 # Writing
@@ -1601,7 +1634,7 @@ def plant_writes(out: Path, loaded: list[tuple[Path, dict]], spec: Spec) -> list
             and not breaks(case["refused"]["constraint"], bound, n)
         )
 
-    found = first(length_refusal)
+    found = first(lambda case: length_refusal(case) and COUNT in case["refused"])
     if found:
         del found[1]["refused"][COUNT]
         notes.append(f"{found[1]['id']}: the count dropped from a refusal for a length")
@@ -1696,6 +1729,10 @@ def plant_writes(out: Path, loaded: list[tuple[Path, dict]], spec: Spec) -> list
                 f"README.md: the row of the writer's reason {names_in(cells[0])[0]} dropped"
             )
             break
+    if not notes:
+        notes.append(
+            "the suite: no case and no row holds what a fault of a write needs, so none planted"
+        )
     return notes
 
 
