@@ -751,7 +751,8 @@ def takes_rewrite(case: dict, fmt: Format, refusal: dict, defaults: dict | None 
     ``rewrite_refusals``, a length's compared by its constraint alone where the case states no
     count for it. A case refused for a length of two units with no count, whose value written out
     broke it, takes that constraint with a count that breaks the case's bound, by its options or
-    by ``defaults``, the README's table of ceilings: the write's refusal of a value holds one."""
+    by ``defaults``, the README's table of ceilings: the write's refusal of a value holds one.
+    Where no bound is found, it takes a count of zero or more."""
     refused = case.get("refused")
     for taken in rewrite_refusals(case, fmt):
         name = taken["constraint"]
@@ -762,7 +763,7 @@ def takes_rewrite(case: dict, fmt: Format, refusal: dict, defaults: dict | None 
                 refusal.get("constraint") == name
                 and set(refusal) <= {"constraint", COUNT}
                 and type(count) is int
-                and (bound is None or breaks(name, bound, count))
+                and (count >= 0 if bound is None else breaks(name, bound, count))
             ):
                 return True
         elif COUNT in taken or taken == refused:

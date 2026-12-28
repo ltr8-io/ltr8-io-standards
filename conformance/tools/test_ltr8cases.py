@@ -1954,6 +1954,10 @@ class TestChecker(unittest.TestCase):
         assert not lc.takes_rewrite(
             by_default, word, {"constraint": "max_length", "count": 8}, defaults
         )
+        for count, taken in ((-1, False), (0, True), (5, True), (True, False)):
+            refusal = {"constraint": "max_length", "count": count}
+            assert lc.takes_rewrite(by_default, word, refusal) is taken, ("no bound", count)
+            assert not lc.takes_rewrite(by_default, word, refusal, defaults), ("by default", count)
         assert lc.takes_rewrite(by_default, word, {"constraint": "max_length", "count": 8})
         plain = SPEC.formats["word"]
         assert not lc.takes_rewrite(set_bound, plain, {"constraint": "max_length", "count": 4})
