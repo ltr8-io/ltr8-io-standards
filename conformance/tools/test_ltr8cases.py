@@ -2005,6 +2005,21 @@ WRONG: list[tuple[str, Callable[[Hub], None], str]] = [
         "README.md: the max_length row of blob is with allow_upper, no option of blob",
     ),
     (
+        "a ceiling's row with `with` and no option after it",
+        editing("| `addr`, with `wide` | 8 | 64 |", "| `addr`, with | 8 | 64 |"),
+        "README.md: the max_length row of ['addr'] is with no option",
+    ),
+    (
+        "a disputed case past its ceiling",
+        lambda h: h.disputed[0].__setitem__("options", {"max_length": 65}),
+        "case w.disputed: a max_length of 65, past its ceiling of 64, builds no parser",
+    ),
+    (
+        "the choices with a table of no row",
+        editing("| A word of three letters | `w.ok` |\n", ""),
+        "README.md: ## The choices has a table of no row, where none has no section",
+    ),
+    (
         "a ceiling's row whose default check.py does not name",
         replace_format("blob", defaults=frozenset()),
         "README.md: the max_length row gives blob a default, which check.py does not name",
@@ -2081,12 +2096,12 @@ WRONG: list[tuple[str, Callable[[Hub], None], str]] = [
     (
         "the contract edited in the hub",
         editing("\n## Discovery\n", "\n## Discovery of the suite\n"),
-        "README.md: the contract between the markers is not version 3's",
+        "README.md: the contract between the markers is not the contract of version 3 as it stands",
     ),
     (
         "the contract with a line added at its end",
         editing("\n" + lc.END, "\n.\n" + lc.END),
-        "README.md: the contract between the markers is not version 3's",
+        "README.md: the contract between the markers is not the contract of version 3 as it stands",
     ),
     (
         "no end marker",
@@ -2105,6 +2120,11 @@ WRONG: list[tuple[str, Callable[[Hub], None], str]] = [
             "readme",
             hub.readme.replace(lc.BEGIN, "@@").replace(lc.END, lc.BEGIN).replace("@@", lc.END),
         ),
+        "README.md: no one line '<!-- common: begin -->' before one line '<!-- common: end -->'",
+    ),
+    (
+        "a lone first marker after the last",
+        lambda hub: setattr(hub, "readme", hub.readme + lc.BEGIN + "\n"),
         "README.md: no one line '<!-- common: begin -->' before one line '<!-- common: end -->'",
     ),
     (
@@ -2224,6 +2244,14 @@ class TestChecker(unittest.TestCase):
                     setting("a.wide-long", "options", {"max_length": 65}),
                     setting("a.wide-long", "input", "x" * 66),
                     refusing("a.wide-long", {"constraint": "max_length", "count": 66}),
+                ),
+            ),
+            # A marker quoted within a line, before the contract or after it, is no marker.
+            (
+                "a marker quoted before the contract and after it",
+                both(
+                    editing(lc.BEGIN + "\n", f"It runs from `{lc.BEGIN}`.\n\n{lc.BEGIN}\n"),
+                    editing(lc.END + "\n", f"{lc.END}\n\nIt ends at `{lc.END}`.\n"),
                 ),
             ),
             # One limit of two formats, a row of each.
@@ -2608,6 +2636,12 @@ class TestChecker(unittest.TestCase):
         }, ceilings
         assert lc.length_ceiling({"format": "addr"}, ceilings) is None
         assert lc.length_ceiling({"format": "addr", "options": {"wide": True}}, ceilings) == 64
+        assert lc.length_ceiling({"format": "addr", "options": {"wide": False}}, ceilings) is None
+        # A row of two cells is no row of the table.
+        row = "| `addr`, with `wide` | 8 | 64 |"
+        lines = README.replace(row, row + "\n| `yes` | 8 |").splitlines()
+        assert "yes" not in lc.length_ceilings(lines), lc.length_ceilings(lines)
+        assert "yes" not in lc.length_defaults(lines), lc.length_defaults(lines)
         assert lc.length_ceiling({"format": "yes"}, ceilings) is None
 
     def test_spelt_options(self) -> None:

@@ -71,7 +71,7 @@ BEGIN = "<!-- common: begin -->"
 END = "<!-- common: end -->"
 # The SHA-256 of this version's contract, from its first marker to its last, both held, as
 # ``sync.py`` writes it into a hub's README: its tests hold it to ``docs/case-format.md``.
-CONTRACT_DIGEST = "9e505e71f445b27d9825d1c0b8eac9c4f5f95447203436601c9234542fea7f4d"
+CONTRACT_DIGEST = "355cb92448ebb76a7c63a98875ec66ffb4f92437aa91ea6e248e4b4ce387d4fd"
 
 
 # Text values
@@ -1062,29 +1062,36 @@ def check_contract(readme: str, faults: list[str]) -> None:
             " contract is"
         )
         return
-    block = readme[readme.index(BEGIN) : readme.index(END) + len(END)]
+    first, last = lines.index(BEGIN), lines.index(END)
+    block = "\n".join(lines[first : last + 1])
     if hashlib.sha256(block.encode("utf-8")).hexdigest() != CONTRACT_DIGEST:
         faults.append(
-            f"README.md: the contract between the markers is not version {VERSION}'s: a change to"
-            " it is made in ltr8-io-standards, and sync.py writes it"
+            f"README.md: the contract between the markers is not the contract of version {VERSION}"
+            " as it stands: run sync.py of ltr8-io-standards, where a change to it is made"
         )
 
 
 def check_choices(lines: list[str], ids: dict[str, str], faults: list[str]) -> None:
     """The README's table of choices met within families of the standard's answers: each row's
-    last cell names, in backquotes, ids of the suite."""
+    last cell names, in backquotes, ids of the suite. A table of no row is a fault: a README with
+    no such choice has no section."""
+    header, rows = False, 0
     for line in single_section(lines, CHOICES, faults) or []:
         if not line.startswith("| ") or set(line) <= set("|- "):
             continue
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
         named = re.findall(r"`([^`]+)`", cells[-1])
         if cells[-1] == "Cases":
+            header = True
             continue
+        rows += 1
         if not named:
             faults.append(f"README.md: the choice {cells[0]!r} names no case")
         for cid in named:
             if cid not in ids:
                 faults.append(f"README.md: the choice {cells[0]!r} names {cid}, not in the suite")
+    if header and not rows:
+        no_row(CHOICES, [], "where none has no section", faults)
 
 
 def table_rows(section: list[str], header: str) -> list[list[str]] | None:
@@ -1498,6 +1505,8 @@ def check_ceilings(section: list[str], spec: Spec, faults: list[str]) -> None:
             continue
         items = cells[0].split(", ")
         needs = [n for item in items if item.startswith("with ") for n in names_in(item)]
+        if any(i.split(" ")[0] == "with" and not names_in(i) for i in items):
+            faults.append(f"README.md: the max_length row of {formats} is with no option")
         for name in formats:
             fmt = spec.formats.get(name)
             if name not in having:
