@@ -281,15 +281,14 @@ those quoted here among them, are recorded with what was asked in ltr8-io/ltr8-n
 The rules below are the family's, for every port. The Java's names are given as its
 spelling of them, and are not the rule (Naming).
 
-**What is so on 2026-12-28.** Only the Java has formats: those of ltr8-uuid, ltr8-bytes,
-ltr8-jsonpointer, ltr8-http, ltr8-internet, ltr8-unicode-identifier, ltr8-datetime and ltr8-number
-are on their `main`, not released. No TypeScript, Python, Go or Rust port has one on its `main`:
-their drafts stay open, and those ports are on hold by the owner (`CLAUDE.md`). Each hub's
-`docs/surface.md` names the parsers those ports hold, and the Java's formats where it has them.
-The suites' rule for a write under options is ruled in ltr8-io/ltr8-io-standards#102 and is
-version 3 of the case format, to which every hub's suite is written. The suite's reader of seven of
-the eight Java ports reads it; ltr8-number's still reads version 2. So the section states what a
-port is to build, and describes the Java alone.
+**What is so on 2026-12-30.** Every port of ltr8-uuid, ltr8-bytes, ltr8-jsonpointer, ltr8-http,
+ltr8-internet, ltr8-unicode-identifier, ltr8-datetime and ltr8-number has formats on its `main`, not
+released: the Java's since 2026-12-27, and the TypeScript's, the Python's, the Go's and the Rust's
+since 2026-12-28 and 2026-12-29 (`CLAUDE.md`). Each hub's `docs/surface.md` gives each port's names.
+The suites' rule for a write under options is ruled in ltr8-io/ltr8-io-standards#102 and is version
+3 of the case format, to which every hub's suite is written. The suite's reader of seven of the
+eight Java ports reads it; ltr8-number's still reads version 2. So the section states what a port is
+to build, and its examples are the Java's.
 
 ### The format and its builder
 
