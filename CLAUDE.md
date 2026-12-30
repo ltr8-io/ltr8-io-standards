@@ -128,11 +128,12 @@ ltr8-io/ltr8-io-standards#102: the case format goes to version 3, the contract a
 here first, then ltr8-datetime as the pilot, and ltr8-number last. Version 3 was written by
 ltr8-io/ltr8-io-standards#104 and amended in place six times, by ltr8-io/ltr8-io-standards#105,
 ltr8-io/ltr8-io-standards#106, ltr8-io/ltr8-io-standards#107, ltr8-io/ltr8-io-standards#108,
-ltr8-io/ltr8-io-standards#110 and ltr8-io/ltr8-io-standards#113 (`docs/case-format.md`, The
-versions). Every hub moved to it between 2026-12-27 and 2026-12-28, ltr8-datetime first
-(ltr8-io/ltr8-datetime#62), and ltr8-number last, in two parts (ltr8-io/ltr8-number#97 and
-ltr8-io/ltr8-number#98). So the ten hubs of the case format are at version 3. ltr8-iregex's suite is
-not of the case format: it is the model the format generalises from (`docs/case-format.md`).
+ltr8-io/ltr8-io-standards#110 and ltr8-io/ltr8-io-standards#113, the sixth corrected in place by
+ltr8-io/ltr8-io-standards#115 (`docs/case-format.md`, The versions). Every hub moved to it between
+2026-12-27 and 2026-12-28, ltr8-datetime first (ltr8-io/ltr8-datetime#62), and ltr8-number last, in
+two parts (ltr8-io/ltr8-number#97 and ltr8-io/ltr8-number#98). So the ten hubs of the case format
+are at version 3. ltr8-iregex's suite is not of the case format: it is the model the format
+generalises from (`docs/case-format.md`).
 
 The suite's reader of seven Java ports reads version 3 on their `main`, not released:
 ltr8-io/ltr8-datetime-java#26, ltr8-io/ltr8-uuid-java#25, ltr8-io/ltr8-jsonpointer-java#25,
