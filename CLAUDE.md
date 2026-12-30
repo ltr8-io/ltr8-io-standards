@@ -141,6 +141,13 @@ ltr8-io/ltr8-unicode-identifier-java#52. ltr8-number-java has its count fix on i
 (ltr8-io/ltr8-number-java#37), and its reader still reads version 2, its move to come. The readers
 of ltr8-unicode-units-java and ltr8-http-structuredfields-java read version 2 and have not moved.
 
+The five option names released at 1.0.0 that broke the rule of Options are corrected on every
+port's `main`, and in no release: ltr8-internet's `refuse_idn`, `refuse_relative`,
+`refuse_fragment` and `refuse_no_port` (ltr8-io/ltr8-internet#80), and ltr8-http's
+`refuse_parameters` (ltr8-io/ltr8-http#56). Each of the two issues is labelled `awaiting release`.
+Every hub has that label since 2026-12-30: it marks an issue whose change is on every `main` it
+names and waits for a release ([`docs/hub-setup.md`](docs/hub-setup.md), Labels).
+
 ## The notes
 
 | File | What it holds |
@@ -224,6 +231,14 @@ it is an open issue at that project's hub (`docs/inconsistencies.md`, Raised as 
   Where a fault is of a whole part of the text and the grammar gives no exact position, the index
   is the part's start (the owner, 2026-12-22; [`docs/project-model.md`](docs/project-model.md),
   Where a refusal points).
+- **The index counts from the start of the text, not from `from`, and a negative index means the
+  reason names no place.** Such a reason carries -1 where a port's index is an integer that cannot
+  be absent, and an absent index otherwise, which a caller passes through unchanged. A write of a
+  value refused for a reason a read gives carries that read's index, into the text the write would
+  have made, and the index a caller's refusal is handed counts from the start of the text it is
+  handed with. The owner said "that seems right." of the sentence on 2026-12-30, and "go ahead." of
+  the manager's plan for it (ltr8-io/ltr8-io-standards#112;
+  [`docs/project-model.md`](docs/project-model.md), Where a refusal points).
 - **What turns on Unicode follows the host's version**, and no version is fixed for the family. Two
   hosts of different versions may part on a code point assigned between them. A library is kept so
   that it moves to each new version of Unicode.
