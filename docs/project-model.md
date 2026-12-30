@@ -155,9 +155,8 @@ cases: a field, a label, a component, a run, or the whole text.
 
 A refusal that names no position stays without one, and the preference gives it none: a
 constraint, which names its option and no index; a limit with no index, as ltr8-number's
-`exponent`; a reason its hub states with no index, as ltr8-bytes' `LENGTH` and
-ltr8-internet's `NAME_TOO_LONG`; and a writer's reason, for a value the form cannot spell. Each
-carries no index, as No place, below, says.
+`exponent`; and a reason its hub states with no index, as ltr8-bytes' `LENGTH` and
+ltr8-internet's `NAME_TOO_LONG`. Each carries no index, as No place, below, says.
 
 **From where an index counts.** One rule holds in every library and every port, in the sentence
 ltr8-io/ltr8-io-standards#112 gives it: "The index counts from the start of the text, not from
@@ -177,6 +176,11 @@ and the case format states it for the suites (`case-format.md`, Indexes and leng
   the text the write would have made: the same reason and the same index, into that text, which a
   caller's write refusal is handed. No case compares a write's index, so each port's own tests
   hold it.
+- **A writer's reason**, for a value the form cannot spell, is stated by a case with no index. A
+  port's refusal for one carries an index only where its hub's README says what it names, into the
+  value the write was given, and no index otherwise: ltr8-http's `QUOTED_CHARACTER` names the
+  value's first character that no quoted string can hold (`case-format.md`, Indexes and
+  lengths).
 - **A caller's refusal handed a range.** The index a caller's refusal is handed counts from the
   start of the text it is handed with. Where a write of a range hands it the range's text, as
   ltr8-http's of a media type does, the index is into that text; the library's own refusal, which
