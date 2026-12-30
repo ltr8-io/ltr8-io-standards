@@ -112,20 +112,31 @@ Descriptions:
 
 ## Labels
 
-The seven project labels are the same in both hubs, colours included.
+The eleven hubs have the same ten labels, colours included, and no others.
 
 | Label | Colour | Description |
 |---|---|---|
 | `port: java` | `#B07219` | Affects the Java port |
 | `port: typescript` | `#3178C6` | Affects the TypeScript port |
 | `port: python` | `#3776AB` | Affects the Python port |
+| `port: go` | `#00ADD8` | Affects the Go port |
+| `port: rust` | `#DEA584` | Affects the Rust port |
 | `all ports` | `#5319E7` | Affects every port |
 | `conformance` | `#0E8A16` | The conformance suite or a disagreement between ports |
 | `hub` | `#6A737D` | The hub itself: its documents, its process |
 | `new port` | `#FBCA04` | A port to another language |
+| `awaiting release` | `#E99695` | Implemented on main of every port it names; closes at the release |
 
-A port's label colour is its language's colour on GitHub. `ltr8-iregex` has these seven and no
-others. `ltr8-unicode-identifier` also still has GitHub's nine default labels.
+A port's label colour is its language's colour on GitHub. A hub has a `port:` label for each of
+the five languages, whether or not it has that port yet.
+
+`awaiting release` was added to every hub on 2026-12-30, on the owner's words: "There are a few
+issues open but it isn't clear which ones are implemented and waiting on release. Can a tag be
+added that is visible on the issues list?" An issue of code carries it once its change is on
+`main` of the hub and of every port it names, and keeps it until the release that holds the
+change, when the issue is closed. The manager sets it when the last port's change is merged, and
+takes it off if a port's change is reverted. An issue of documentation or configuration never
+carries it, since it is closed when its change is done.
 
 ## Milestones and tags
 

@@ -71,7 +71,7 @@ derived from it.
     restricted to collaborators, wiki and projects off, a description on the hubs' pattern, and
     `main` protected so that it takes only a pull request whose checks passed. The first commit
     is pushed before the protection is set. A hub with no CI job requires the pull request alone.
-12. The labels: delete GitHub's defaults, create the seven with their colours
+12. The labels: delete GitHub's defaults, create the ten with their colours
     (`hub-setup.md`, Labels), a `port:` label a language.
 13. The milestone for the first project version.
 14. The first issues: one `new port` issue a port.
