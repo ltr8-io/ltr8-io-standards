@@ -149,6 +149,24 @@ port's `main`, and in no release: ltr8-internet's `refuse_idn`, `refuse_relative
 Every hub has that label since 2026-12-30: it marks an issue whose change is on every `main` it
 names and waits for a release ([`docs/hub-setup.md`](docs/hub-setup.md), Labels).
 
+The rule of a refusal's index (ltr8-io/ltr8-io-standards#112) is held on the `main` of every port it
+changed, and in no release: ltr8-http's five, by ltr8-io/ltr8-http-java#34,
+ltr8-io/ltr8-http-typescript#27, ltr8-io/ltr8-http-python#19, ltr8-io/ltr8-http-go#18 and
+ltr8-io/ltr8-http-rust#17, and ltr8-internet's Python, Go and Rust, by
+ltr8-io/ltr8-internet-python#20, ltr8-io/ltr8-internet-go#20 and ltr8-io/ltr8-internet-rust#23.
+ltr8-internet's Java and TypeScript held it already. The ten hubs hold the contract that states it,
+synced from ltr8-io/ltr8-io-standards#113 and again from ltr8-io/ltr8-io-standards#115. The issue
+stays open until the ports are released.
+
+A host and port's syntax refusal is handed the host's reason in the four ports whose format takes a
+caller's refusal, on their `main` and in no release (ltr8-io/ltr8-io-standards#114):
+ltr8-io/ltr8-internet-java#35, ltr8-io/ltr8-internet-typescript#34, ltr8-io/ltr8-internet-python#21
+and ltr8-io/ltr8-internet-go#21. The Rust carries the host's reason in the reason itself,
+`Host(HostReason)`. The owner, of starting it in the four ports, on 2026-12-30: "yes.. go ahead."
+The shape is the manager's. In the Java it removes `HostPortSyntaxException.detail(text, from, to,
+reason, index)`, which 1.0.1 has, for `detail(text, from, to, reason, index, host)`: a break its
+`CHANGELOG.md` records.
+
 ## The notes
 
 | File | What it holds |
