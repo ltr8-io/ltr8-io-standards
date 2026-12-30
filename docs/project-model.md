@@ -178,7 +178,9 @@ and the case format states it for the suites (`case-format.md`, Indexes and leng
   caller's write refusal is handed. No case compares a write's index, so each port's own tests
   hold it.
 - **A caller's refusal handed a range.** The index a caller's refusal is handed counts from the
-  start of the text it is handed with, as the library's own refusal does.
+  start of the text it is handed with. Where a write of a range hands it the range's text, as
+  ltr8-http's of a media type does, the index is into that text; the library's own refusal, which
+  carries the caller's whole sequence, counts from that sequence's start.
 
 ## Options
 
@@ -427,9 +429,13 @@ value, keep readRefusal and writeRefusal".
   spelt only when the refusal is to be called. A write of a value refused for a reason a read
   gives hands that text with the index the read of it gives (Where a refusal points). Where a
   write by parts takes a range of a larger text, as ltr8-http's of a media type, the library's own
-  refusal counts its index from the larger text's start, as a read of the range does, and the
-  index a caller's refusal is handed counts from the start of the text it is handed with, as the
-  library's own refusal does (Where a refusal points; ltr8-io/ltr8-io-standards#112).
+  refusal carries the caller's whole sequence and counts its index from that sequence's start, as
+  a read of the range does, and a caller's refusal is handed the range's text, its index from that
+  text's start. That is the rule and no exception to it: each index counts from the start of the
+  text it comes with (Where a refusal points). A caller's refusal that words a write's refusal as a
+  read of the text it is handed then points into that text. ltr8-http's Java does so (its hub's
+  `docs/surface.md`); that every library does is the manager's reading, and not the owner's
+  ruling.
 - **A write's `length` is handed no text**, of a value or of a text alike: the format, which bound,
   the count and the bound. A read's `length` keeps its text and range, which copy nothing.
 - **A broken bound is handed with the format.** The owner, 2026-12-27: "the format and the bound
@@ -528,7 +534,7 @@ These stand in the Java as differences, each for its hub to keep or settle.
 | ltr8-uuid | Its builder also reports every bad option to a caller's function, `validate`, beside the refusal at `build()`. |
 | ltr8-bytes | It reads into the caller's array of octets, answering the offset after them, and counts a text's octets without reading them. It has an exact `length` beside `min_length` and `max_length`, which changes neither. |
 | ltr8-jsonpointer | Its value function is a fold, called once for each reference token in order after the text is judged, from a start value given at the read or made by the function. Its write by parts takes a list of tokens. A token with a lone surrogate is `unwritable`. |
-| ltr8-http | `AcceptFormat` reads two types of two grammars, a field and one media range, each with a check of its own (`isValid`, `isValidMediaRange`), and has no value function. A media type's `constraint` is handed the positions of its slash and its subtype's end; its write by parts takes a text with those positions, and a caller's refusal of a range of a larger text is handed the range's text, its index from the range's start, which the rule of Where a refusal points changes (ltr8-io/ltr8-io-standards#112). `refuse_parameters`, which corrects the released `allow_parameters` (Options), is the format's on `main`, in no release. |
+| ltr8-http | `AcceptFormat` reads two types of two grammars, a field and one media range, each with a check of its own (`isValid`, `isValidMediaRange`), and has no value function. A media type's `constraint` is handed the positions of its slash and its subtype's end; its write by parts takes a text with those positions, and a caller's refusal of a range of a larger text is handed the range's text, its index from the range's start, as Where a refusal points has it. `refuse_parameters`, which corrects the released `allow_parameters` (Options), is the format's on `main`, in no release. |
 | ltr8-internet | A port and a template's level are 32-bit figures, on the builder, the accessor and `bound`. An EUI reads to octets and to a 64-bit integer. An IRI's `constraint` is handed the end of its scheme. `refuse_idn`, `refuse_relative`, `refuse_fragment` and `refuse_no_port`, which correct the released names that broke Options, are the formats' on `main`, in no release. `isWritable` of a null answers false where the other libraries raise. A template has no octet read. |
 | ltr8-unicode-identifier | Two reads answer a string: the identifier, in the profile's form, and the text as given. It writes a text alone. `min_length` and `max_length` count the identifier and not the text, so the length bound never refuses a write of what was read. A syntax refusal is handed what the form made of the text, where it differs, with the index in it. Its one exception to the write rule is a run of marks that a form lengthens past the 30 a text may hold: the identifier read is refused when written. |
 | ltr8-datetime | Narrower reads, a duration to its nanoseconds and a period to its months. `zero_offset` chooses the plain write's spelling of an offset of zero, and a write of a value with an offset may name it. Two exceptions to the write rule come from the JDK's types: a date-time at an offset past 18 hours, read as the instant at UTC, and a read to an `Instant`, which keeps no offset; where the year at UTC is outside 0000 to 9999, the write is refused for the year. A period a caller makes reads back as its normalized value, the same months and not always an equal period. |

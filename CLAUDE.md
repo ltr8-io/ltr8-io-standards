@@ -118,21 +118,21 @@ ltr8-io/ltr8-number#88 and ltr8-io/ltr8-bytes#59. The rules are
 [`docs/project-model.md`](docs/project-model.md), A format. The next release of each is a minor
 one, 1.1.0, and 1.2.0 for ltr8-unicode-identifier, by the owner on 2026-12-27
 (`docs/project-model.md`, Versions); no version is set in any. The TypeScript, Python, Go and Rust
-ports still have parsers on their `main`, and are on hold, by the owner on 2026-12-28: "restart any
-hub work and any Java work. leave the ports on hold for now." Their draft pull requests for the
-formats, in ltr8-bytes, ltr8-datetime, ltr8-http, ltr8-internet, ltr8-jsonpointer and
-ltr8-unicode-identifier, stay open and unmerged.
+ports were put on hold by the owner on 2026-12-28: "restart any hub work and any Java work. leave
+the ports on hold for now." All 32 of them, of the same eight libraries, have since had formats
+merged on their `main` in place of their parsers, between 2026-12-28 and 2026-12-29, and none is
+released. No draft pull request for the formats is open in any of them.
 
 How a suite states a write under a format was ruled by the owner on 2026-12-27, in
 ltr8-io/ltr8-io-standards#102: the case format goes to version 3, the contract and the shared tool
 here first, then ltr8-datetime as the pilot, and ltr8-number last. Version 3 was written by
-ltr8-io/ltr8-io-standards#104 and amended in place four times, by ltr8-io/ltr8-io-standards#105,
-ltr8-io/ltr8-io-standards#106, ltr8-io/ltr8-io-standards#107 and ltr8-io/ltr8-io-standards#108
-(`docs/case-format.md`, The versions). Every hub moved to it between 2026-12-27 and 2026-12-28,
-ltr8-datetime first (ltr8-io/ltr8-datetime#62), and ltr8-number last, in two parts
-(ltr8-io/ltr8-number#97 and ltr8-io/ltr8-number#98). So the ten hubs of the case format are at
-version 3. ltr8-iregex's suite is not of the case format: it is the model the format generalises
-from (`docs/case-format.md`).
+ltr8-io/ltr8-io-standards#104 and amended in place six times, by ltr8-io/ltr8-io-standards#105,
+ltr8-io/ltr8-io-standards#106, ltr8-io/ltr8-io-standards#107, ltr8-io/ltr8-io-standards#108,
+ltr8-io/ltr8-io-standards#110 and ltr8-io/ltr8-io-standards#113 (`docs/case-format.md`, The
+versions). Every hub moved to it between 2026-12-27 and 2026-12-28, ltr8-datetime first
+(ltr8-io/ltr8-datetime#62), and ltr8-number last, in two parts (ltr8-io/ltr8-number#97 and
+ltr8-io/ltr8-number#98). So the ten hubs of the case format are at version 3. ltr8-iregex's suite is
+not of the case format: it is the model the format generalises from (`docs/case-format.md`).
 
 The suite's reader of seven Java ports reads version 3 on their `main`, not released:
 ltr8-io/ltr8-datetime-java#26, ltr8-io/ltr8-uuid-java#25, ltr8-io/ltr8-jsonpointer-java#25,

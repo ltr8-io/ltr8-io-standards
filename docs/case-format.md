@@ -66,7 +66,7 @@ named.
 | Reason names | The hub's names, upper case with `_`, as the Java module's enums spell them | Lower case with `-`, as option names are |
 | Option names | Lower case with `_`, one key a parser's option, in an object beside the input | A format name per combination of options |
 | A refusal with no position | `index` absent in a case; a port's refusal carries -1 where its index is an integer that cannot be absent, and an absent index otherwise, which a caller passes through unchanged (Indexes and lengths; ltr8-io/ltr8-io-standards#112) | `-1` in a case, which a port whose index is unsigned cannot give |
-| Where a refusal's index counts from | The start of the text, and not the start of a range of it that is read or written; a write of a text is refused as its read, and a write of a value refused for a reason a read gives as the read of the text it would have made, with that read's index into that text; the index a caller's refusal is handed counts from the start of the text it is handed with, as the library's own refusal's does. The rule of 2026-12-30 (`project-model.md`, Where a refusal points; ltr8-io/ltr8-io-standards#112) | An index from the start of a range, which a caller must add the range's start to; or, of a write of a value, no index, which leaves a caller handed the text the write would have made no place in it |
+| Where a refusal's index counts from | The start of the text, and not the start of a range of it that is read or written; a write of a text is refused as its read, and a write of a value refused for a reason a read gives as the read of the text it would have made, with that read's index into that text; the index a caller's refusal is handed counts from the start of the text it is handed with, so that where a write of a range hands it the range's text the index is into that text, while the library's own refusal, which carries the caller's whole text, counts from that text's start. The rule of 2026-12-30 (`project-model.md`, Where a refusal points; ltr8-io/ltr8-io-standards#112) | An index from the start of a range read, which a caller must add the range's start to; a caller's refusal handed the range's text with an index into the larger text, which points past or before what it is handed; or, of a write of a value, no index, which leaves a caller handed the text the write would have made no place in it |
 | An octet string | Lower-case base16, the empty string for no octets | An array of integers, longer to read and to diff |
 | A number beyond 2^53 - 1 | A string, in the form the hub states | A JSON number, which JavaScript's parser rounds |
 | Where the shared code lives | Here, copied into each hub byte for byte and checked by `sync.py` | Each hub expects the sibling directory, which CI does not have; or pins a commit of a repository with no remote |
@@ -286,10 +286,11 @@ index is an integer that cannot be absent, as in Java and Go, and an absent inde
 of a text is refused as the read of that text, with the read's index. A write of a value refused for
 a reason a read gives is refused as the read of the text the write would have made: the same reason,
 and the same index, into that text. A writer's reason names no place. The index a caller's refusal
-is handed counts from the start of the text it is handed with, as the library's own refusal does:
-the same index, into the same text. A case states the index of a read and of a write of a text; it
-states none of a write of a value, since it states no text the write would have made, and the reader
-compares none there, so that a port's own tests hold it.
+is handed counts from the start of the text it is handed with: where a write of a range hands it the
+range's text, the index is into that text, and the library's own refusal, which carries the caller's
+whole text, counts from that text's start. A case states the index of a read and of a write of a
+text; it states none of a write of a value, since it states no text the write would have made, and
+the reader compares none there, so that a port's own tests hold it.
 
 A length a format judges a text by, a whole number of quanta or a maximum, counts code points too,
 unless this README says otherwise for the format. Most texts are ASCII, where every unit agrees. A
@@ -485,12 +486,12 @@ parser the case is asked of. Where the case is accepted, the write appends the i
 given: not `accepted`, and not `written`. Where it is refused, the write refuses as the read does,
 with the same reason and index, or the same constraint and `count`, and no count where the case
 holds none. A case with `octets` asks no write of a text. A write of a range of a larger text counts
-a refusal's index from the larger text's start, as a read of a range does, and so does the index a
-caller's refusal is handed with that text (Indexes and lengths). Which of this README's
-formats a port's write of a text answers for is the hub's `docs/surface.md`'s to say. A format whose
-value holds its text as given may be written by this write alone: where this README says so of the
-format, and not of each case, no case of the format holds `written` or `value`, and a port's write
-of its value is asked as the write of that text.
+a refusal's index from the larger text's start, as a read of a range does; a caller's refusal handed
+the range's text alone is handed the index into that text (Indexes and lengths). Which of this
+README's formats a port's write of a text answers for is the hub's `docs/surface.md`'s to say. A
+format whose value holds its text as given may be written by this write alone: where this README
+says so of the format, and not of each case, no case of the format holds `written` or `value`, and a
+port's write of its value is asked as the write of that text.
 
 The suite asks a write of a value only of a value a read gives or a `value` case states. A hub
 states, for each constraint of a format that writes a value, that a write of a value can break, at
@@ -885,8 +886,9 @@ the start of a range read of it; a reason that names no place carries no index, 
 index is an integer that cannot be absent and an absent index otherwise, which a caller passes
 through unchanged; a write of a value refused for a reason a read gives carries that read's index,
 into the text the write would have made; and the index a caller's refusal is handed counts from the
-start of the text it is handed with. A `value` case still names no index, and a reader still
-compares none of a write of a value, so no stated case changes its answer and a reader of the fifth
-misreads none: what the amendment asks more of a port its own tests hold. A constraint's casing is
-shown by `max_length`, since the option it was shown by, `allow_idn`, is no longer one. The hubs are
-synced again after it.
+start of the text it is handed with, so that a write of a range that hands it the range's text hands
+an index into that text, while the library's own refusal counts from the start of the caller's whole
+text. A `value` case still names no index, and a reader still compares none of a write of a value,
+so no stated case changes its answer and a reader of the fifth misreads none: what the amendment
+asks more of a port its own tests hold. A constraint's casing is shown by `max_length`, since the
+option it was shown by, `allow_idn`, is no longer one. The hubs are synced again after it.

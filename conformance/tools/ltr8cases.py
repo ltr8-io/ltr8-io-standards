@@ -71,7 +71,7 @@ BEGIN = "<!-- common: begin -->"
 END = "<!-- common: end -->"
 # The SHA-256 of this version's contract, from its first marker to its last, both held, as
 # ``sync.py`` writes it into a hub's README: its tests hold it to ``docs/case-format.md``.
-CONTRACT_DIGEST = "6a10cc215c999bc7a268d093e4c18846eada5569a66e22391829bedeab82dc02"
+CONTRACT_DIGEST = "60b32d092a98f4f295eb53cb06be6fdccc012730438bb691bff782fb285c2cb9"
 
 
 # Text values
