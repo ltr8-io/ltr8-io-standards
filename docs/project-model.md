@@ -129,8 +129,9 @@ Both projects hold these, each in its own words:
 
 ## Where a refusal points
 
-A refusal's index is where the text goes wrong, counted in the caller's own text, and the ports
-give the same index for the same text. It is one of two places:
+A refusal's index is where the text goes wrong, counted from the start of the caller's own text,
+or of a write of a value from the start of the text the write would have made, and the ports give
+the same index for the same text. It is one of two places:
 
 - **Where the grammar gives an exact position, that position**: the first character the grammar
   does not admit, or the end of the text where more was wanted. ltr8-number refuses `1.x` at 2,
@@ -154,8 +155,32 @@ cases: a field, a label, a component, a run, or the whole text.
 
 A refusal that names no position stays without one, and the preference gives it none: a
 constraint, which names its option and no index; a limit with no index, as ltr8-number's
-`exponent`; and a reason its hub states with no index, as ltr8-bytes' `LENGTH` and
-ltr8-internet's `NAME_TOO_LONG`.
+`exponent`; a reason its hub states with no index, as ltr8-bytes' `LENGTH` and
+ltr8-internet's `NAME_TOO_LONG`; and a writer's reason, for a value the form cannot spell. Each
+carries no index, as No place, below, says.
+
+**From where an index counts.** One rule holds in every library and every port, in the sentence
+ltr8-io/ltr8-io-standards#112 gives it: "The index counts from the start of the text, not from
+`from`, and a negative index means the reason names no place." The owner, of that sentence, on
+2026-12-30: "that seems right." And of the plan in that issue, which is the manager's, the same
+day: "go ahead." The quotations are the owner's; the rule below is the manager's statement of it,
+and the case format states it for the suites (`case-format.md`, Indexes and lengths).
+
+- **A read.** The index is into the caller's own text, counted from its start, whatever range of
+  it was read (A format, The reads).
+- **No place.** A reason that names no place carries no index: -1 where the port's index is an
+  integer that cannot be absent, as in the Java and the Go, and an absent index otherwise,
+  `undefined` in the TypeScript and `None` in the Python and the Rust. A caller passes it through
+  unchanged and reads no character by it.
+- **A write of a text** is refused as the read of that text, with the read's index.
+- **A write of a value**, where it is refused for a reason a read gives, is refused as the read of
+  the text the write would have made: the same reason and the same index, into that text, which a
+  caller's write refusal is handed. No case compares a write's index, so each port's own tests
+  hold it.
+- **A caller's refusal handed a range.** The index a caller's refusal is handed counts from the
+  start of the text it is handed with. Where a write of a range hands it the range's text, as
+  ltr8-http's of a media type does, the index is into that text; the library's own refusal, which
+  carries the caller's whole sequence, counts from that sequence's start.
 
 ## Options
 
@@ -163,7 +188,7 @@ A parser's options are named, and refuse, by one rule in every library. The owne
 2026-12-22, from this session's recommendation: "I accept the allow_ vs refuse_ naming. I also
 agree they become syntax refusals." The quotation is the owner's. The rest of this section is the
 recommendation's, in this session's words, and so is the reading that "they" are the options that
-change what the grammar reads, the five to be renamed among them. The rule of a bound on a run the
+change what the grammar reads, the five renamed since among them. The rule of a bound on a run the
 grammar reads is by a further ruling of the same day (The kind of refusal).
 
 - **A boolean option is off when unset, and off is the standard's reading**, as the library reads
@@ -214,20 +239,25 @@ agree syntax. 3. agree character." The paragraph above is this session's wording
 `CHARACTER`, and no new reason. Another library names the reason for such a bound as its hub
 settles. Point 9 of the same issue, also agreed, is the other side: the writer proposed there
 refuses a value past its `max_integer_digits` as a constraint of that name, with its figure and no
-index, since a write has no text to index.
+index, since a write has no text to index. The formats as built refuse it otherwise: with the
+read's reason, `CHARACTER` (`case-format.md`, What ltr8-number's move settles), and, by the rule of
+a refusal's index (Where a refusal points), the read's index into the text the write would have
+made.
 
-**The five names that break it.** Five options of ltr8-internet and ltr8-http were released at
-1.0.0 on where unset, under `allow_`, and are refused today as a constraint of their own name. They
-are corrected in 1.1.0 of each library, raised as issues at those hubs, and their refusals become
-syntax refusals.
+**The five names that broke it.** Five options of ltr8-internet and ltr8-http were released at
+1.0.0 on where unset, under `allow_`, and refused as a constraint of their own name. Each is
+corrected on the `main` of every port of its library, and in no release: renamed `refuse_`, off
+where unset, and refusing with a syntax reason and an index (ltr8-io/ltr8-internet#80 and
+ltr8-io/ltr8-http#56, each labelled `awaiting release`), to be released in 1.1.0 of each library
+(Versions). The reasons and indexes are their hubs' `conformance/cases/README.md`.
 
-| Library | Released name | Where it is `false`, it refuses | Corrected name |
-|---|---|---|---|
-| ltr8-internet | `allow_idn`, of a host name and of a host and port | a name holding an A-label or a U-label | `refuse_idn` |
-| ltr8-internet | `allow_relative`, of a URI and an IRI reference | a reference with no scheme | `refuse_relative` |
-| ltr8-internet | `allow_fragment`, of a URI and an IRI reference | a reference with a fragment | `refuse_fragment` |
-| ltr8-internet | `allow_no_port`, of a host and port | a text with no port | for the ltr8-internet hub's issue to settle |
-| ltr8-http | `allow_parameters`, of a media type | a media type with a parameter | `refuse_parameters` |
+| Library | Released name | Corrected name, on every port's `main` | Where it is `true`, it refuses | With |
+|---|---|---|---|---|
+| ltr8-internet | `allow_idn`, of a host name and of a host and port | `refuse_idn` | a name holding an A-label or a U-label | `INTERNATIONALIZED_LABEL` of a host name, and `HOST` of a host and port, at the label's start |
+| ltr8-internet | `allow_relative`, of a URI and an IRI reference | `refuse_relative` | a reference with no scheme | `MISSING_SCHEME`, at 0 |
+| ltr8-internet | `allow_fragment`, of a URI and an IRI reference | `refuse_fragment` | a reference with a fragment, an empty one among them | `FRAGMENT`, at the first `#` |
+| ltr8-internet | `allow_no_port`, of a host and port | `refuse_no_port` | a text with no `:` after the host, or nothing after the `:` | `MISSING_PORT`, at the text's length |
+| ltr8-http | `allow_parameters`, of a media type | `refuse_parameters` | a media type with a parameter | `PARAMETER`, at the parameter's first character |
 
 The other booleans released already hold the rule: ltr8-number's five switches of its grammar and
 `allow_integral_decimals`, its `refuse_overflow`, and ltr8-internet's `allow_dot_atom_domain` and
@@ -396,12 +426,16 @@ value, keep readRefusal and writeRefusal".
 - **A write's refusal is handed text, never the value.** A write of a text hands the caller's own
   text. A write of a value or of its parts hands the text the write would have appended had it
   not been refused: the format's spelling, its spelling options applied and its bounds ignored,
-  spelt only when the refusal is to be called. A write's refusal is handed a whole text, its
-  indexes counted from that text's start. Where a write by parts takes a range of a larger text,
-  as ltr8-http's of a media type, the library's own refusal counts its index from the larger
-  text's start, as a read of the range does, and a caller's refusal is handed the range's text,
-  its index from that text's start. ltr8-http's Java does so (its hub's `docs/surface.md`); that
-  every library does is the manager's reading, and not the owner's ruling.
+  spelt only when the refusal is to be called. A write of a value refused for a reason a read
+  gives hands that text with the index the read of it gives (Where a refusal points). Where a
+  write by parts takes a range of a larger text, as ltr8-http's of a media type, the library's own
+  refusal carries the caller's whole sequence and counts its index from that sequence's start, as
+  a read of the range does, and a caller's refusal is handed the range's text, its index from that
+  text's start. That is the rule and no exception to it: each index counts from the start of the
+  text it comes with (Where a refusal points). A caller's refusal that words a write's refusal as a
+  read of the text it is handed then points into that text. ltr8-http's Java does so (its hub's
+  `docs/surface.md`); that every library does is the manager's reading, and not the owner's
+  ruling.
 - **A write's `length` is handed no text**, of a value or of a text alike: the format, which bound,
   the count and the bound. A read's `length` keeps its text and range, which copy nothing.
 - **A broken bound is handed with the format.** The owner, 2026-12-27: "the format and the bound
@@ -500,8 +534,8 @@ These stand in the Java as differences, each for its hub to keep or settle.
 | ltr8-uuid | Its builder also reports every bad option to a caller's function, `validate`, beside the refusal at `build()`. |
 | ltr8-bytes | It reads into the caller's array of octets, answering the offset after them, and counts a text's octets without reading them. It has an exact `length` beside `min_length` and `max_length`, which changes neither. |
 | ltr8-jsonpointer | Its value function is a fold, called once for each reference token in order after the text is judged, from a start value given at the read or made by the function. Its write by parts takes a list of tokens. A token with a lone surrogate is `unwritable`. |
-| ltr8-http | `AcceptFormat` reads two types of two grammars, a field and one media range, each with a check of its own (`isValid`, `isValidMediaRange`), and has no value function. A media type's `constraint` is handed the positions of its slash and its subtype's end; its write by parts takes a text with those positions, and a refusal of a range of a larger text is handed the range's text. `allow_parameters`, a released name that breaks Options, is the format's still. |
-| ltr8-internet | A port and a template's level are 32-bit figures, on the builder, the accessor and `bound`. An EUI reads to octets and to a 64-bit integer. An IRI's `constraint` is handed the end of its scheme. The released names that break Options, `allow_idn`, `allow_relative`, `allow_fragment` and `allow_no_port`, are the formats' still. `isWritable` of a null answers false where the other libraries raise. A template has no octet read. |
+| ltr8-http | `AcceptFormat` reads two types of two grammars, a field and one media range, each with a check of its own (`isValid`, `isValidMediaRange`), and has no value function. A media type's `constraint` is handed the positions of its slash and its subtype's end; its write by parts takes a text with those positions, and a caller's refusal of a range of a larger text is handed the range's text, its index from the range's start, as Where a refusal points has it. `refuse_parameters`, which corrects the released `allow_parameters` (Options), is the format's on `main`, in no release. |
+| ltr8-internet | A port and a template's level are 32-bit figures, on the builder, the accessor and `bound`. An EUI reads to octets and to a 64-bit integer. An IRI's `constraint` is handed the end of its scheme. `refuse_idn`, `refuse_relative`, `refuse_fragment` and `refuse_no_port`, which correct the released names that broke Options, are the formats' on `main`, in no release. `isWritable` of a null answers false where the other libraries raise. A template has no octet read. |
 | ltr8-unicode-identifier | Two reads answer a string: the identifier, in the profile's form, and the text as given. It writes a text alone. `min_length` and `max_length` count the identifier and not the text, so the length bound never refuses a write of what was read. A syntax refusal is handed what the form made of the text, where it differs, with the index in it. Its one exception to the write rule is a run of marks that a form lengthens past the 30 a text may hold: the identifier read is refused when written. |
 | ltr8-datetime | Narrower reads, a duration to its nanoseconds and a period to its months. `zero_offset` chooses the plain write's spelling of an offset of zero, and a write of a value with an offset may name it. Two exceptions to the write rule come from the JDK's types: a date-time at an offset past 18 hours, read as the instant at UTC, and a read to an `Instant`, which keeps no offset; where the year at UTC is outside 0000 to 9999, the write is refused for the year. A period a caller makes reads back as its normalized value, the same months and not always an equal period. |
 | ltr8-number | A read to a narrower integer refuses a value past its type's range as a limit, and the check answers for the widest read. Under `allow_integral_decimals` with a `max_length`, the narrower reads hold the length to the text and the widest to the value's digits, so they part on `777E12` under 9, by the hub's rule, kept by the owner on 2026-12-27. A read's `limit` is handed no index. A bound on a run of digits, `1e19` under `max_integer_digits` 6, is the family's exception with the length bound (The writes, ltr8-io/ltr8-io-standards#102). One exception to the write rule is open: a finite text read as an infinity, `1e999` with `refuse_overflow` off. Another, a real number alone read as complex, `42` written `42+0i`, was kept by the owner on 2026-12-27. The integer, decimal and float formats have no value function. |

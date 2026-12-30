@@ -118,21 +118,21 @@ ltr8-io/ltr8-number#88 and ltr8-io/ltr8-bytes#59. The rules are
 [`docs/project-model.md`](docs/project-model.md), A format. The next release of each is a minor
 one, 1.1.0, and 1.2.0 for ltr8-unicode-identifier, by the owner on 2026-12-27
 (`docs/project-model.md`, Versions); no version is set in any. The TypeScript, Python, Go and Rust
-ports still have parsers on their `main`, and are on hold, by the owner on 2026-12-28: "restart any
-hub work and any Java work. leave the ports on hold for now." Their draft pull requests for the
-formats, in ltr8-bytes, ltr8-datetime, ltr8-http, ltr8-internet, ltr8-jsonpointer and
-ltr8-unicode-identifier, stay open and unmerged.
+ports were put on hold by the owner on 2026-12-28: "restart any hub work and any Java work. leave
+the ports on hold for now." All 32 of them, of the same eight libraries, have since had formats
+merged on their `main` in place of their parsers, between 2026-12-28 and 2026-12-29, and none is
+released. No draft pull request for the formats is open in any of them.
 
 How a suite states a write under a format was ruled by the owner on 2026-12-27, in
 ltr8-io/ltr8-io-standards#102: the case format goes to version 3, the contract and the shared tool
 here first, then ltr8-datetime as the pilot, and ltr8-number last. Version 3 was written by
-ltr8-io/ltr8-io-standards#104 and amended in place four times, by ltr8-io/ltr8-io-standards#105,
-ltr8-io/ltr8-io-standards#106, ltr8-io/ltr8-io-standards#107 and ltr8-io/ltr8-io-standards#108
-(`docs/case-format.md`, The versions). Every hub moved to it between 2026-12-27 and 2026-12-28,
-ltr8-datetime first (ltr8-io/ltr8-datetime#62), and ltr8-number last, in two parts
-(ltr8-io/ltr8-number#97 and ltr8-io/ltr8-number#98). So the ten hubs of the case format are at
-version 3. ltr8-iregex's suite is not of the case format: it is the model the format generalises
-from (`docs/case-format.md`).
+ltr8-io/ltr8-io-standards#104 and amended in place six times, by ltr8-io/ltr8-io-standards#105,
+ltr8-io/ltr8-io-standards#106, ltr8-io/ltr8-io-standards#107, ltr8-io/ltr8-io-standards#108,
+ltr8-io/ltr8-io-standards#110 and ltr8-io/ltr8-io-standards#113 (`docs/case-format.md`, The
+versions). Every hub moved to it between 2026-12-27 and 2026-12-28, ltr8-datetime first
+(ltr8-io/ltr8-datetime#62), and ltr8-number last, in two parts (ltr8-io/ltr8-number#97 and
+ltr8-io/ltr8-number#98). So the ten hubs of the case format are at version 3. ltr8-iregex's suite is
+not of the case format: it is the model the format generalises from (`docs/case-format.md`).
 
 The suite's reader of seven Java ports reads version 3 on their `main`, not released:
 ltr8-io/ltr8-datetime-java#26, ltr8-io/ltr8-uuid-java#25, ltr8-io/ltr8-jsonpointer-java#25,
@@ -140,6 +140,13 @@ ltr8-io/ltr8-http-java#30, ltr8-io/ltr8-bytes-java#25, ltr8-io/ltr8-internet-jav
 ltr8-io/ltr8-unicode-identifier-java#52. ltr8-number-java has its count fix on its `main`
 (ltr8-io/ltr8-number-java#37), and its reader still reads version 2, its move to come. The readers
 of ltr8-unicode-units-java and ltr8-http-structuredfields-java read version 2 and have not moved.
+
+The five option names released at 1.0.0 that broke the rule of Options are corrected on every
+port's `main`, and in no release: ltr8-internet's `refuse_idn`, `refuse_relative`,
+`refuse_fragment` and `refuse_no_port` (ltr8-io/ltr8-internet#80), and ltr8-http's
+`refuse_parameters` (ltr8-io/ltr8-http#56). Each of the two issues is labelled `awaiting release`.
+Every hub has that label since 2026-12-30: it marks an issue whose change is on every `main` it
+names and waits for a release ([`docs/hub-setup.md`](docs/hub-setup.md), Labels).
 
 ## The notes
 
@@ -224,6 +231,14 @@ it is an open issue at that project's hub (`docs/inconsistencies.md`, Raised as 
   Where a fault is of a whole part of the text and the grammar gives no exact position, the index
   is the part's start (the owner, 2026-12-22; [`docs/project-model.md`](docs/project-model.md),
   Where a refusal points).
+- **The index counts from the start of the text, not from `from`, and a negative index means the
+  reason names no place.** Such a reason carries -1 where a port's index is an integer that cannot
+  be absent, and an absent index otherwise, which a caller passes through unchanged. A write of a
+  value refused for a reason a read gives carries that read's index, into the text the write would
+  have made, and the index a caller's refusal is handed counts from the start of the text it is
+  handed with. The owner said "that seems right." of the sentence on 2026-12-30, and "go ahead." of
+  the manager's plan for it (ltr8-io/ltr8-io-standards#112;
+  [`docs/project-model.md`](docs/project-model.md), Where a refusal points).
 - **What turns on Unicode follows the host's version**, and no version is fixed for the family. Two
   hosts of different versions may part on a code point assigned between them. A library is kept so
   that it moves to each new version of Unicode.

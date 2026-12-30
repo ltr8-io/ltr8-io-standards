@@ -50,8 +50,10 @@ and how fast it runs are each port's own, and no case states them.
 
 The unit an index counts, the unit a length counts and where the shared code lives are decided,
 and so is each that names ltr8-io/ltr8-io-standards#102, the owner's ruling of 2026-12-27 on
-version 3, but where its row says it is a reading of the ruling for the owner to confirm. Each
-other is the owner's to confirm. The alternative to each is named.
+version 3, but where its row says it is a reading of the ruling for the owner to confirm, and each
+that names ltr8-io/ltr8-io-standards#112, the rule of a refusal's index, of which the owner said
+"that seems right." on 2026-12-30. Each other is the owner's to confirm. The alternative to each is
+named.
 
 | Decision | Taken | Alternative |
 |---|---|---|
@@ -63,19 +65,20 @@ other is the owner's to confirm. The alternative to each is named.
 | A key held twice | Caught by the hub's checker; a reader is not asked to catch it | Every reader catches it, which a JSON parser that keeps the last key cannot |
 | Reason names | The hub's names, upper case with `_`, as the Java module's enums spell them | Lower case with `-`, as option names are |
 | Option names | Lower case with `_`, one key a parser's option, in an object beside the input | A format name per combination of options |
-| A refusal with no position | `index` absent | `-1`, which a port whose index is unsigned cannot give |
+| A refusal with no position | `index` absent in a case; a port's refusal carries -1 where its index is an integer that cannot be absent, and an absent index otherwise, which a caller passes through unchanged (Indexes and lengths; ltr8-io/ltr8-io-standards#112) | `-1` in a case, which a port whose index is unsigned cannot give |
+| Where a refusal's index counts from | The start of the text, and not the start of a range of it that is read or written; a write of a text is refused as its read, and a write of a value refused for a reason a read gives as the read of the text it would have made, with that read's index into that text; the index a caller's refusal is handed counts from the start of the text it is handed with, so that where a write of a range hands it the range's text the index is into that text, while the library's own refusal, which carries the caller's whole text, counts from that text's start. The rule of 2026-12-30 (`project-model.md`, Where a refusal points; ltr8-io/ltr8-io-standards#112) | An index from the start of a range read, which a caller must add the range's start to; a caller's refusal handed the range's text with an index into the larger text, which points past or before what it is handed; or, of a write of a value, no index, which leaves a caller handed the text the write would have made no place in it |
 | An octet string | Lower-case base16, the empty string for no octets | An array of integers, longer to read and to diff |
 | A number beyond 2^53 - 1 | A string, in the form the hub states | A JSON number, which JavaScript's parser rounds |
 | Where the shared code lives | Here, copied into each hub byte for byte and checked by `sync.py` | Each hub expects the sibling directory, which CI does not have; or pins a commit of a repository with no remote |
 | A family resting on the library's own choice | Named `choice-…`, its row naming the document that makes the choice | Mixed into the families of the standard's answers |
 | A case on which a port and the standard differ | Out of the suite, in `../disputed/`, until the owner rules | In the suite with the standard's answer, failing that port |
-| A writer's refusal | A `value` case of the format, its reason or constraint held as a read's is, naming no index; a port whose write carries no reason declares `write_reasons` (ltr8-io/ltr8-io-standards#102) | The verdict alone, the port's error its own, as version 2 has it; or a writing format of its own, so that each format's reason names an index or none |
+| A writer's refusal | A `value` case of the format, its reason or constraint held as a read's is, naming no index, though a port's refusal for a reason of a read carries one (A write's index); a port whose write carries no reason declares `write_reasons` (ltr8-io/ltr8-io-standards#102) | The verdict alone, the port's error its own, as version 2 has it; or a writing format of its own, so that each format's reason names an index or none |
 | A writer's reason | A reason the README's table of the writer's reasons lists, and nothing else: a reason a write gives for a value no read of the format gives. A name is a read's reason and a writer's only where it is the same fault, and it then takes a row and marks its capability. ltr8-datetime's `MAGNITUDE` and `MONTHS_RANGE` are each a read's reason, of a text past the library's range, and a writer's, of a value past it that no read gives, the same fault: each takes a row, and its `value` cases mark its capability, as version 2's rows of them do. A read's reason that a write gives for a value some read gives, as `DIGIT` under a bound on a run of digits, takes no row and marks none. The manager's reading of points 3 and 9, for the owner to confirm (ltr8-io/ltr8-io-standards#102) | A writer's reason defined as one no read gives for that fault, which leaves a name a read and a write both give to each hub's guess, and the capability counts with it |
 | The kind of a write's refusal | A writer's reason, a row of the README's `## The writer's reasons`, gives the port's refusal for a value it cannot write, whether a read has a reason of that name or not; a reason of a read that is no row of that table gives the read's kind, the syntax refusal or the limit refusal where the README lists it as a limit; a constraint gives the constraint refusal, or the limit refusal where it is listed as one. So a limit is a refusal of a read alone, and a write that meets what a read calls a limit states it as a writer's reason of the same name: ltr8-datetime's `MAGNITUDE` and `MONTHS_RANGE`, limits of a read, are given by a write as the Java gives them, its refusal for a value it cannot write. The manager's reading of point 3, for the owner to confirm (ltr8-io/ltr8-io-standards#102) | The read's kind for every reason of that name, which fails a port whose write gives its own refusal for a value it cannot write, as the Java's does for `MAGNITUDE` and `MONTHS_RANGE`; or a kind of its own for every write's refusal, which parts a write from the read whose text it would write |
 | The options of a write | The read's: a `value` case may hold `options` in every hub, asked of the parser made with them, and `written` beside `accepted` is the write under the case's options; a port whose write takes none declares `write_options`, which a `value` holding an option outside the README's list of the writer's options marks. The list holds only options the README listed as a writer's at version 2, as point 9 says, and its form is fixed so that the checker holds `check.py` to it. The list's bounds and its form are the manager's reading of points 1 and 9, for the owner to confirm (ltr8-io/ltr8-io-standards#102) | Each hub declaring, format by format, which options its writer takes, as version 2 has it, though a format's write takes every option its read takes; or a list that may grow past version 2's, which point 9 does not give |
 | The rule of a write | A write is bounded and judged as its read is; the one exception is a bound that judges the spelling, a length or a run of digits, which the text read keeps and the text written breaks, and the write is refused for it (ltr8-io/ltr8-io-standards#102) | A write not bounded by the format's length, which puts out a text its own read refuses |
 | The order of a write's judgement | A writer's reason first, before the lengths and every option: a value the form cannot spell has no text to judge, and a value past the library's range is refused for it whatever its text's length. The Java judges it first in every case the pilot ran: `MAGNITUDE` under a `max_length` of 5 and a `min_length` of 30, `MONTHS_RANGE` under lengths and under `max`, `YEAR` under `min` and `max`, `FRACTION` under a length, `max_digits` and `max` (ltr8-io/ltr8-datetime#62). Then the read's, a length first: a write refuses as the read of the text it would write is refused. So the write again of a value read refused for a constraint refuses with that constraint, or for a length the case sets, which the text written breaks, and the reader compares no `count` for such a length. ltr8-datetime's `choice-length-limit.duration.first.3`, `choice-length-limit.period.first.3` and `epoch-seconds-length.first.5` are such: `PT00006S`, refused for `max` under a `min_length` of 8, is written `PT6S`, of 4 code points. The reading first took a length held by its default too, and was narrowed: every ltr8-datetime format has a default `max_length`, so a port that refused every such write for `max_length` would have passed them all. A case whose value, written again, breaks a length held by its default is no case of the suite (A value written again past a default length). The manager's reading of point 2, which governs, for the owner to confirm (ltr8-io/ltr8-io-standards#102) | The case's constraint alone, which a write that judges its text's length first cannot give, and which the Java's runner already does not ask; or a length held by its default too, which passes a port that refuses every such write for it; or a writer's reason in the read's order, by which a duration past the range, whose text has 26 code points, is refused for `max_length` |
-| A write's index | A `value` case names none and the reader compares none; a port's write may carry one, as into the text a narrower format would write. This sets aside the index into the spelled text that point 5 mentions, as point 3 says a value names none: the manager's reading, for the owner to confirm (ltr8-io/ltr8-io-standards#102) | An index into the text the write would have written, which no case can state, since a refused write states no text |
+| A write's index | A `value` case names none and the reader compares none, since a refused write states no text: this sets aside the index into the spelled text that point 5 mentions, as point 3 says a value names none, the manager's reading, for the owner to confirm (ltr8-io/ltr8-io-standards#102). A port's write refused for a reason of a read carries that read's index, into the text the write would have written, and a writer's reason names none, by the rule of 2026-12-30 (Where a refusal's index counts from; ltr8-io/ltr8-io-standards#112). Each port's own tests hold it | An index into the text the write would have written, stated in the case, which no case can state, since a refused write states no text; or a port's write that may carry an index or none, as the row said before, which a caller cannot rely on |
 | A write of a text | Stated by a rule over the `input` cases, with no case of its own (ltr8-io/ltr8-io-standards#102) | Cases with a key of their own, each repeating an `input` case and its answer |
 | A value refused for a constraint on the value read | Written again under all the case's options, and refused for the same constraint, or for a length by the order of a write, by a rule over the cases. The length is the manager's reading of point 2, for the owner to confirm (The order of a write's judgement) (ltr8-io/ltr8-io-standards#102) | A `value` case for each, about 2,000 restating the read cases |
 | A write by parts | Each port's own, and no case states it (ltr8-io/ltr8-io-standards#102) | Cases in a shape of their own, though parts differ by port and host type as a read's value function does |
@@ -214,7 +217,10 @@ A case is a JSON object with these keys, in this order:
     with its syntax refusal, of that reason, at that index, and `index` is absent exactly where
     this README says the reason names no position. With `value`, the reason is a reason of a read
     of the format or one of its writer's reasons (Judging a case, A writer's reason), the port's
-    write refuses the value for it, and `index` is absent: a value has no position.
+    write refuses the value for it, and `index` is absent: a value has no position, and the case
+    states no text the write would have made. Where the reason is a read's, the port's refusal
+    still carries its index into that text (Indexes and lengths), which the reader does not
+    compare.
   - `constraint`, a string, the name of the option broken, as `options` names it, which the case
     sets or which has a default; or of a rule this README lists for the format: one its parser holds
     every value to, which no option sets. The port refuses with its constraint refusal, naming that
@@ -224,7 +230,7 @@ A case is a JSON object with these keys, in this order:
     refused for it whether or not it is of the format, and a text not of the format gives no value.
     With `value`, the port's write refuses the value for it: the value breaks it, or the text the
     write would write breaks a length. A port names a constraint as it names the option or the rule,
-    in its own casing: `allow_idn` is `ALLOW_IDN` or `allowIdn`, and nothing else.
+    in its own casing: `max_length` is `MAX_LENGTH` or `maxLength`, and nothing else.
   - beside a `constraint` that bounds a length, `min_length`, `max_length` or `length`, and
     beside no other, `count`: an integer of zero or more, the count the bound was held to
     (Indexes and lengths). A read's refusal for a length of two units that the text is within
@@ -269,8 +275,22 @@ the octet index of the code-point index `i` is the length of the UTF-8 encoding 
 first `i` code points. A port whose own index counts another unit, UTF-16 units in Java and
 JavaScript or octets in Go and Rust, converts it before comparing. The conversion is exact: an
 index stands before a character or at the end, never inside one. A port's index that falls
-outside the text, or inside a character, fails the case: the reader never reads it as no index.
-A refusal's index is into the text read, the caller's own.
+outside the text, or inside a character, fails the case; the reader takes for no index only the
+port's sign of none, below.
+
+A refusal's index has one rule, in every port. It counts from the start of the text, and not from
+the start of a range of it that is read or written: of a read and of a write of a text, the text is
+the caller's own. A refusal whose reason names no place carries no index: a port gives -1 where its
+index is an integer that cannot be absent, as in Java and Go, and an absent index otherwise, as
+`undefined` and `None`. A caller passes it through unchanged and reads no character by it. A write
+of a text is refused as the read of that text, with the read's index. A write of a value refused for
+a reason a read gives is refused as the read of the text the write would have made: the same reason,
+and the same index, into that text. A writer's reason names no place. The index a caller's refusal
+is handed counts from the start of the text it is handed with: where a write of a range hands it the
+range's text, the index is into that text, and the library's own refusal, which carries the caller's
+whole text, counts from that text's start. A case states the index of a read and of a write of a
+text; it states none of a write of a value, since it states no text the write would have made, and
+the reader compares none there, so that a port's own tests hold it.
 
 A length a format judges a text by, a whole number of quanta or a maximum, counts code points too,
 unless this README says otherwise for the format. Most texts are ASCII, where every unit agrees. A
@@ -387,9 +407,9 @@ of the writer's options does not. The reader holds each answer to the case:
 - **A value.** The reader makes the port's value from `value`, as this README says, and writes it
   through every write of the parser the case is asked of: each writes exactly `written`, or each
   refuses as `refused` states. A refusal with a reason gives that reason; one with a constraint
-  names it, with the case's `count` where it holds one. A write's refusal may name an index into
-  the text it would have written, as where a value read by one format is written by a narrower
-  one; a case names none, and the reader compares none.
+  names it, with the case's `count` where it holds one. A write's refusal for a reason of a read
+  names the index that read gives, into the text the write would have written (Indexes and
+  lengths); a case names none, and the reader compares none.
 
 **The rule of a write.** A write of a value appends a text that the same parser reads back as the
 same value. It judges the value as that read would judge the text it would write, in the read's
@@ -466,11 +486,12 @@ parser the case is asked of. Where the case is accepted, the write appends the i
 given: not `accepted`, and not `written`. Where it is refused, the write refuses as the read does,
 with the same reason and index, or the same constraint and `count`, and no count where the case
 holds none. A case with `octets` asks no write of a text. A write of a range of a larger text counts
-a refusal's index from the larger text's start, as a read of a range does. Which of this README's
-formats a port's write of a text answers for is the hub's `docs/surface.md`'s to say. A format whose
-value holds its text as given may be written by this write alone: where this README says so of the
-format, and not of each case, no case of the format holds `written` or `value`, and a port's write
-of its value is asked as the write of that text.
+a refusal's index from the larger text's start, as a read of a range does; a caller's refusal handed
+the range's text alone is handed the index into that text (Indexes and lengths). Which of this
+README's formats a port's write of a text answers for is the hub's `docs/surface.md`'s to say. A
+format whose value holds its text as given may be written by this write alone: where this README
+says so of the format, and not of each case, no case of the format holds `written` or `value`, and a
+port's write of its value is asked as the write of that text.
 
 The suite asks a write of a value only of a value a read gives or a `value` case states. A hub
 states, for each constraint of a format that writes a value, that a write of a value can break, at
@@ -576,10 +597,10 @@ or refused, the reason or the constraint, the text and the count. Without one, a
 past a bound on the value, as a count of seconds past its default `max`, passes it. What else the
 checker cannot see, the hub's own `check.py` holds where it can.
 
-What a refusal carries, by this contract, is its reason and, of a read, its index; or its
-constraint, and a length's count. A refusal
+What a refusal carries, by this contract, is its reason and its index, or no index where the
+reason names no place (Indexes and lengths); or its constraint, and a length's count. A refusal
 holds nothing of the input, in every port, and is safe to log. Its message states the reason, the
-index, counted in the caller's own text, and a length or a count. No message, field or cause holds
+index, counted from the start of the text, and a length or a count. No message, field or cause holds
 a character or an octet of the input, quoted or otherwise: no field returns the text, and no
 refusal keeps a host's error as its cause. An argument the caller gave, a limit, an index or a code
 point, is outside the rule. A caller that shows its text quotes it itself, with
@@ -857,3 +878,17 @@ fourth asks less of seven cases whose `max_length` holds by its default, five of
 each of ltr8-http and ltr8-http-structuredfields, of which the reader now asks a write at the
 ceiling too; and it could not pass six of ltr8-number whose case sets the bound, which the parser
 with `max_length` left out, at its default, refuses. The hubs are synced again after it.
+
+It was amended in place a sixth time on 2026-12-30, by ltr8-io/ltr8-io-standards#113, for the rule
+of a refusal's index (ltr8-io/ltr8-io-standards#112), when all ten hubs' `main` were written to it.
+Indexes and lengths states the rule once: an index counts from the start of the text, and not from
+the start of a range read of it; a reason that names no place carries no index, -1 where a port's
+index is an integer that cannot be absent and an absent index otherwise, which a caller passes
+through unchanged; a write of a value refused for a reason a read gives carries that read's index,
+into the text the write would have made; and the index a caller's refusal is handed counts from the
+start of the text it is handed with, so that a write of a range that hands it the range's text hands
+an index into that text, while the library's own refusal counts from the start of the caller's whole
+text. A `value` case still names no index, and a reader still compares none of a write of a value,
+so no stated case changes its answer and a reader of the fifth misreads none: what the amendment
+asks more of a port its own tests hold. A constraint's casing is shown by `max_length`, since the
+option it was shown by, `allow_idn`, is no longer one. The hubs are synced again after it.
