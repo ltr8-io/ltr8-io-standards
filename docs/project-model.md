@@ -528,8 +528,9 @@ work in the port, and the hub's does not restate it.
 - A hub issue is labelled with the ports it affects, sits in the milestone of the minor or major
   version that will ship it, or in none where a patch of one port fixes it, and links the pull
   request that fixes it in each port.
-- Labels: `port: <language>` for each port, `all ports`, `conformance`, `hub`, `new port`.
-  `all ports` stands in place of the per-port labels and includes a port added meanwhile.
+- Labels: `port: <language>` for each port, `all ports`, `conformance`, `hub`, `new port`,
+  `awaiting release`. `all ports` stands in place of the per-port labels and includes a port added
+  meanwhile.
 - A port's commits and pull requests name the hub issue as `Refs ltr8-io/ltr8-<project>#N`,
   never with a closing keyword. `Closes` or `Fixes` would close it at the merge.
 - An issue of documentation or configuration closes as soon as its change is done: on `main` in
