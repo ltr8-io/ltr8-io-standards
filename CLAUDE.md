@@ -122,13 +122,14 @@ ltr8-io/ltr8-datetime-java#25, ltr8-io/ltr8-bytes-java#24, ltr8-io/ltr8-internet
 ltr8-io/ltr8-number-java#31 and ltr8-io/ltr8-number-java#32. The hubs of ltr8-number and
 ltr8-bytes changed for them the same day: ltr8-io/ltr8-number#86, ltr8-io/ltr8-number#87,
 ltr8-io/ltr8-number#88 and ltr8-io/ltr8-bytes#59. The rules are
-[`docs/project-model.md`](docs/project-model.md), A format. The next release of each is a minor
-one, 1.1.0, and 1.2.0 for ltr8-unicode-identifier, by the owner on 2026-12-27
-(`docs/project-model.md`, Versions); no version is set in any. The TypeScript, Python, Go and Rust
-ports were put on hold by the owner on 2026-12-28: "restart any hub work and any Java work. leave
-the ports on hold for now." All 32 of them, of the same eight libraries, have since had formats
-merged on their `main` in place of their parsers, between 2026-12-28 and 2026-12-29, and none is
-released. No draft pull request for the formats is open in any of them.
+[`docs/project-model.md`](docs/project-model.md), A format. The next release of each is a minor one,
+1.1.0, and 1.2.0 for ltr8-unicode-identifier, by the owner on 2026-12-27 (`docs/project-model.md`,
+Versions); no version is set on the `main` of any, and the release drafts below set one on branches
+of their own. The TypeScript, Python, Go and Rust ports were put on hold by the owner on 2026-12-28:
+"restart any hub work and any Java work. leave the ports on hold for now." All 32 of them, of the
+same eight libraries, have since had formats merged on their `main` in place of their parsers,
+between 2026-12-28 and 2026-12-29, and none is released. No draft pull request for the formats is
+open in any of them.
 
 How a suite states a write under a format was ruled by the owner on 2026-12-27, in
 ltr8-io/ltr8-io-standards#102: the case format goes to version 3, the contract and the shared tool
@@ -216,13 +217,16 @@ the bound 256, and the index 0 of a text read and -1 of a text written. Its
 `Idna.decodePunycode` and `Idna.encodePunycode` stay, each an `Optional`. The TypeScript, by
 ltr8-io/ltr8-internet-typescript#35, gains `writePunycode`, which throws the `PunycodeLimitError`
 past the limit, with no index, and an `InternetTextError` of `CODE_POINT` for a lone surrogate. Its
-`InternetTextReason` gains `CODE_POINT`, and `PunycodeLimitError`'s `index` is declared optional,
-absent of a text written: two changes of type that break a caller at compile time, which its
-`CHANGELOG.md` records. The hub's documents name both (ltr8-io/ltr8-internet#100). No case changed:
-the suite stated these answers already. The owner, of the item in ltr8-io/ltr8-io-standards#118, on
-2026-12-31: "agree that this should be done next." The shape is the manager's: forms that throw,
-added beside the forms that answer nothing, which keep their types. The issue is labelled `awaiting
-release` and stays open.
+`PunycodeLimitError`'s `index` is declared optional, absent of a text written: against 1.0.1, one
+change of type that breaks a caller at compile time, which its `CHANGELOG.md` records. Its
+`InternetTextReason`'s `CODE_POINT` breaks no caller of 1.0.1, since `InternetTextReason` and
+`InternetTextError` are new since that release. And `encodePunycode` of a text holding a lone
+surrogate answers `undefined` where 1.0.1 answered a string: a change to a released answer, which
+its `CHANGELOG.md` records. The hub's documents name both (ltr8-io/ltr8-internet#100). No case
+changed: the suite stated these answers already. The owner, of the item in
+ltr8-io/ltr8-io-standards#118, on 2026-12-31: "agree that this should be done next." The shape is
+the manager's: forms that throw, added beside the forms that answer nothing, which keep their types.
+The issue is labelled `awaiting release` and stays open.
 
 The other seven items of ltr8-io/ltr8-io-standards#118's section on the surface are closed as
 documented. The owner, of that issue, on 2026-12-31: "reading issue #118 the other recommendations
@@ -266,7 +270,135 @@ manager's, and each is a rule of the notes:
   (`docs/limits.md`, `docs/length-limits.md`). A new kind of refusal and a new hook are, like an
   enum's member, open in a minor and closed in a patch (`docs/project-model.md`, Versions).
 
-The Java ports' changes for them follow.
+The four rules are held on the `main` of the eight Java ports, in no release:
+ltr8-io/ltr8-http-java#35, ltr8-io/ltr8-datetime-java#29, ltr8-io/ltr8-bytes-java#28,
+ltr8-io/ltr8-internet-java#37, ltr8-io/ltr8-uuid-java#30, ltr8-io/ltr8-jsonpointer-java#27,
+ltr8-io/ltr8-unicode-identifier-java#54 and ltr8-io/ltr8-number-java#42.
+
+- The null: a value function's null throws with the message `the value function answered null` in
+  every one. ltr8-bytes' reads and ltr8-number's rational and complex reads throw where they
+  answered the null.
+- The limit hook: ltr8-number's `DecimalFormat.WriteRefusal.limit` and
+  `ComplexFormat.WriteRefusal.limit` gain an `int index`, handed -1.
+- The bound: ltr8-datetime's `FRACTION_DIGITS` and a count of seconds' four bounds carry the
+  option's figure. ltr8-internet's `HostPortConstraintException.bound()` and
+  `CidrConstraintException.bound()` are new, the IRI's, the mailbox's and the template's `bound()`
+  is a `long`, and `MAX_LEVEL`'s bound is the option.
+- The ceiling: every Java format with a `maxLength` answers `maxLengthCeiling()`, the largest
+  `maxLength` its builder takes. ltr8-uuid has no such format.
+
+In the other languages the bound and the limit hook's index changed where a port did not hold
+them, on their `main`, in no release. ltr8-datetime's bound: ltr8-io/ltr8-datetime-typescript#27,
+ltr8-io/ltr8-datetime-python#20 and ltr8-io/ltr8-datetime-go#20; the Rust held it already.
+ltr8-internet's bound: ltr8-io/ltr8-internet-typescript#36, ltr8-io/ltr8-internet-python#22 and
+ltr8-io/ltr8-internet-go#22; the Rust held it already. ltr8-number's limit hook's index:
+ltr8-io/ltr8-number-typescript#28 and ltr8-io/ltr8-number-python#27; the Go and the Rust held it
+already. The rule of the null held already in the TypeScript and the Python of all eight libraries,
+each a `TypeError`, found by running each. The Go and the Rust tell a value from a refusal by their
+types. The Rust of ltr8-datetime carries a bound held in the value's own type as that type,
+`DateTimeBound` and `SpanBound`: the format's option, and nothing of the text. The notes allow it,
+as the manager's reading (`docs/limits.md`, What a port answers). The ceiling is answered by the
+Java alone: the TypeScript, the Python, the Go and the Rust answer none, and whether they are to
+is the owner's.
+
+The shared Python suite reader's hold that a refusal carries nothing of the input flagged, once a
+count of seconds' bound was in the error, a window of three characters of the input inside the
+bound's own spelling (`epoch-seconds-options.single.17`). The manager decided to change the reader,
+in ltr8-io/ltr8-datetime-python#20. An occurrence wholly within the spelling of a figure the reader
+expects of the refusal, where the error carries it, is the library's own. Where the reader finds
+such spans, a whole text is no longer excused for being equal to a figure. The assessment found no
+leak the old reader caught that gets past the new one. The two shared files, `tests/hub/suite.py`
+and `tests/hub/test_reader.py`, were then copied byte for byte into the other eight Python ports,
+tests alone, each suite's line the same before and after: ltr8-io/ltr8-uuid-python#21,
+ltr8-io/ltr8-bytes-python#19, ltr8-io/ltr8-http-python#21, ltr8-io/ltr8-internet-python#24,
+ltr8-io/ltr8-number-python#29, ltr8-io/ltr8-jsonpointer-python#19,
+ltr8-io/ltr8-unicode-identifier-python#21 and ltr8-io/ltr8-unicode-units-python#11. All eight are
+merged. The shared Go reader has the same collision: it reads a text of an even count of six or
+more digits as base16 octets. The Go of ltr8-datetime sets four texts aside in its own adapter.
+The shared Go reader is not changed, and whether it is to change is the owner's.
+
+The documents of the review's sections C and B are on the `main` of the eight Java ports, documents
+alone, each port's `javap -p -c` the same before and after: ltr8-io/ltr8-datetime-java#30,
+ltr8-io/ltr8-http-java#36, ltr8-io/ltr8-number-java#43, ltr8-io/ltr8-internet-java#38,
+ltr8-io/ltr8-bytes-java#29, ltr8-io/ltr8-uuid-java#31, ltr8-io/ltr8-jsonpointer-java#28 and
+ltr8-io/ltr8-unicode-identifier-java#55. No Java port holds a benchmark harness, nor did one in its
+history, nor the TSON repository at the import. So each README names the build its speed figures are
+of, and says that no format has been timed. Tests hold the figures of allocation. Each README's
+table of what the formats replace moved to its `CHANGELOG.md`. Every finding of section B was
+verified at `main`, and each is left or documented, but two that are the owner's: ltr8-number-java's
+`Rational` and `Complex` take null parts, for which the manager recommends a null check, and
+ltr8-internet-java's `MacAddress` is a public class with no public member.
+
+The eight hubs' documents state what each port's `main` holds of the four rules, documents alone:
+ltr8-io/ltr8-jsonpointer#66, ltr8-io/ltr8-unicode-identifier#109, ltr8-io/ltr8-internet#102,
+ltr8-io/ltr8-http#73, ltr8-io/ltr8-bytes#74, ltr8-io/ltr8-uuid#71, ltr8-io/ltr8-number#109 and
+ltr8-io/ltr8-datetime#74. ltr8-number's state the limit `WIDTH` as well.
+
+Found on the way, and not settled:
+
+- ltr8-number's limit `WIDTH` is its Java's, its Go's and its Rust's: a read to a 32-bit float
+  through a float format of binary64, of the bound 32 and the index of the number's first
+  character. The TypeScript and the Python have no such read. Every other limit is judged before
+  the bounds in every port that has the read: `RANGE`, of the 64-bit reads of all five, the Java's
+  narrower reads and the TypeScript's `readSafeInteger`, and a decimal's `EXPONENT`, of all five.
+  So is `WIDTH` in the Java and the Rust. The Go judges its `WIDTH` after the bounds: under a `max`
+  of 0.05, `0.1` is `WIDTH` in the Java and the Rust, and the constraint `MAX` in the Go. The suite
+  states the order for `RANGE` and `EXPONENT`, and for `WIDTH` in no case. The hub's
+  `docs/surface.md` and `docs/differences.md` state `WIDTH`, and the suite's list of limits does
+  not. Whether the Go is to judge it first is the owner's; the manager recommends it
+  (`docs/limits.md`).
+- The contract's "What a refusal carries" (`docs/case-format.md`) lists the reason, the index, the
+  constraint and a length's count, and not the bound, which "A refusal's figures" covers; and "A
+  refusal's figures" names no default for a whole-number bound a case does not set. An eighth
+  amendment would state both. It is not written, and is to be settled.
+- ltr8-bytes' `docs/surface.md` says the absent index of `LENGTH` "awaits a ruling of its own",
+  where `docs/project-model.md`, Where a refusal points, names it a reason of no place.
+  ltr8-number's `docs/surface.md` has rows outside the refusals that describe the Go and the Rust by
+  their parsers. Each is to be settled at its hub.
+
+The owner, on 2026-12-31: "yes.. go ahed.  then follow it up with section C,B documentations follow
+ups. Also prepare any release version bumps." Forty draft pull requests are prepared, one a port, of
+the eight libraries in five languages. Each is on a branch `release/<version>`, titled
+`Release <version>`: 1.1.0, and 1.2.0 for ltr8-unicode-identifier. Each sets the version where its
+language keeps one, and heads its `CHANGELOG.md` section with the day as the literal `YYYY-MM-DD`.
+None is merged, no version is on any `main`, no tag is made and nothing is published. A release
+waits for the owner's word.
+
+- Java: ltr8-io/ltr8-uuid-java#32, ltr8-io/ltr8-bytes-java#30, ltr8-io/ltr8-datetime-java#31,
+  ltr8-io/ltr8-http-java#37, ltr8-io/ltr8-internet-java#39, ltr8-io/ltr8-number-java#44,
+  ltr8-io/ltr8-jsonpointer-java#29 and ltr8-io/ltr8-unicode-identifier-java#56.
+- TypeScript: ltr8-io/ltr8-uuid-typescript#24, ltr8-io/ltr8-bytes-typescript#23,
+  ltr8-io/ltr8-datetime-typescript#28, ltr8-io/ltr8-http-typescript#28,
+  ltr8-io/ltr8-internet-typescript#37, ltr8-io/ltr8-number-typescript#29,
+  ltr8-io/ltr8-jsonpointer-typescript#23 and ltr8-io/ltr8-unicode-identifier-typescript#41.
+- Python: ltr8-io/ltr8-uuid-python#20, ltr8-io/ltr8-bytes-python#18,
+  ltr8-io/ltr8-datetime-python#21, ltr8-io/ltr8-http-python#20, ltr8-io/ltr8-internet-python#23,
+  ltr8-io/ltr8-number-python#28, ltr8-io/ltr8-jsonpointer-python#18 and
+  ltr8-io/ltr8-unicode-identifier-python#20.
+- Go: ltr8-io/ltr8-uuid-go#21, ltr8-io/ltr8-bytes-go#17, ltr8-io/ltr8-datetime-go#21,
+  ltr8-io/ltr8-http-go#19, ltr8-io/ltr8-internet-go#23, ltr8-io/ltr8-number-go#24,
+  ltr8-io/ltr8-jsonpointer-go#19 and ltr8-io/ltr8-unicode-identifier-go#21.
+- Rust: ltr8-io/ltr8-uuid-rust#18, ltr8-io/ltr8-bytes-rust#16, ltr8-io/ltr8-datetime-rust#19,
+  ltr8-io/ltr8-http-rust#18, ltr8-io/ltr8-internet-rust#24, ltr8-io/ltr8-number-rust#20,
+  ltr8-io/ltr8-jsonpointer-rust#15 and ltr8-io/ltr8-unicode-identifier-rust#16.
+
+What preparing them found:
+
+- No port depends on an ltr8 library at a version that is not released, so no order of release is
+  forced. ltr8-internet depends on ltr8-unicode-identifier 1.1 in every language. Whether its 1.1.0
+  is to require ltr8-unicode-identifier 1.2.0 is the owner's.
+- Every port's pin is behind its hub's `main`, in `conformance/`, by `conformance/cases/README.md`
+  and `conformance/tools/ltr8cases.py` alone: no case file differs.
+- Each release section was read for a caller of the last release, and corrected on its release
+  branch, in the changelog alone: an entry of the tests alone, a port described by another port, a
+  sentence the version makes false, what breaks put first, and an entry that compared with a state
+  of `main` that no release held. The comparisons kept were checked by running the last release's
+  artifact from its registry. The rule is the manager's (`docs/port-setup.md`, `CHANGELOG.md`).
+  ltr8-http-java released no 1.0.1, so its section compares with 1.0.0.
+- At 1.0.0 the seven hubs of the release of 2026-12-17 were tagged `v1.0.0` first, each port then
+  pinned its suite to the tagged commit, and the ports were released. `docs/project-model.md` (A
+  change, from issue to release) and `docs/hub-setup.md` say a hub is tagged when every port has
+  released. The order at the next minor release is the owner's to say.
 
 A hub's table that a port's reader reads is checked by running the ports' suites against the
 change before it is merged, though the change is of a document. ltr8-datetime's table of limits

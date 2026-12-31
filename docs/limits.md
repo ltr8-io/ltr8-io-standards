@@ -65,13 +65,18 @@ a parser of identifiers refuses more than 30 marks in a row, as written, before 
 the form's reordering is bounded (ltr8-io/ltr8-unicode-identifier#34, #75). Their cases are those
 of the hub's `main` after #75.
 
-Two things found on 2026-12-31 are to be settled, and are not counted above. ltr8-number's Java has
-a limit this table does not list, `NumberLimitException.Limit.WIDTH`: in a `float` read of a
-`FloatFormat` of binary64 width, a value no `float` holds exactly, with the bound 32 and the index
-the number's first character. Whether it is a limit of the family, in the hub's list, or the
-Java's alone is open. And ltr8-internet's Java has `HostParserException`, a sealed base over one
-kind, `HostSyntaxException`, against the ruling that a family with one kind has no base (What a
-port answers).
+Two things found on 2026-12-31 are to be settled, and are not counted above. ltr8-number has a limit
+this table does not list, `WIDTH`, in its Java, its Go and its Rust: a read to a 32-bit float
+through a float format of binary64 width refuses a value no 32-bit float holds exactly, with the
+bound 32 and the index the number's first character. The TypeScript and the Python have no such
+read. The hub's `docs/surface.md` and `docs/differences.md` state it. The suite's list of limits
+does not, and whether it is to is open. The order is not pinned (The order), and the ports still
+give the same reason for the same text. Every limit is judged before the bounds in every port that
+has the read, but the Go's `WIDTH`, which is judged after them: under a `max` of 0.05, `0.1` is
+refused for `WIDTH` in the Java and the Rust, and for the constraint `MAX` in the Go. No case states
+it. Whether the Go is to change is the owner's. And ltr8-internet's Java has `HostParserException`,
+a sealed base over one kind, `HostSyntaxException`, against the ruling that a family with one kind
+has no base (What a port answers).
 
 A period past datetime's range carries the bound it passed as its figure, 2^31 - 1 above zero and
 -2^31 below it, in every port (ltr8-datetime's `docs/differences.md`, The figure of `MONTHS_RANGE`
@@ -139,22 +144,24 @@ public sealed abstract class MediaTypeParserException extends IllegalArgumentExc
   a read and of a write, is handed the limit, its figure and an index, -1 or absent where the limit
   names no place: the manager's recommendation, to which the owner answered on 2026-12-31
   "yes.. go ahed."
-- **The figure is `bound()`,** and -1 where there is none, by the owner's ruling of 2026-12-16. On
-  a limit refusal it is the limit's figure. On a constraint refusal it is the figure of the option
+- **The figure is `bound()`,** and -1 where there is none, by the owner's ruling of 2026-12-16. On a
+  limit refusal it is the limit's figure. On a constraint refusal it is the figure of the option
   that was broken, wherever that figure is a whole number: a length, by `min_length` or
   `max_length`, with the count beside it; a count of fraction digits or of integer digits; a port; a
   prefix's length; a template's level; a count of seconds; a size's bits. It is -1, as `index()`
   answers where it names no position, for a constraint with no such figure: a set, as of types,
-  suffixes, schemes, versions or variants, or a network within or excluding, and a bound held in
-  the value's own type, as a date, a time, a duration, a period, a decimal, a big integer, a double
-  or a rational. The hook of the same constraint is handed the same figure. The library's own
-  refusal carries every figure its hook is handed that is the format's, and of the text an index
-  and a length's count alone: never a figure read from the text, as a port, a prefix's length or a
-  level read, nor the value. Until 2026-12-31 this note gave a constraint's `bound()` as a length's
-  alone, and said that a value's bound, a port, a prefix or a template's level answers -1. Its
-  widening is the manager's recommendation, to which the owner answered on 2026-12-31 "yes.. go
-  ahed." The refusal functions name the parameter `bound`. Each port uses its own idiom's none:
-  `None` in Python and Rust, -1 in Go to match its index.
+  suffixes, schemes, versions or variants, or a network within or excluding, and a bound held in the
+  value's own type, as a date, a time, a duration, a period, a decimal, a big integer, a double or a
+  rational. A port whose refusal can hold that bound in the value's own type may carry it there, as
+  the Rust of ltr8-datetime does (`DateTimeBound`, `SpanBound`), since it is the format's option and
+  nothing of the text: the manager's reading. The hook of the same constraint is handed the same
+  figure. The library's own refusal carries every figure its hook is handed that is the format's,
+  and of the text an index and a length's count alone: never a figure read from the text, as a port,
+  a prefix's length or a level read, nor the value. Until 2026-12-31 this note gave a constraint's
+  `bound()` as a length's alone, and said that a value's bound, a port, a prefix or a template's
+  level answers -1. Its widening is the manager's recommendation, to which the owner answered on
+  2026-12-31 "yes.. go ahed." The refusal functions name the parameter `bound`. Each port uses its
+  own idiom's none: `None` in Python and Rust, -1 in Go to match its index.
 - **A new kind is a change a caller sees.** A library that gains its first limit, or any new kind,
   breaks a switch checked for completeness. Each library's rule that a minor version may add a
   reason, and that a caller keeps a default arm, gains a sentence saying so.

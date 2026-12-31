@@ -470,11 +470,13 @@ value, keep readRefusal and writeRefusal".
 - **A constraint's `bound()` is the figure of the option that was broken**, wherever that figure is
   a whole number: a length, a count of fraction or integer digits, a port, a prefix's length, a
   template's level, a count of seconds, a size's bits. It is -1, or the port's none, for a set and
-  for a bound held in the value's own type, as a date or a decimal. The hook of the same constraint
-  is handed the same figure. The library's own refusal carries every figure its hook is handed that
-  is the format's, and of the text an index and a length's count alone: never a figure read from
-  the text, as a port, a prefix or a level read, which only the hook is handed (`limits.md`, What a
-  port answers).
+  for a bound held in the value's own type, as a date or a decimal. A port whose refusal can hold
+  that bound in the value's own type may carry it there, as the Rust of ltr8-datetime does
+  (`DateTimeBound`, `SpanBound`), since it is the format's option and nothing of the text: the
+  manager's reading. The hook of the same constraint is handed the same figure. The library's own
+  refusal carries every figure its hook is handed that is the format's, and of the text an index and
+  a length's count alone: never a figure read from the text, as a port, a prefix or a level read,
+  which only the hook is handed (`limits.md`, What a port answers).
 - **Every `limit` hook is handed the limit, its figure and an index**, of a read and of a write: -1
   or absent where the limit names no place, as ltr8-number's `EXPONENT` names none.
 - The two rules above are the manager's recommendations, to which the owner answered on 2026-12-31
@@ -572,7 +574,7 @@ These stand in the Java as differences, each for its hub to keep or settle.
 | ltr8-internet | A port and a template's level are 32-bit figures, on the builder, the accessor and `bound`. An EUI reads to octets and to a 64-bit integer. An IRI's `constraint` is handed the end of its scheme. `refuse_idn`, `refuse_relative`, `refuse_fragment` and `refuse_no_port`, which correct the released names that broke Options, are the formats' on `main`, in no release. `isWritable` of a null answers false where the other libraries raise. A template has no octet read. |
 | ltr8-unicode-identifier | Two reads answer a string: the identifier, in the profile's form, and the text as given. It writes a text alone. `min_length` and `max_length` count the identifier and not the text, so the length bound never refuses a write of what was read. A syntax refusal is handed what the form made of the text, where it differs, with the index in it. Its one exception to the write rule is a run of marks that a form lengthens past the 30 a text may hold: the identifier read is refused when written. |
 | ltr8-datetime | Narrower reads, a duration to its nanoseconds and a period to its months. `zero_offset` chooses the plain write's spelling of an offset of zero, and a write of a value with an offset may name it. Two exceptions to the write rule come from the JDK's types: a date-time at an offset past 18 hours, read as the instant at UTC, and a read to an `Instant`, which keeps no offset; where the year at UTC is outside 0000 to 9999, the write is refused for the year. A period a caller makes reads back as its normalized value, the same months and not always an equal period. |
-| ltr8-number | A read to a narrower integer refuses a value past its type's range as a limit, and the check answers for the widest read. Under `allow_integral_decimals` with a `max_length`, the narrower reads hold the length to the text and the widest to the value's digits, so they part on `777E12` under 9, by the hub's rule, kept by the owner on 2026-12-27. A read's `limit` is handed an index; a decimal's and a complex's write `limit` is to be handed one too, -1, since `EXPONENT` names no place (Refusals). A bound on a run of digits, `1e19` under `max_integer_digits` 6, is the family's exception with the length bound (The writes, ltr8-io/ltr8-io-standards#102). One exception to the write rule is open: a finite text read as an infinity, `1e999` with `refuse_overflow` off. Another, a real number alone read as complex, `42` written `42+0i`, was kept by the owner on 2026-12-27. The integer, decimal and float formats have no value function. |
+| ltr8-number | A read to a narrower integer refuses a value past its type's range as a limit, and the check answers for the widest read. Under `allow_integral_decimals` with a `max_length`, the narrower reads hold the length to the text and the widest to the value's digits, so they part on `777E12` under 9, by the hub's rule, kept by the owner on 2026-12-27. A read's `limit` is handed an index; a decimal's and a complex's write `limit` is handed one too, the port's none, since `EXPONENT` names no place: -1 where the port's index is an integer that cannot be absent, and absent otherwise (Refusals; Where a refusal points). A bound on a run of digits, `1e19` under `max_integer_digits` 6, is the family's exception with the length bound (The writes, ltr8-io/ltr8-io-standards#102). One exception to the write rule is open: a finite text read as an infinity, `1e999` with `refuse_overflow` off. Another, a real number alone read as complex, `42` written `42+0i`, was kept by the owner on 2026-12-27. The integer, decimal and float formats have no value function. |
 
 ## What the hub holds, and what a port holds
 
@@ -644,8 +646,9 @@ work in the port, and the hub's does not restate it.
   version, though it removes released names and changes what 1.0 answers. The owner decided it on
   2026-12-27: "version numbers on these libraries will increment a minor release to 1.1.0."
   ltr8-unicode-identifier has released 1.1.0 already, and its next is 1.2.0, on the owner's word
-  of the same day: "yes.. unicode-identifier will go to 1.2.0". No library is ready to release, so
-  no manifest, changelog or README sets either number yet.
+  of the same day: "yes.. unicode-identifier will go to 1.2.0". No manifest, changelog or README on
+  any `main` sets either number. The draft pull requests of 2026-12-31 set it on branches of their
+  own, unmerged, and a release waits for the owner's word (`CLAUDE.md`).
 - A new port joins at the current project version, at a patch of its own, once it passes the
   suite: `.0`, or the next its registry admits where that number is taken. ltr8-unicode-identifier's
   TypeScript joined `1.0` as 1.0.1, which npm holds.
@@ -663,7 +666,10 @@ work in the port, and the hub's does not restate it.
 5. The release: of a minor or major version in every port, and of a patch in the port it fixes,
    each by its own Releasing section, on the owner's word for that version of that port.
 6. The hub's README names the version each port has released. The hub is tagged `vMAJOR.MINOR.0`
-   when every port has released a minor or major version; a patch moves no hub tag.
+   when every port has released a minor or major version; a patch moves no hub tag. At 1.0.0 it was
+   done the other way: the seven hubs of the release of 2026-12-17 were tagged `v1.0.0` on
+   2026-12-16, in UTC, each port then pinned its suite to the tagged commit, and the ports were
+   released on 2026-12-17. The order at the next minor release is the owner's to say.
 
 A change of prose alone in a port (its README, its `CLAUDE.md`, a comment) needs no hub issue,
 does not move the project version, and commits to `main` when the owner says to commit. A change
