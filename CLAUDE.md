@@ -33,8 +33,11 @@ libraries. Both are ways to manage a port's work, and the work decides which.
   library?"
   It is also the forms of a UUID's text in the hub and the five ports of ltr8-uuid
   (ltr8-io/ltr8-uuid#62), item 1 of the manager's list of what is to be settled before the next
-  release, on the owner's words of 2026-12-31: "track the rest and start on item 1." The rest of
-  that list is tracked in ltr8-io/ltr8-io-standards#118, and each item waits for the owner's word.
+  release, on the owner's words of 2026-12-31: "track the rest and start on item 1." It is also
+  that list's item "ltr8-internet: Punycode past 256 code points in the Java and the TypeScript"
+  (ltr8-io/ltr8-internet#79), on the owner's words of 2026-12-31: "agree that this should be done
+  next." The rest of that list is tracked in ltr8-io/ltr8-io-standards#118, and each item waits for
+  the owner's word.
 
 ## The projects
 
@@ -197,6 +200,24 @@ the two new formats gained the group-start cases beside `uuid` is the manager's 
 owner's word. Every port pins that commit on its `main` and passes every new case, with no library
 code changed: ltr8-io/ltr8-uuid-java#29, ltr8-io/ltr8-uuid-typescript#23,
 ltr8-io/ltr8-uuid-python#19, ltr8-io/ltr8-uuid-go#20 and ltr8-io/ltr8-uuid-rust#17.
+
+Every port of ltr8-internet refuses Punycode past 256 code points as a limit, read and written, with
+the figure (ltr8-io/ltr8-internet#79). The Java and the TypeScript do so on their `main`, in no
+release. The Java, by ltr8-io/ltr8-internet-java#36, gains `Idna.readPunycode` and
+`Idna.writePunycode`, which throw. Its `PunycodeParserException` is sealed over
+`PunycodeSyntaxException`, of a reason and an index, and `PunycodeLimitException`, of `TOO_LONG`,
+the bound 256, and the index 0 of a text read and -1 of a text written. Its
+`InternetTextException.Reason` gains `CODE_POINT`, for a text holding a lone surrogate written.
+`Idna.decodePunycode` and `Idna.encodePunycode` stay, each an `Optional`. The TypeScript, by
+ltr8-io/ltr8-internet-typescript#35, gains `writePunycode`, which throws the `PunycodeLimitError`
+past the limit, with no index, and an `InternetTextError` of `CODE_POINT` for a lone surrogate. Its
+`InternetTextReason` gains `CODE_POINT`, and `PunycodeLimitError`'s `index` is declared optional,
+absent of a text written: two changes of type that break a caller at compile time, which its
+`CHANGELOG.md` records. The hub's documents name both (ltr8-io/ltr8-internet#100). No case changed:
+the suite stated these answers already. The owner, of the item in ltr8-io/ltr8-io-standards#118, on
+2026-12-31: "agree that this should be done next." The shape is the manager's: forms that throw,
+added beside the forms that answer nothing, which keep their types. The issue is labelled `awaiting
+release` and stays open.
 
 ## The notes
 
