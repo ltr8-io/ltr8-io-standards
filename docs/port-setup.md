@@ -118,6 +118,11 @@ One in each port, for the people who use the library. No repository had one befo
 - The day is the one the registry published the version on.
 - An entry says what a user of the library sees: what was added, what changed, what was fixed. It
   names its hub issue. A change to the tests, the build or the documents alone has no entry.
+- An entry is written for a user of the last release, so it compares with that release alone. What
+  a release adds is stated as how it behaves, with the thing it adds, and is no break. Nothing
+  compares with a state of `main` that no release held. A comparison with the last release is
+  checked by running that release's artifact from its registry. This is the manager's reading, of
+  2026-12-31, of the rule above.
 - **What breaks comes first**, with what the user has to do about it, such as compiling again.
 - A port with nothing to change still releases a minor or major version, and its section says so.
   A patch of another port has no section in it.

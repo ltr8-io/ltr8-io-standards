@@ -147,6 +147,9 @@ carries it, since it is closed when its change is done.
 - The hub is tagged `vMAJOR.MINOR.0` when every port has released a minor or major version. A
   port's patch moves no hub tag. `ltr8-iregex` has
   `v1.0.0`. `ltr8-unicode-identifier` has no tag: its hub was made after the Java's 1.0.0.
+- At 1.0.0 the seven hubs of the release of 2026-12-17 were tagged `v1.0.0` first, on 2026-12-16 in
+  UTC, each port then pinned its suite to the tagged commit, and the ports were released on
+  2026-12-17. The order at the next minor release is the owner's to say.
 - Neither hub has a GitHub release.
 
 ## Conformance: two designs
