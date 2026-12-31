@@ -28,8 +28,8 @@ option that judges the value read, as `refuse_overflow` does.
 
 A standard's own bound is syntax, or a constraint as its hub has it, since no conforming reader
 admits a text past it: a DNS label's 63 octets, a host name's 253, a local part's 64, a media
-type's `TYPE_LENGTH` of 127, a UUID's 36 characters, and Punycode's `OVERFLOW`, which RFC 3492
-sets.
+type's `TYPE_LENGTH` of 127, a UUID's 36, 32 or 38 characters by its form, and Punycode's
+`OVERFLOW`, which RFC 3492 sets.
 
 The test depends on who receives the refusal, and each layer applies it from where it stands. TSON
 sets number's `max_length` from its own policy, so to TSON a refusal for it is a constraint that it

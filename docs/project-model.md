@@ -296,7 +296,7 @@ Java ports reads it. So the section states what a port is to build, and its exam
   was built with. It is not generic in what a read answers.
 - **The format of no option** is a constant, `STANDARD` in the Java: by the rule of Options, the
   standard's reading, and the library's own refusals. ltr8-jsonpointer has a second, `FRAGMENT`,
-  the format of its fragment form.
+  the format of its fragment form, and ltr8-uuid two, `COMPACT` and `BRACED` (A form, below).
 - **The builder takes the options and the two refusals** (Refusals), and nothing else. A value
   function is never on it: it is given at the read. The owner: "So providing a Value lambda at the
   read makes sense."
@@ -319,6 +319,16 @@ constraint named for it. A write's spelling is not an option, but where a write 
 choice to be made: then the choice is an option with a default, so that the plain write of a value
 needs no argument beside it (ltr8-datetime's `zero_offset`, whether a time at an offset of zero is
 written as a known or an unknown offset).
+
+**A form** is a named value that picks which text of one value a format reads and writes:
+ltr8-jsonpointer's `form`, `TEXT` or `FRAGMENT`, RFC 6901's string and its URI fragment, and
+ltr8-uuid's, `HYPHENATED`, `COMPACT` or `BRACED` (ltr8-io/ltr8-uuid#62). Unset, it is the standard's
+first text: RFC 6901's string, and RFC 9562's 36 characters. A format reads its own form alone and
+writes it alone, so a text written is of the form read. A text that is not of the form is refused as
+syntax, with a reason and an index, as any text the grammar does not read; ltr8-uuid widened its
+`SEPARATOR` to the braces and added no reason. Where a port has a constant of the format of no
+option, each other form has one beside it. The suite states each form as a format of its own. This
+paragraph is the manager's reading of what the two libraries do.
 
 ### The reads
 
