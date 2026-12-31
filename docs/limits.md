@@ -65,6 +65,14 @@ a parser of identifiers refuses more than 30 marks in a row, as written, before 
 the form's reordering is bounded (ltr8-io/ltr8-unicode-identifier#34, #75). Their cases are those
 of the hub's `main` after #75.
 
+Two things found on 2026-12-31 are to be settled, and are not counted above. ltr8-number's Java has
+a limit this table does not list, `NumberLimitException.Limit.WIDTH`: in a `float` read of a
+`FloatFormat` of binary64 width, a value no `float` holds exactly, with the bound 32 and the index
+the number's first character. Whether it is a limit of the family, in the hub's list, or the
+Java's alone is open. And ltr8-internet's Java has `HostParserException`, a sealed base over one
+kind, `HostSyntaxException`, against the ruling that a family with one kind has no base (What a
+port answers).
+
 A period past datetime's range carries the bound it passed as its figure, 2^31 - 1 above zero and
 -2^31 below it, in every port (ltr8-datetime's `docs/differences.md`, The figure of `MONTHS_RANGE`
 below the range). A duration's bound is of its magnitude, 2^63 - 1 nanoseconds either side of
@@ -81,9 +89,14 @@ refusal: the token is read, with no value.
 
 `max_length` is a constraint, as every port reports it today. A caller raises it up to its
 ceiling, eight times the default (`docs/length-limits.md`), and a ceiling past that is refused when
-the parser is built, as `{"options": true}`. A text over a `max_length` set at the ceiling can be
-moved no further, and to its receiver is a limit. The refusal does not say so. A receiver tells it
-by the figure, which equals the ceiling the hub's README states.
+the parser is built, as `{"options": true}`. A ceiling bounds an option, and a limit is a bound no
+option names. So a text over a `max_length` set at the ceiling is refused for `MAX_LENGTH`, a
+constraint like any other, though it can be moved no further and to its receiver is a limit. The
+refusal does not say so. A receiver tells it by the figure, which equals the ceiling. Every format
+with a `max_length` is to answer its ceiling, `maxLengthCeiling()` in the Java, the largest
+`max_length` its builder takes, so that a receiver compares the figure with the format and not with
+a number copied from the hub's README. No empty limit kind is added for it. This is the manager's
+recommendation, to which the owner answered on 2026-12-31 "yes.. go ahed."
 
 ## What a port answers
 
@@ -122,13 +135,26 @@ public sealed abstract class MediaTypeParserException extends IllegalArgumentExc
   data: number, datetime, iregex, internet and unicode-identifier. The five others add no empty
   class. In those five,
   the refusal function a caller gives a parser's builder gains `limit(text, from, to, limit,
-  bound, index)`. A limit refusal carries its index, as the cases state one.
-- **The figure is `bound()`,** by the owner's ruling: on a constraint refusal, the length the text
-  was held to, by `min_length` or `max_length`, and -1 for every other constraint, as `index()`
-  answers where it names no position. A value's bound, a port, a prefix or a template's level
-  answers -1. On a limit refusal it is the limit's figure. The refusal functions name the
-  parameter `bound`. Each port uses its own idiom's none: `None` in Python and Rust, -1 in Go to
-  match its index.
+  bound, index)`. A limit refusal carries its index, as the cases state one. Every `limit` hook, of
+  a read and of a write, is handed the limit, its figure and an index, -1 or absent where the limit
+  names no place: the manager's recommendation, to which the owner answered on 2026-12-31
+  "yes.. go ahed."
+- **The figure is `bound()`,** and -1 where there is none, by the owner's ruling of 2026-12-16. On
+  a limit refusal it is the limit's figure. On a constraint refusal it is the figure of the option
+  that was broken, wherever that figure is a whole number: a length, by `min_length` or
+  `max_length`, with the count beside it; a count of fraction digits or of integer digits; a port; a
+  prefix's length; a template's level; a count of seconds; a size's bits. It is -1, as `index()`
+  answers where it names no position, for a constraint with no such figure: a set, as of types,
+  suffixes, schemes, versions or variants, or a network within or excluding, and a bound held in
+  the value's own type, as a date, a time, a duration, a period, a decimal, a big integer, a double
+  or a rational. The hook of the same constraint is handed the same figure. The library's own
+  refusal carries every figure its hook is handed that is the format's, and of the text an index
+  and a length's count alone: never a figure read from the text, as a port, a prefix's length or a
+  level read, nor the value. Until 2026-12-31 this note gave a constraint's `bound()` as a length's
+  alone, and said that a value's bound, a port, a prefix or a template's level answers -1. Its
+  widening is the manager's recommendation, to which the owner answered on 2026-12-31 "yes.. go
+  ahed." The refusal functions name the parameter `bound`. Each port uses its own idiom's none:
+  `None` in Python and Rust, -1 in Go to match its index.
 - **A new kind is a change a caller sees.** A library that gains its first limit, or any new kind,
   breaks a switch checked for completeness. Each library's rule that a minor version may add a
   reason, and that a caller keeps a default arm, gains a sentence saying so.

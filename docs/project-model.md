@@ -353,7 +353,12 @@ check: "the last things to likely keep is tryParse and isValid."
 - **A value function is called once, after the whole text is judged**, and never for a text
   refused; ltr8-jsonpointer's is a fold, called once a token (Where the libraries differ). Nothing
   returns null: a function that answers null is a fault of the caller's, raised as the host raises
-  a null, and never taken for a refusal.
+  a null, and never taken for a refusal. Every read through one, a quiet read among them, throws
+  straight after the function answers: in the Java a `NullPointerException` whose message is "the
+  value function answered null", and in the TypeScript and the Python a `TypeError`. The Go and the
+  Rust tell a value from a refusal by their own types. So an empty quiet read always means a
+  refusal. A fold is held on its last value. The manager wrote the rule on 2026-12-27 and
+  recommended it again on 2026-12-31, to which the owner answered "yes.. go ahed."
 - **The quiet read and the check call no refusal and make no exception** for a text refused.
 - **Every index is into the text as it was given**, counted from its start and not from `from`,
   in a ranged read as in a whole one. Over octets an index counts octets.
@@ -462,6 +467,18 @@ value, keep readRefusal and writeRefusal".
   whose value written out broke it, the refusal holds no count, and carries the absent figure of
   its language. The owner: "agree with no count when the value written out broke it"
   (`case-format.md`, What ltr8-number's move settles).
+- **A constraint's `bound()` is the figure of the option that was broken**, wherever that figure is
+  a whole number: a length, a count of fraction or integer digits, a port, a prefix's length, a
+  template's level, a count of seconds, a size's bits. It is -1, or the port's none, for a set and
+  for a bound held in the value's own type, as a date or a decimal. The hook of the same constraint
+  is handed the same figure. The library's own refusal carries every figure its hook is handed that
+  is the format's, and of the text an index and a length's count alone: never a figure read from
+  the text, as a port, a prefix or a level read, which only the hook is handed (`limits.md`, What a
+  port answers).
+- **Every `limit` hook is handed the limit, its figure and an index**, of a read and of a write: -1
+  or absent where the limit names no place, as ltr8-number's `EXPONENT` names none.
+- The two rules above are the manager's recommendations, to which the owner answered on 2026-12-31
+  "yes.. go ahed."
 
 | Method | Reached by | Handed, after the text and the format |
 |---|---|---|
@@ -469,7 +486,7 @@ value, keep readRefusal and writeRefusal".
 | `length` | `min_length`, `max_length`, an exact length | which bound, the count and the bound; on a write, no text |
 | `bound` | a bound on the value: `min`, `max` and their exclusive forms, a port, a level, a prefix | which bound, the value read where the library hands it, and the bound in its own type |
 | `constraint` | an option that judges the value and has no figure: a set, a `refuse_x` | the constraint, and in some libraries positions in the text (below) |
-| `limit` | a limit (`limits.md`) | the limit and its figure, and in some libraries an index |
+| `limit` | a limit (`limits.md`) | the limit, its figure and an index, -1 or absent where the limit names no place, of a read and of a write |
 | `unwritable` | a write of a value the form cannot spell; never a read | the format and a reason, and nothing of the value or a text |
 
 `unwritable`'s reason is of an enum of its own, owned by the library's error for a value it cannot
@@ -555,7 +572,7 @@ These stand in the Java as differences, each for its hub to keep or settle.
 | ltr8-internet | A port and a template's level are 32-bit figures, on the builder, the accessor and `bound`. An EUI reads to octets and to a 64-bit integer. An IRI's `constraint` is handed the end of its scheme. `refuse_idn`, `refuse_relative`, `refuse_fragment` and `refuse_no_port`, which correct the released names that broke Options, are the formats' on `main`, in no release. `isWritable` of a null answers false where the other libraries raise. A template has no octet read. |
 | ltr8-unicode-identifier | Two reads answer a string: the identifier, in the profile's form, and the text as given. It writes a text alone. `min_length` and `max_length` count the identifier and not the text, so the length bound never refuses a write of what was read. A syntax refusal is handed what the form made of the text, where it differs, with the index in it. Its one exception to the write rule is a run of marks that a form lengthens past the 30 a text may hold: the identifier read is refused when written. |
 | ltr8-datetime | Narrower reads, a duration to its nanoseconds and a period to its months. `zero_offset` chooses the plain write's spelling of an offset of zero, and a write of a value with an offset may name it. Two exceptions to the write rule come from the JDK's types: a date-time at an offset past 18 hours, read as the instant at UTC, and a read to an `Instant`, which keeps no offset; where the year at UTC is outside 0000 to 9999, the write is refused for the year. A period a caller makes reads back as its normalized value, the same months and not always an equal period. |
-| ltr8-number | A read to a narrower integer refuses a value past its type's range as a limit, and the check answers for the widest read. Under `allow_integral_decimals` with a `max_length`, the narrower reads hold the length to the text and the widest to the value's digits, so they part on `777E12` under 9, by the hub's rule, kept by the owner on 2026-12-27. A read's `limit` is handed no index. A bound on a run of digits, `1e19` under `max_integer_digits` 6, is the family's exception with the length bound (The writes, ltr8-io/ltr8-io-standards#102). One exception to the write rule is open: a finite text read as an infinity, `1e999` with `refuse_overflow` off. Another, a real number alone read as complex, `42` written `42+0i`, was kept by the owner on 2026-12-27. The integer, decimal and float formats have no value function. |
+| ltr8-number | A read to a narrower integer refuses a value past its type's range as a limit, and the check answers for the widest read. Under `allow_integral_decimals` with a `max_length`, the narrower reads hold the length to the text and the widest to the value's digits, so they part on `777E12` under 9, by the hub's rule, kept by the owner on 2026-12-27. A read's `limit` is handed an index; a decimal's and a complex's write `limit` is to be handed one too, -1, since `EXPONENT` names no place (Refusals). A bound on a run of digits, `1e19` under `max_integer_digits` 6, is the family's exception with the length bound (The writes, ltr8-io/ltr8-io-standards#102). One exception to the write rule is open: a finite text read as an infinity, `1e999` with `refuse_overflow` off. Another, a real number alone read as complex, `42` written `42+0i`, was kept by the owner on 2026-12-27. The integer, decimal and float formats have no value function. |
 
 ## What the hub holds, and what a port holds
 
@@ -618,6 +635,11 @@ work in the port, and the hub's does not restate it.
   owner, 2026-12-27: "closed for patch releases and open otherwise"). Every port says so where it
   lists the set, so that a caller who matches every member keeps a default arm. Rust marks such an
   enum `#[non_exhaustive]`.
+- A kind of refusal, a new permitted subtype of a sealed base, and a method of a refusal interface,
+  a hook, are like a member of a closed set: open in a minor version agreed across the ports, and
+  closed in a patch. A new kind breaks a caller's exhaustive switch over the base, and a new hook
+  every caller's refusal, since no hook has a default (A format, Refusals). The manager's
+  recommendation, to which the owner answered on 2026-12-31 "yes.. go ahed."
 - The next release of each of the eight libraries reworked into formats (A format) is a minor
   version, though it removes released names and changes what 1.0 answers. The owner decided it on
   2026-12-27: "version numbers on these libraries will increment a minor release to 1.1.0."
