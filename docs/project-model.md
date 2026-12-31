@@ -645,7 +645,9 @@ work in the port, and the hub's does not restate it.
 
 A change of prose alone in a port (its README, its `CLAUDE.md`, a comment) needs no hub issue,
 does not move the project version, and commits to `main` when the owner says to commit. A change
-to the hub's own documents commits to the hub's `main` on the owner's word.
+to the hub's own documents commits to the hub's `main` on the owner's word. A change to a hub's
+table that a port's reader reads, as ltr8-datetime's table of limits, is a change of a document,
+and each port's suite is still run against it before it is merged.
 
 ## The owner's stops
 

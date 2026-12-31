@@ -137,11 +137,15 @@ ltr8-io/ltr8-io-standards#104 and amended in place seven times, by ltr8-io/ltr8-
 ltr8-io/ltr8-io-standards#106, ltr8-io/ltr8-io-standards#107, ltr8-io/ltr8-io-standards#108,
 ltr8-io/ltr8-io-standards#110, ltr8-io/ltr8-io-standards#113 and ltr8-io/ltr8-io-standards#122,
 the sixth corrected in place by ltr8-io/ltr8-io-standards#115 (`docs/case-format.md`, The
-versions). Every hub moved to it between
-2026-12-27 and 2026-12-28, ltr8-datetime first (ltr8-io/ltr8-datetime#62), and ltr8-number last, in
-two parts (ltr8-io/ltr8-number#97 and ltr8-io/ltr8-number#98). So the ten hubs of the case format
-are at version 3. ltr8-iregex's suite is not of the case format: it is the model the format
-generalises from (`docs/case-format.md`).
+versions). Every hub moved to it between 2026-12-27 and 2026-12-28, ltr8-datetime first
+(ltr8-io/ltr8-datetime#62), and ltr8-number last, in two parts (ltr8-io/ltr8-number#97 and
+ltr8-io/ltr8-number#98). So the ten hubs of the case format are at version 3. The ten are synced
+to the seventh amendment, each by a documents pull request merged on 2026-12-31:
+ltr8-io/ltr8-internet#101, ltr8-io/ltr8-uuid#70, ltr8-io/ltr8-unicode-identifier#108,
+ltr8-io/ltr8-http#72, ltr8-io/ltr8-datetime#73, ltr8-io/ltr8-bytes#73, ltr8-io/ltr8-number#108,
+ltr8-io/ltr8-jsonpointer#65, ltr8-io/ltr8-unicode-units#55 and
+ltr8-io/ltr8-http-structuredfields#17. ltr8-iregex's suite is not of the case format: it is the
+model the format generalises from (`docs/case-format.md`).
 
 The suite's reader of nine Java ports reads version 3 on their `main`, not released:
 ltr8-io/ltr8-datetime-java#26, ltr8-io/ltr8-uuid-java#25, ltr8-io/ltr8-jsonpointer-java#25,
@@ -224,19 +228,29 @@ The other seven items of ltr8-io/ltr8-io-standards#118's section on the surface 
 documented. The owner, of that issue, on 2026-12-31: "reading issue #118 the other recommendations
 are leave or document.. so go ahead an document where required to close those items off." Each
 recommendation is the manager's.
+
 - ltr8-unicode-identifier's syntax refusal is handed a `rule` where every other library's is handed
-  a reason. It is kept (`docs/project-model.md`, A format, Refusals).
+  a reason. It is kept (`docs/project-model.md`, A format, Refusals; the hub's `docs/surface.md`).
 - The Java of ltr8-internet removes 1.0.1's `HostPortSyntaxException.detail(text, from, to, reason,
   index)`. It stays removed, and its `CHANGELOG.md` records it.
 - What a library's own refusal makes of a host's reason that does not fit is left as ltr8-internet's
   `docs/differences.md` states it.
 - The Rust of ltr8-uuid keeps its constraint refusal's variant and version bits. The contract is
-  amended to allow them (`docs/case-format.md`, Judging a case).
-- ltr8-datetime's `MONTHS_RANGE` below zero: the table of `docs/limits.md` is corrected.
+  amended to allow them (`docs/case-format.md`, Judging a case), and the hub's `docs/differences.md`
+  and `docs/surface.md` say so.
+- ltr8-datetime's `MONTHS_RANGE` below zero: the table of `docs/limits.md` is corrected, and so is
+  the hub's table of limits, -2^31 to 2^31 - 1. The Rust's suite adapter states the end by the
+  text's sign (ltr8-io/ltr8-datetime-rust#18, tests alone, on its `main` and in no release).
 - In the TypeScript of ltr8-http and ltr8-internet, a removed option key throws a `TypeError` that
-  names the key in its place. It is kept, and each port's `CHANGELOG.md` records it.
+  names the key in its place. It is kept, each port's `CHANGELOG.md` records it, and ltr8-http's
+  `docs/surface.md` names `allowParameters`.
 - ltr8-http's parameter under `refuse_parameters` is refused for the reason `PARAMETER`. It is kept,
   and the hub's `conformance/cases/README.md` states it.
+
+A hub's table that a port's reader reads is checked by running the ports' suites against the
+change before it is merged, though the change is of a document. ltr8-datetime's table of limits
+was: the Java, the TypeScript, the Python and the Go passed with the same line as at their pin, and
+the Rust failed nine cases of a positive period past the range until ltr8-io/ltr8-datetime-rust#18.
 
 ## The notes
 
