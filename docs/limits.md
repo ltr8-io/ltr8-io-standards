@@ -157,8 +157,10 @@ Today the figure is carried unevenly. By the survey and the Java session's revie
 
 iregex's limits have no reason code in its TypeScript, Python, Go or Java, which tell them by their
 description alone. Its Rust has `TooManyStates`, `NestedTooDeeply` and `QuantityTooLarge`.
-Internet's Punycode, written, is an empty answer in the Java and the TypeScript and a plain
-`ValueError` in the Python.
+Internet's Punycode, written, was an empty answer in the Java and the TypeScript and a plain
+`ValueError` in the Python. Every port of ltr8-internet now refuses Punycode past 256 code points
+as a limit, read and written, with the figure, the Java and the TypeScript on their `main` and in
+no release (ltr8-io/ltr8-internet#79).
 
 ## The order
 
