@@ -286,9 +286,8 @@ ltr8-internet, ltr8-unicode-identifier, ltr8-datetime and ltr8-number has format
 released: the Java's since 2026-12-27, and the TypeScript's, the Python's, the Go's and the Rust's
 since 2026-12-28 and 2026-12-29 (`CLAUDE.md`). Each hub's `docs/surface.md` gives each port's names.
 The suites' rule for a write under options is ruled in ltr8-io/ltr8-io-standards#102 and is version
-3 of the case format, to which every hub's suite is written. The suite's reader of seven of the
-eight Java ports reads it; ltr8-number's still reads version 2. So the section states what a port is
-to build, and its examples are the Java's.
+3 of the case format, to which every hub's suite is written. The suite's reader of each of the eight
+Java ports reads it. So the section states what a port is to build, and its examples are the Java's.
 
 ### The format and its builder
 

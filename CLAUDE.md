@@ -135,12 +135,12 @@ two parts (ltr8-io/ltr8-number#97 and ltr8-io/ltr8-number#98). So the ten hubs o
 are at version 3. ltr8-iregex's suite is not of the case format: it is the model the format
 generalises from (`docs/case-format.md`).
 
-The suite's reader of seven Java ports reads version 3 on their `main`, not released:
+The suite's reader of nine Java ports reads version 3 on their `main`, not released:
 ltr8-io/ltr8-datetime-java#26, ltr8-io/ltr8-uuid-java#25, ltr8-io/ltr8-jsonpointer-java#25,
-ltr8-io/ltr8-http-java#30, ltr8-io/ltr8-bytes-java#25, ltr8-io/ltr8-internet-java#31 and
-ltr8-io/ltr8-unicode-identifier-java#52. ltr8-number-java has its count fix on its `main`
-(ltr8-io/ltr8-number-java#37), and its reader still reads version 2, its move to come. The readers
-of ltr8-unicode-units-java and ltr8-http-structuredfields-java read version 2 and have not moved.
+ltr8-io/ltr8-http-java#30, ltr8-io/ltr8-bytes-java#25, ltr8-io/ltr8-internet-java#31,
+ltr8-io/ltr8-unicode-identifier-java#52, ltr8-io/ltr8-number-java#38, after its count fix
+(ltr8-io/ltr8-number-java#37), and ltr8-io/ltr8-unicode-units-java#19. The reader of
+ltr8-http-structuredfields-java reads version 2 and has not moved.
 
 The five option names released at 1.0.0 that broke the rule of Options are corrected on every
 port's `main`, and in no release: ltr8-internet's `refuse_idn`, `refuse_relative`,
