@@ -31,10 +31,10 @@ libraries. Both are ways to manage a port's work, and the work decides which.
   (ltr8-io/ltr8-io-standards#99), on the owner's words that ltr8-io/ltr8-uuid-java#23 records: "I
   think we've got enough to keep going to other ltr8-\*-java libraries? Kick off an agent per
   library?"
-  And it is what is to be settled before the next release of the eight libraries with formats,
-  which ltr8-io/ltr8-io-standards#118 tracks, on the owner's words of 2026-12-31 of the manager's
-  list of it: "track the rest and start on item 1." Item 1 was the forms of a UUID's text
-  (ltr8-io/ltr8-uuid#62).
+  It is also the forms of a UUID's text in the hub and the five ports of ltr8-uuid
+  (ltr8-io/ltr8-uuid#62), item 1 of the manager's list of what is to be settled before the next
+  release, on the owner's words of 2026-12-31: "track the rest and start on item 1." The rest of
+  that list is tracked in ltr8-io/ltr8-io-standards#118, and each item waits for the owner's word.
 
 ## The projects
 
