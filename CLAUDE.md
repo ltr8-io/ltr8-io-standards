@@ -31,6 +31,10 @@ libraries. Both are ways to manage a port's work, and the work decides which.
   (ltr8-io/ltr8-io-standards#99), on the owner's words that ltr8-io/ltr8-uuid-java#23 records: "I
   think we've got enough to keep going to other ltr8-\*-java libraries? Kick off an agent per
   library?"
+  And it is what is to be settled before the next release of the eight libraries with formats,
+  which ltr8-io/ltr8-io-standards#118 tracks, on the owner's words of 2026-12-31 of the manager's
+  list of it: "track the rest and start on item 1." Item 1 was the forms of a UUID's text
+  (ltr8-io/ltr8-uuid#62).
 
 ## The projects
 
@@ -166,6 +170,24 @@ and ltr8-io/ltr8-internet-go#21. The Rust carries the host's reason in the reaso
 The shape is the manager's. In the Java it removes `HostPortSyntaxException.detail(text, from, to,
 reason, index)`, which 1.0.1 has, for `detail(text, from, to, reason, index, host)`: a break its
 `CHANGELOG.md` records.
+
+A UUID's text has three forms, each read and written by a format of its own (ltr8-io/ltr8-uuid#62):
+`HYPHENATED`, RFC 9562's 36 characters and the default; `COMPACT`, the 32 digits; and `BRACED`, the
+36 inside `{` and `}`, the curly braced GUID string of [MS-DTYP] section 2.3.4.3. The owner, on
+2026-12-29: "use COMPACT. yes.. reads either and writes lower case. A value's own text is its own
+under its language. Don't add a BRACE.. widen SEPARATOR.  each form as a format of its own... so a
+BRACED form does not accept a non-braced form." And of starting it, on 2026-12-31: "track the rest
+and start on item 1." The hub's suite states the two new forms as the formats `uuid-compact` and
+`uuid-braced`, beside `uuid` (ltr8-io/ltr8-uuid#66, 5,042 cases at `b053b6b`, `uuid`'s 1,974
+unchanged), and its documents name each port's form (ltr8-io/ltr8-uuid#67). Every port holds the
+option `form` on its one format, on its `main` and in no release: ltr8-io/ltr8-uuid-java#28,
+ltr8-io/ltr8-uuid-typescript#22, ltr8-io/ltr8-uuid-python#18, ltr8-io/ltr8-uuid-go#19 and
+ltr8-io/ltr8-uuid-rust#16. No reason was added: `SEPARATOR` is widened to the braces. A format reads
+and writes its own form alone, reads a digit in either case and writes lower case. The manager chose
+the suite's format names, one format type a port with the option `form`, the Python's values in
+lower case, the Rust's syntax error carrying the form as a public field, since its format takes no
+caller's refusal, and the release of the forms with the next minor. The issue is labelled `awaiting
+release` and stays open.
 
 ## The notes
 
