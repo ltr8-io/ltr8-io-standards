@@ -247,6 +247,27 @@ recommendation is the manager's.
 - ltr8-http's parameter under `refuse_parameters` is refused for the reason `PARAMETER`. It is kept,
   and the hub's `conformance/cases/README.md` states it.
 
+A review of the Java libraries of formats before the release was put to the owner, section by
+section. Of its section A, on 2026-12-31: "1. agree, to be done when ready.  2. I'm not concerned,
+I'm sure int holds the required ranges. 3. Review and provide recommendations. 4,5 and 6. review
+and recommendations too (should I reconsider any rulings here)? Section B and C to follow." Of the
+manager's four recommendations on its points 3 to 6, the same day: "yes.. go ahed." Each is the
+manager's, and each is a rule of the notes:
+
+- a value function may not answer null (What the owner has decided; `docs/project-model.md`, The
+  reads);
+- every `limit` hook is handed the limit, its figure and an index, -1 or absent where the limit
+  names no place, of a read and of a write (`docs/project-model.md`, Refusals; `docs/limits.md`);
+- `bound()` is the figure of the option that was broken wherever that figure is a whole number,
+  and -1, or the port's none, for a set and for a bound held in the value's own type
+  (`docs/limits.md`, What a port answers);
+- a ceiling bounds an option, and a limit is a bound no option names: a text past a `max_length` at
+  its ceiling is refused for `MAX_LENGTH`, and a format is to answer its ceiling
+  (`docs/limits.md`, `docs/length-limits.md`). A new kind of refusal and a new hook are, like an
+  enum's member, open in a minor and closed in a patch (`docs/project-model.md`, Versions).
+
+The Java ports' changes for them follow.
+
 A hub's table that a port's reader reads is checked by running the ports' suites against the
 change before it is merged, though the change is of a document. ltr8-datetime's table of limits
 was: the Java, the TypeScript, the Python and the Go passed with the same line as at their pin, and
@@ -298,8 +319,14 @@ it is an open issue at that project's hub (`docs/inconsistencies.md`, Raised as 
   Rust, whose standard libraries have none (`docs/unicode-identifier-ports.md`).
 - **A parser refuses with a typed syntax exception** that carries a stable reason code and an
   index, as ltr8-uuid's does, and nothing returns null. The refusal holds nothing of the input, and
-  is safe to log. A check that answers a boolean, with no
-  exception, may be needed beside it: ltr8-io/ltr8-uuid#3 is the case for one.
+  is safe to log. A check that answers a boolean, with no exception, may be needed beside it:
+  ltr8-io/ltr8-uuid#3 is the case for one. A caller's value function may not answer null either.
+  Every read through one throws as the host throws for a null: in the Java a
+  `NullPointerException`, "the value function answered null", and in the TypeScript and the Python
+  a `TypeError`; the Go and the Rust tell a value from a refusal by their own types. So an empty
+  `tryReadValue` always means a refusal. It is the manager's recommendation, to which the owner
+  answered on 2026-12-31 "yes.. go ahed."
+  ([`docs/project-model.md`](docs/project-model.md), A format, The reads).
 - **A limit is its own kind of refusal, beside syntax and a constraint.** A constraint is what a
   caller can move by an option, and a limit is what no option moves, so that the value needs
   another type or another reader. Each library has a sealed base for its refusals, and a library
@@ -308,7 +335,9 @@ it is an open issue at that project's hub (`docs/inconsistencies.md`, Raised as 
 - **A length refusal carries the count.** Every library's own refusal for a length holds the count
   beside the bound, and the count is absent on every other constraint: the manager's
   recommendation, to which the owner answered on 2026-12-27 "yes.. agree."
-  ([`docs/project-model.md`](docs/project-model.md), A format, Refusals).
+  ([`docs/project-model.md`](docs/project-model.md), A format, Refusals). The count is a length's
+  alone, and the bound is not: `bound()` is the figure of the option that was broken wherever that
+  figure is a whole number ([`docs/limits.md`](docs/limits.md), What a port answers).
 - **A boolean option is off when unset, and off is the standard's reading.** `allow_x` admits what
   the standard refuses, and `refuse_x` refuses what it admits. A choice between readings is a named
   value, and a bound or a set keeps the name of what it holds. An option that changes what the

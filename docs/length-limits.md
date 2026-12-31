@@ -117,7 +117,10 @@ A test of the port holds the figures the README states.
    characters and need code points counted. ltr8-bytes is apart: its options count the value's
    octets, so it has a `length`, and its `maxLength` may be 0.
 2. **Options that admit nothing are refused**: a `maxLength` above the upper bound, and a
-   `minLength` above the `maxLength`, set or by default.
+   `minLength` above the `maxLength`, set or by default. The upper bound is the option's ceiling,
+   and no limit: a text past a `maxLength` at its ceiling is refused for `MAX_LENGTH`, a constraint
+   like any other, and a caller tells it by the figure. Every format with a `maxLength` is to
+   answer its ceiling, `maxLengthCeiling()` in the Java ([`limits.md`](limits.md), The limits).
 3. **A length is refused as a constraint**, naming the option and no index, and not as a syntax
    error: the text is not malformed, the library declines it. Where a read answers empty for a
    refused text, an entry point tells the two apart, and the README names it. A standard's own
