@@ -187,7 +187,16 @@ and writes its own form alone, reads a digit in either case and writes lower cas
 the suite's format names, one format type a port with the option `form`, the Python's values in
 lower case, the Rust's syntax error carrying the form as a public field, since its format takes no
 caller's refusal, and the release of the forms with the next minor. The issue is labelled `awaiting
-release` and stays open.
+release` and stays open. The cases of `uuid` held a `+` in a digit's place only at the last digit
+and a `_` in no digit's place, so a port that reads with its host's hexadecimal parser after a
+length check could pass them all. The owner, of adding them, on 2026-12-31: "yes.. add the tests."
+ltr8-io/ltr8-uuid#68, merged the same day, the hub's `main` then at `5c1fb85`, adds 19 cases, each
+refused for `DIGIT`: a `+` and a `_` in a digit's place, the first digit of each group among them.
+The suite holds 5,061 cases: `uuid`'s 1,985, `uuid-compact`'s 1,478 and `uuid-braced`'s 1,598. That
+the two new formats gained the group-start cases beside `uuid` is the manager's reading of the
+owner's word. Every port pins that commit on its `main` and passes every new case, with no library
+code changed: ltr8-io/ltr8-uuid-java#29, ltr8-io/ltr8-uuid-typescript#23,
+ltr8-io/ltr8-uuid-python#19, ltr8-io/ltr8-uuid-go#20 and ltr8-io/ltr8-uuid-rust#17.
 
 ## The notes
 
