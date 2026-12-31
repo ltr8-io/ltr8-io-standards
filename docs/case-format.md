@@ -601,17 +601,22 @@ past a bound on the value, as a count of seconds past its default `max`, passes 
 checker cannot see, the hub's own `check.py` holds where it can.
 
 What a refusal carries, by this contract, is its reason and its index, or no index where the
-reason names no place (Indexes and lengths); or its constraint, and a length's count. A refusal
+reason names no place (Indexes and lengths); or its constraint, and a length's count. A port's own
+refusal may also carry three things more that its format hands a caller's refusal beside the text
+and its range: the format's form, a host's reason, and a UUID's variant and version bits. It may
+carry nothing more of what a caller's refusal is handed, and no case states the three. A refusal
 holds nothing of the input, in every port, and is safe to log. Its message states the reason, the
 index, counted from the start of the text, and a length or a count. No message, field or cause holds
 a character or an octet of the input, quoted or otherwise: no field returns the text, and no
 refusal keeps a host's error as its cause. An argument the caller gave, a limit, an index or a code
-point, is outside the rule. A caller that shows its text quotes it itself, with
-ltr8-unicode-units' quotation. The words of a message are each port's own, and no case states
-them. Raising anything else, a refusal of another type or reason, or any abnormal end, fails the
-case. A case passes when all of this holds. Where this README allows a port another answer, a rule
-that names the port's entry in the hub's `docs/differences.md` and allows that and nothing wider,
-a reader holds the port to the rule.
+point, is outside the rule, and so are the three. None of them is a character or an octet of the
+input. A UUID's version is four bits of the value and its variant up to three: they are facts of
+the value the constraint judged, and the rule against holding the input is of its characters and
+octets. A caller that shows its text quotes it itself, with ltr8-unicode-units' quotation. The
+words of a message are each port's own, and no case states them. Raising anything else, a refusal
+of another type or reason, or any abnormal end, fails the case. A case passes when all of this
+holds. Where this README allows a port another answer, a rule that names the port's entry in the
+hub's `docs/differences.md` and allows that and nothing wider, a reader holds the port to the rule.
 
 ## Capabilities
 
@@ -903,3 +908,12 @@ of the value no quoted string can hold. Indexes and lengths now says that a case
 for a writer's reason, and that a port's refusal for one carries an index only where the hub's
 README says what it names, into the value the write was given, and none otherwise. No case
 changes, and no reader compares more. The hubs are synced again after it.
+
+It was amended in place a seventh time on 2026-12-31, by ltr8-io/ltr8-io-standards#122, when all
+ten hubs' `main` were written to it. Judging a case, in what a refusal carries, now lets a port's
+own refusal carry three things more that its format hands a caller's refusal beside the text and
+its range: the format's form, a host's reason, and a UUID's variant and version bits. It may carry
+nothing more of what a caller's refusal is handed, and no case states the three. None of them is a
+character or an octet of the input, and a UUID's version and variant are facts of the value the
+constraint judged. No case changes, no tool behaves otherwise, and no port answers otherwise. The
+hubs are synced again after it.

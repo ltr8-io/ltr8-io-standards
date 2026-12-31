@@ -476,6 +476,11 @@ value, keep readRefusal and writeRefusal".
 write, and not of the syntax reasons: it says what is wrong with the value, and one fault has one
 reason in every format that can meet it.
 
+ltr8-unicode-identifier's `syntax` is handed a `rule` where every other library's is handed a
+reason, in all five ports: `Violation.Rule` in the Java, `ViolationRule` in the TypeScript, and
+`Rule` in the Python, the Go and the Rust. It is the library's word for a rule of Unicode's UAX 31
+and UTS 39, and the type is released, so it stays.
+
 **No method is fixed for the family beyond the table.** Each library decides which of these its
 reads and writes reach, and keeps a method only for an input that can reach it. The owner,
 2026-12-27: "It can't be a blanket rule though so each library needs to decide the purpose and the

@@ -47,8 +47,8 @@ finds one of them wrong, or a limit missing, says so to its hub.
 |---|---|---|---|---|---:|
 | number | `exponent` | a decimal's leading digit's exponent, decimal128's | -6,176..6,144 | constraint | 78 |
 | number | `RANGE` | an `int64` | -2^63..2^63 - 1 | syntax | 52 |
-| datetime | `MAGNITUDE` | a duration's nanoseconds in a signed 64-bit count | 2^63 - 1 | syntax | 21 |
-| datetime | `MONTHS_RANGE` | a period's months in a signed 32-bit count | 2^31 - 1 | syntax | 14 |
+| datetime | `MAGNITUDE` | a duration's nanoseconds in a signed 64-bit count | 2^63 - 1 either side of zero | syntax | 21 |
+| datetime | `MONTHS_RANGE` | a period's months in a signed 32-bit count | -2^31..2^31 - 1 | syntax | 14 |
 | datetime | `FRACTION_LENGTH` | a fraction of a second in nanoseconds | nine digits | syntax | 25 |
 | iregex | expansion | what a pattern expands to | 200,000 instructions | syntax | 449 |
 | iregex | nesting | groups open at once | 1,000 | syntax | 35 |
@@ -64,6 +64,12 @@ points before the form is put on it. The eleventh came with the owner's ruling o
 a parser of identifiers refuses more than 30 marks in a row, as written, before the form, so that
 the form's reordering is bounded (ltr8-io/ltr8-unicode-identifier#34, #75). Their cases are those
 of the hub's `main` after #75.
+
+A period past datetime's range carries the bound it passed as its figure, 2^31 - 1 above zero and
+-2^31 below it, in every port (ltr8-datetime's `docs/differences.md`, The figure of `MONTHS_RANGE`
+below the range). A duration's bound is of its magnitude, 2^63 - 1 nanoseconds either side of
+zero (the hub's `conformance/cases/README.md`), and a duration past it carries that figure of
+either sign.
 
 `refuse_overflow` is a constraint, by the owner's ruling: the caller turns it off, and the float
 read answers an infinity. Today its refusal is `RANGE`, the limit's reason, in 109 cases. By the

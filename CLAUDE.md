@@ -133,10 +133,11 @@ released. No draft pull request for the formats is open in any of them.
 How a suite states a write under a format was ruled by the owner on 2026-12-27, in
 ltr8-io/ltr8-io-standards#102: the case format goes to version 3, the contract and the shared tool
 here first, then ltr8-datetime as the pilot, and ltr8-number last. Version 3 was written by
-ltr8-io/ltr8-io-standards#104 and amended in place six times, by ltr8-io/ltr8-io-standards#105,
+ltr8-io/ltr8-io-standards#104 and amended in place seven times, by ltr8-io/ltr8-io-standards#105,
 ltr8-io/ltr8-io-standards#106, ltr8-io/ltr8-io-standards#107, ltr8-io/ltr8-io-standards#108,
-ltr8-io/ltr8-io-standards#110 and ltr8-io/ltr8-io-standards#113, the sixth corrected in place by
-ltr8-io/ltr8-io-standards#115 (`docs/case-format.md`, The versions). Every hub moved to it between
+ltr8-io/ltr8-io-standards#110, ltr8-io/ltr8-io-standards#113 and ltr8-io/ltr8-io-standards#122,
+the sixth corrected in place by ltr8-io/ltr8-io-standards#115 (`docs/case-format.md`, The
+versions). Every hub moved to it between
 2026-12-27 and 2026-12-28, ltr8-datetime first (ltr8-io/ltr8-datetime#62), and ltr8-number last, in
 two parts (ltr8-io/ltr8-number#97 and ltr8-io/ltr8-number#98). So the ten hubs of the case format
 are at version 3. ltr8-iregex's suite is not of the case format: it is the model the format
@@ -218,6 +219,24 @@ the suite stated these answers already. The owner, of the item in ltr8-io/ltr8-i
 2026-12-31: "agree that this should be done next." The shape is the manager's: forms that throw,
 added beside the forms that answer nothing, which keep their types. The issue is labelled `awaiting
 release` and stays open.
+
+The other seven items of ltr8-io/ltr8-io-standards#118's section on the surface are closed as
+documented. The owner, of that issue, on 2026-12-31: "reading issue #118 the other recommendations
+are leave or document.. so go ahead an document where required to close those items off." Each
+recommendation is the manager's.
+- ltr8-unicode-identifier's syntax refusal is handed a `rule` where every other library's is handed
+  a reason. It is kept (`docs/project-model.md`, A format, Refusals).
+- The Java of ltr8-internet removes 1.0.1's `HostPortSyntaxException.detail(text, from, to, reason,
+  index)`. It stays removed, and its `CHANGELOG.md` records it.
+- What a library's own refusal makes of a host's reason that does not fit is left as ltr8-internet's
+  `docs/differences.md` states it.
+- The Rust of ltr8-uuid keeps its constraint refusal's variant and version bits. The contract is
+  amended to allow them (`docs/case-format.md`, Judging a case).
+- ltr8-datetime's `MONTHS_RANGE` below zero: the table of `docs/limits.md` is corrected.
+- In the TypeScript of ltr8-http and ltr8-internet, a removed option key throws a `TypeError` that
+  names the key in its place. It is kept, and each port's `CHANGELOG.md` records it.
+- ltr8-http's parameter under `refuse_parameters` is refused for the reason `PARAMETER`. It is kept,
+  and the hub's `conformance/cases/README.md` states it.
 
 ## The notes
 
